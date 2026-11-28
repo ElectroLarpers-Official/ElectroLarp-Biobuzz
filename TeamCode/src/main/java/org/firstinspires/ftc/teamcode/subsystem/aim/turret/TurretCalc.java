@@ -4,6 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 @Configurable
@@ -13,8 +14,8 @@ public class TurretCalc {
      *  the servos can reach: +/- SERVO_RANGE_DEG/2 * 1.731 = +/- 307.3 deg with 355 deg Axon MAXes centred at 0.5.
      *  +/- 300 leaves about 7 deg of margin before the servos hit their end. Lower these if the wiring can't
      *  take that much twist. */
-    public static double MIN_ANGLE = -300.0;
-    public static double MAX_ANGLE = 300.0;
+    public static double MIN_ANGLE = -190;
+    public static double MAX_ANGLE = 190;
 
     /** Turret speed limit for the command, deg/s: normally / on a big swing (more than 90 deg to go). */
     public static double maxSlewNormalDegPerSec = 400; // TODO(new robot): old-robot value
@@ -25,7 +26,7 @@ public class TurretCalc {
      *  5000 (simulated through the real solver): braking-SOTM aim jumps of 25-55 deg are within 2 deg 120-180 ms
      *  after the brake starts (no limit: 90-135 ms), well before the robot stops; a 1500 deg/s^2 robot spin is
      *  followed within 0.4 deg. Lower it if the turret still wobbles after snaps, raise it if braking shots are late. */
-    public static double maxAccelDegPerSec2 = 5000;
+    public static double maxAccelDegPerSec2 = 1500;
     /** Smoothing of the measured target speed (0..1, higher = less smoothing). The command follows a smoothly
      *  moving target (the robot turning, driving past the HIVE) at the target's own speed, so the acceleration
      *  limit doesn't make it lag. */
@@ -33,14 +34,19 @@ public class TurretCalc {
 
     /** Per-alliance aim trim in DEGREES, added to the commanded angle (+ = counter-clockwise). Driver 2 changes the
      *  current alliance's one live with RB / LB in TeleOp. The old robot's 15 / 10 were removed: start at 0. */
-    public static double turretOffset = 0;  // RED
-    public static double turretOffset2 = 0; // BLUE
+    public static double turretOffset = -7;  // RED
+    public static double turretOffset2 = -7; // BLUE
 
     /** Servo-position trims in servo units (0..1), added to the servo signal. */
     public static double servoOffset = 0.0; // TODO: tune
     public static double wrapServoOffset = 0.0; // TODO: tune
 
-    public static double yawFeedforwardGain = 0.145; // TODO(new robot): old-robot value
+    /** Turret lead for the robot turning, seconds: the turret aims where the robot's heading will be this far ahead
+     *  (turret angle -= turn rate * this). Used with our shoot-while-moving (ShooterCalc.USE_META_SOTM off). */
+    public static double yawFeedforwardGain = 0; // TODO(new robot): old-robot value
+    /** Meta's turret lead, seconds (their TURRET_ANG_VEL_LEAD_SEC). Used instead of yawFeedforwardGain while
+     *  ShooterCalc.USE_META_SOTM is on. */
+    public static double META_TURRET_LEAD_SEC = 0.05;
 
     // ---- Servo -> turret gearing (BIOBUZZ) -------------------------------------
     // 4 Axon MAXes, positional, all at the same position (four ports; turretServo2 reversed, see Turret). Each pair drives a 15T through 48T gears (48:15 speed-up); each 15T shares
@@ -71,6 +77,7 @@ public class TurretCalc {
     private static double targetRate = 0.0;
     private static double lastSlewTarget = Double.NaN;
     private static double lastChosenTurretAngle = Double.NaN;
+    private static double lastUnwrappedTargetDeg = Double.NaN;
     private static boolean wrapping = false;
     private static final ElapsedTime slewTimer = new ElapsedTime();
 
@@ -83,22 +90,26 @@ public class TurretCalc {
         targetRate = 0.0;
         lastSlewTarget = Double.NaN;
         lastChosenTurretAngle = Double.NaN;
+        lastUnwrappedTargetDeg = Double.NaN;
         wrapping = false;
         slewTimer.reset();
         outOfRange = false;
         aimErrorDeg = 0.0;
     }
 
-    /** Turret command -> servo position, and records outOfRange() / aimErrorDeg() for ShotCheck. */
+    /** Turret command -> servo position, and records outOfRange() / aimErrorDeg() (turret test telemetry). */
     public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, Alliance alliance) {
-        double servoPosition = servoPosition(commandedAngleDeg, robotAngularVelocityRadPerSec, alliance);
+        return solve(commandedAngleDeg, robotAngularVelocityRadPerSec,
+                alliance == Alliance.RED ? turretOffset : turretOffset2);
+    }
 
-        aimErrorDeg = Math.abs(lastChosenTurretAngle - slewedTurretAngle);
+    /** Solves turret aim using an explicit trim in degrees (positive is counterclockwise). */
+    public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg) {
+        lastUnwrappedTargetDeg = Double.NaN;
+        double targetDeg = targetAngle(commandedAngleDeg, robotAngularVelocityRadPerSec, offsetDeg);
+        double servoPosition = servoPosition(getClosestValidTurretAngle(targetDeg));
 
-        double angularVelDeg = Math.toDegrees(robotAngularVelocityRadPerSec);
-        if (Double.isNaN(angularVelDeg)) angularVelDeg = 0.0;
-        double allianceOffset = (alliance == Alliance.RED) ? turretOffset : turretOffset2;
-        double base = normalizeDegrees(commandedAngleDeg + allianceOffset - angularVelDeg * yawFeedforwardGain);
+        double base = normalizeDegrees(targetDeg);
         outOfRange = true;
         for (int k = -1; k <= 1; k++) {
             double cand = base + 360.0 * k;
@@ -107,18 +118,42 @@ public class TurretCalc {
         return servoPosition;
     }
 
+    /** Tracks the same turn through the angle seam and caps the command at the travel limits. */
+    public static double solveWithoutWrap(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg) {
+        double targetDeg = targetAngle(commandedAngleDeg, robotAngularVelocityRadPerSec, offsetDeg);
+        double previousDeg = lastUnwrappedTargetDeg;
+        if (Double.isNaN(previousDeg)) {
+            previousDeg = Double.isNaN(lastChosenTurretAngle) ? 0.0 : lastChosenTurretAngle;
+        }
+        lastUnwrappedTargetDeg = previousDeg + normalizeDegrees(targetDeg - previousDeg);
+        outOfRange = lastUnwrappedTargetDeg < MIN_ANGLE || lastUnwrappedTargetDeg > MAX_ANGLE;
+        lastChosenTurretAngle = Range.clip(lastUnwrappedTargetDeg, MIN_ANGLE, MAX_ANGLE);
+        wrapping = false;
+        return servoPosition(lastChosenTurretAngle);
+    }
+
+    private static double targetAngle(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg) {
+        double angularVelDeg = Math.toDegrees(robotAngularVelocityRadPerSec);
+        if (Double.isNaN(angularVelDeg)) angularVelDeg = 0.0;
+        return commandedAngleDeg + offsetDeg - angularVelDeg * leadSec();
+    }
+
+    /** The turret lead time in use, seconds: Meta's in Meta mode, yawFeedforwardGain with our shoot-while-moving. */
+    public static double leadSec() {
+        return ShooterCalc.USE_META_SOTM ? META_TURRET_LEAD_SEC : yawFeedforwardGain;
+    }
+
+    /** The turret angle being commanded right now (after the speed / acceleration limit), degrees from straight
+     *  ahead, CCW +. NaN before the first command. Shot log. */
+    public static double commandDeg() { return slewedTurretAngle; }
+
     public static boolean outOfRange() { return outOfRange; }
 
     public static double aimErrorDeg() { return aimErrorDeg; }
 
-    private static double servoPosition(double commandedAngleDeg, double robotAngularVelocityRadPerSec, Alliance alliance) {
-        double angularVelDeg = Math.toDegrees(robotAngularVelocityRadPerSec);
-        if (Double.isNaN(angularVelDeg)) angularVelDeg = 0.0;
-        double feedforwardOffset = angularVelDeg * yawFeedforwardGain;
-        double allianceOffset = (alliance == Alliance.RED) ? turretOffset : turretOffset2;
-
-        double rawTarget = getClosestValidTurretAngle(commandedAngleDeg + allianceOffset - feedforwardOffset);
-        double targetTurretAngle = slewTurret(rawTarget);
+    private static double servoPosition(double targetDeg) {
+        double targetTurretAngle = slewTurret(targetDeg);
+        aimErrorDeg = Math.abs(targetDeg - targetTurretAngle);
 
         double servoPositionSignal = servoPositionFor(targetTurretAngle);
         servoPositionSignal = Math.max(0.0, Math.min(1.0, servoPositionSignal));
