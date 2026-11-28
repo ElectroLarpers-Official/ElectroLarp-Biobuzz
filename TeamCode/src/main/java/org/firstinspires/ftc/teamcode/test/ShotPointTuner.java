@@ -12,14 +12,14 @@ import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.Turret;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
-import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShotCheck;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
-import org.firstinspires.ftc.teamcode.subsystem.aim.table.HiveAimTable;
+import org.firstinspires.ftc.teamcode.subsystem.aim.table.HiveCell;
 import org.firstinspires.ftc.teamcode.subsystem.aim.table.TunedShotTable;
 import org.firstinspires.ftc.teamcode.tele.Tele;
 import org.firstinspires.ftc.teamcode.util.TeleTelemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
+import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
 import org.firstinspires.ftc.teamcode.util.input.FloatSupplier;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
@@ -33,15 +33,16 @@ import java.util.Locale;
  * (TeleOp loads the file at init).
  *
  * <p>Pose: Pinpoint, starting from Tele.START_X / START_Y / START_HEADING_DEG. The turret aims at the cell on the
- * robot's side of the field (if plugged in). RPM / hood start at what TeleOp would shoot here (tuned points, else
- * the shot map) and follow it as you drive, until you touch the d-pad or bumpers. Shooting is never blocked here.
+ * robot's side of the field (if plugged in). RPM / hood start at what TeleOp would shoot here (the blended tuned
+ * points) and follow it as you drive until you adjust RPM or hood.
  *
  * <p>Gamepad 1 - init: right bumper = alliance. Running:
  * <ul>
  *   <li>sticks: drive (if the drive motors are plugged in)</li>
  *   <li>right trigger: shoot (hold), left trigger: intake (hold), Y: flywheel on/off</li>
  *   <li>d-pad up / down: RPM +/- RPM_STEP, right / left bumper: RPM +/- RPM_BIG_STEP</li>
- *   <li>d-pad right / left: hood +/- HOOD_STEP (servo position; up = steeper)</li>
+ *   <li>d-pad right / left: turn the turret trim clockwise / counterclockwise for the selected alliance</li>
+ *   <li>right / left stick click: hood +/- HOOD_STEP (servo position, higher is steeper)</li>
  *   <li>START: back to the predicted RPM / hood (follow mode)</li>
  *   <li>A: save a point here, B: delete the nearest file point, X: reload the file</li>
  *   <li>BACK: print all file points as Java lines (Driver Station + logcat tag ShotPoints);
@@ -50,7 +51,7 @@ import java.util.Locale;
  */
 @Configurable
 @TeleOp(group = "Shooter Test")
-public class ShotPointTuner extends CommandOpMode {
+public class    ShotPointTuner extends CommandOpMode {
     public static double RPM_STEP = 25;
     public static double RPM_BIG_STEP = 100;
     public static double HOOD_STEP = 0.005;
@@ -70,7 +71,7 @@ public class ShotPointTuner extends CommandOpMode {
     boolean follow = true;
     double tuneRpm = 0, tuneHood = 0;
     double predRpm = 0, predHood = 0;
-    HiveAimTable.Cell cell = null;
+    HiveCell cell = null;
     Pose releasePoint = new Pose(0, 0, 0);
     String message = "";
     List<String> printed = null;
@@ -84,9 +85,10 @@ public class ShotPointTuner extends CommandOpMode {
         gp1.right_trigger_button(FloatSupplier::isPress);
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
         alliance = RED_ALLIANCE ? Alliance.RED : Alliance.BLUE;
-        robot = new Robot(hardwareMap, alliance);   // also loads the shot map and the tuned points
+        robot = new Robot(hardwareMap, alliance);   // also loads the tuned points
         robot.follower.setPose(new Pose(Tele.START_X, Tele.START_Y, Math.toRadians(Tele.START_HEADING_DEG)));
         robot.follower.update();
+        robot.startTeleOpDrive();   // RevAmped arcade drive owns the drive motors from here
         hubs = hardwareMap.getAll(LynxModule.class);
         if (TunedShotTable.lastError() != null) message = TunedShotTable.lastError();
     }
@@ -114,11 +116,12 @@ public class ShotPointTuner extends CommandOpMode {
     public void execute() {
         for (LynxModule hub : hubs) hub.clearBulkCache();
         gp1.update();
-        robot.follower.update();
+        FollowerLocalization.update(robot.follower);   // follower minus driving: the drive motors are the arcade drive's
 
-        robot.drive(-gp1.left_stick_y.getVal(), -gp1.left_stick_x.getVal(), -gp1.right_stick_x.getVal(),
-                Math.toRadians(alliance == Alliance.BLUE ? Tele.BLUE_FORWARD_OFFSET_DEG : Tele.RED_FORWARD_OFFSET_DEG));
+        robot.drivetrain.arcadeDrive(gamepad1);
 
+        if (gp1.dpad_right.isRisingEdge()) nudgeTurret(-Tele.TURRET_TRIM_STEP_DEG);
+        if (gp1.dpad_left.isRisingEdge()) nudgeTurret(Tele.TURRET_TRIM_STEP_DEG);
         aim();
         handleButtons();
 
@@ -135,14 +138,13 @@ public class ShotPointTuner extends CommandOpMode {
         Pose turretPose = Turret.getTurretPose(pose);
         Pose goal = ShooterCalc.goal(alliance, pose.y());
         Vector2D turretToGoal = Turret.getTurretToGoalVector(turretPose, goal);
-        double[] result = ShooterCalc.solve(pose.heading(), turretToGoal, Vector2D.zero(), Vector2D.zero(), 0.0);
-        ShotCheck.check(alliance, goal);
+        double[] result = ShooterCalc.solve(pose.heading(), turretToGoal, Vector2D.zero(), 0.0);
         robot.turret.setPositionAll(TurretCalc.solve(result[2], 0.0, alliance)); // TODO delete: -> setPosition
 
-        cell = HiveAimTable.Cell.of(alliance == Alliance.RED, ShooterCalc.hiveAimFar());
+        cell = HiveCell.of(alliance == Alliance.RED, ShooterCalc.hiveAimFar());
         releasePoint = turretPose;
         predRpm = ShooterCalc.requiredRPM;
-        predHood = result[1];
+        if (!Double.isNaN(result[1])) predHood = result[1];
         if (follow) {
             tuneRpm = predRpm;
             tuneHood = predHood;
@@ -162,8 +164,8 @@ public class ShotPointTuner extends CommandOpMode {
         if (gp1.dpad_down.isRisingEdge()) nudge(-RPM_STEP, 0);
         if (gp1.right_bumper.isRisingEdge()) nudge(RPM_BIG_STEP, 0);
         if (gp1.left_bumper.isRisingEdge()) nudge(-RPM_BIG_STEP, 0);
-        if (gp1.dpad_right.isRisingEdge()) nudge(0, HOOD_STEP);
-        if (gp1.dpad_left.isRisingEdge()) nudge(0, -HOOD_STEP);
+        if (gp1.right_stick_button.isRisingEdge()) nudge(0, HOOD_STEP);
+        if (gp1.left_stick_button.isRisingEdge()) nudge(0, -HOOD_STEP);
         if (gp1.start.isRisingEdge()) { follow = true; message = "Following the prediction"; }
 
         if (gp1.a.isRisingEdge()) save();
@@ -195,6 +197,11 @@ public class ShotPointTuner extends CommandOpMode {
             cleared = true;
         }
         if (!gp1.back.isTrue()) backDownNanos = 0;
+    }
+
+    private void nudgeTurret(double degrees) {
+        if (alliance == Alliance.RED) TurretCalc.turretOffset += degrees;
+        else TurretCalc.turretOffset2 += degrees;
     }
 
     private void nudge(double rpm, double hood) {
@@ -249,9 +256,10 @@ public class ShotPointTuner extends CommandOpMode {
         telemetry.addData("RPM", "%.0f set / %.0f actual%s", tuneRpm, robot.shooter.rpm(), flywheelOn ? "" : " (OFF, Y)");
         telemetry.addData("Hood", "%.3f (%.1f deg launch)", robot.hood.position(),
                 ShooterCalc.launchDegForHoodPosition(robot.hood.position()));
+        telemetry.addData("Turret offset", "%+.1f deg (D-pad left/right)",
+                alliance == Alliance.RED ? TurretCalc.turretOffset : TurretCalc.turretOffset2);
         telemetry.addData("Mode", follow ? "FOLLOW prediction" : "MANUAL (START = follow)");
         telemetry.addData("Prediction", "%.0f RPM, hood %.3f, from %s", predRpm, predHood, TeleTelemetry.shotSourceText());
-        telemetry.addData("TeleOp would", ShotCheck.allowed() ? "shoot here" : "not shoot: " + ShotCheck.status());
         telemetry.addData("Nearest point", near == null ? "none for this cell"
                 : String.format(Locale.US, "%.1f in: %.0f RPM, hood %.3f (%s)", nearD, near.rpm, near.hood,
                 near.fromFile ? "file" : "code"));

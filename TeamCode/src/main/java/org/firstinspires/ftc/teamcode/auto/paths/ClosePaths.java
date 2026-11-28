@@ -6,6 +6,7 @@ import static com.pedropathing.api.Paths.line;
 import com.pedropathing.api.PoseFactory;
 import org.electrolightsftc.pulse.lumen.Command;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Vector2D;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import org.electrolightsftc.pulse.electropathing.*;
@@ -22,7 +23,7 @@ public final class ClosePaths {
 
     public static PoseFactory poses(Alliance a) {
         PoseFactory factory = PoseFactory.degrees();
-        return a == Alliance.BLUE ? factory.mirrorX(MIRROR_LINE) : factory;
+        return a == Alliance.BLUE ? factory.mirrorX(MIRROR_LINE).mirrorY(MIRROR_LINE): factory;
     }
 
     public static Pose startPose(Alliance a) {
@@ -33,7 +34,10 @@ public final class ClosePaths {
 
     public static Path intakeLoading(Alliance a){
         Poses waypoints = new Poses(a);
-        return line(waypoints.start, waypoints.pollenEndingPose).constant(waypoints.pollenEndingPose);
+        return curve(waypoints.start, waypoints.path1Control1, waypoints.pollenEndingPose)
+                .heading(Interpolator.piecewise()
+                        .until(0.2324, Interpolator.constant(waypoints.path1Segment1Heading))
+                        .until(1, Interpolator.constant(waypoints.path1Segment2Heading)));
     }
 
     public static Path goNearFlower(Alliance a, Command openFlower) {
@@ -47,9 +51,27 @@ public final class ClosePaths {
                 .build();
     }
 
-    public static Path goInFlower(Alliance a) {
+    public static Path approachFlower(Alliance a) {
+        return flowerLeg(a, true);
+    }
+
+    public static Path finishFlower(Alliance a) {
+        return flowerLeg(a, false);
+    }
+
+
+    private static Path flowerLeg(Alliance a, boolean approach) {
         Poses waypoints = new Poses(a);
-        return curve(waypoints.endPointFlower, waypoints.point3Control1, waypoints.point3).constant(waypoints.point3);
+        Vector2D start = waypoints.endPointFlower.toVector2D();
+        Vector2D control = waypoints.point3Control1.toVector2D();
+        Vector2D end = waypoints.point3.toVector2D();
+        Path original = curve(start, control, end);
+        double t = original.curve.parameter(0.74);
+        Vector2D leftControl = start.times(1.0 - t).plus(control.times(t));
+        Vector2D rightControl = control.times(1.0 - t).plus(end.times(t));
+        Vector2D shotPoint = original.curve.get(t);
+        Path leg = approach ? curve(start, leftControl, shotPoint) : curve(shotPoint, rightControl, end);
+        return leg.constant(waypoints.point3);
     }
 
     public static Path park(Alliance a) {
@@ -67,7 +89,7 @@ public final class ClosePaths {
     }
 
     public static Path path2(Alliance a) {
-        Poses waypoints = new Poses(a);
+        Poses   waypoints = new Poses(a);
         return line(waypoints.path1, waypoints.point2)
                 .heading(Interpolator.piecewise()
                         .until(0.3865, Interpolator.linear(waypoints.point2Start, waypoints.point2Mid))
@@ -138,6 +160,9 @@ public final class ClosePaths {
     private static final class Poses {
         final Pose start;
         final Pose pollenEndingPose;
+        final Pose path1Control1;
+        final Pose path1Segment1Heading;
+        final Pose path1Segment2Heading;
         final Pose endPointFlower;
         final Pose cpFlower;
         final Pose flowerTrigger;
@@ -152,15 +177,18 @@ public final class ClosePaths {
         Poses(Alliance a) {
             PoseFactory poseFactory = poses(a);
 
-            start = poseFactory.of(34.991, 6.970, 180);
-            pollenEndingPose = poseFactory.of(10.275,6.959,180);
-            endPointFlower = poseFactory.of(34.5437, 104.0597, 78.9604);
+            start = poseFactory.of(37.668, 7.794, 180);
+            pollenEndingPose = poseFactory.of(9, 7.8, -157); // "path1" in the visualizer
+            path1Control1 = poseFactory.of(25.4753, 11.0007, 0);
+            path1Segment1Heading = poseFactory.of(9.8632, 8.3998, 180);
+            path1Segment2Heading = poseFactory.of(9.8632, 8.3998, 192);
+            endPointFlower = poseFactory.of(31.5437, 104.0597, 78.9604);
             cpFlower = poseFactory.of(26.6689, 63.5582, 0);
             flowerTrigger = poseFactory.of(32.633, 94.595, 78);
             point2Segment1Start = poseFactory.of(34.5437, 104.0597, 180);
             point2Segment1End = poseFactory.of(34.5437, 104.0597, 90);
-            point3 = poseFactory.of(47.1346, 119.6412, 90);
-            point3Control1 = poseFactory.of(49.8421, 104.1041, 0);
+            point3 = poseFactory.of(44, 127.5, 90);
+            point3Control1 = poseFactory.of(46, 104.1041, 0);
             point4 = poseFactory.of(7.917, 122.961, 90);
             parkCP = poseFactory.of(48.119,104.606,90);
 
