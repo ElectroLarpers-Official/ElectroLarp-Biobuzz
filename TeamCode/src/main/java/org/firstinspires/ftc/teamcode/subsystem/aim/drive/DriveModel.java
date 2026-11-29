@@ -54,12 +54,24 @@ public final class DriveModel {
     /** The sticks count as released when forward + strafe + turn command (each 0..1) add up to less than this. */
     public static double RELEASED_BELOW = 0.03;
 
+    // ---- Steady driving (Robot's feed gate: "any speed if steady") ---------------------------------------------
+    /** The driving counts as steady while the measured velocity is within this of its own average over about the
+     *  last 0.1 s, in/s (5 = speeding up or slowing down by less than about 50 in/s^2), and ...
+     *  In the 2026-11-29 log (all short hops, never a steady pass) 5 was never held for 0.3 s above 35 in/s. If
+     *  a real steady pass never counts as steady, the velocity is noisier than this: raise it. */
+    public static double STEADY_MAX_SPEED_CHANGE_IN_S = 5;
+    /** ... the drive command is within this of its own average over the same time (fraction of full power). So
+     *  letting go of the sticks, or flipping them, ends "steady" on that loop, before the robot has slowed. */
+    public static double STEADY_MAX_COMMAND_CHANGE = 0.1;
+
     /** Friction fades out below about this speed, in/s, so the model settles at zero and doesn't flip sign. */
     private static final double FRICTION_FADE_IN_S = 3.0;
     /** The look-ahead is worked out in steps of about this long, seconds. */
     private static final double STEP_SEC = 0.01;
     /** Longest look-ahead allowed, seconds. */
     private static final double MAX_LEAD_SEC = 0.5;
+    /** Time constant of the slow averages "steady" is measured against, seconds. */
+    private static final double STEADY_FILTER_SEC = 0.1;
 
     // This loop's drive command: robot frame, fraction of full power (forward +, left +, counter-clockwise +).
     private boolean hasCommand = false;
@@ -68,6 +80,12 @@ public final class DriveModel {
 
     // Outputs of predict().
     private double outVx, outVy, outDx, outDy, outDHeading;
+
+    // Steady driving: slow averages of the velocity and of the command (in the driver's frame), how far the
+    // current values are from them, and how long both have been inside the limits.
+    private boolean steadyReady = false;
+    private double slowVx, slowVy, slowA, slowB, slowTurn;
+    private double speedChange, commandChange, steadySec;
 
     /** TeleOp, every loop after the drivetrain has driven: the command it sent (Drivetrain.commandForward() /
      *  commandLeft() / commandTurn()), and whether it is driving field-centric. */
@@ -170,6 +188,59 @@ public final class DriveModel {
         outDy = dy;
         outDHeading = h - heading;
     }
+
+    /**
+     * Every loop, after setCommand(): updates how long the driving has been steady. dtSec = time since the last
+     * call. With no command this loop (autos) nothing is steady.
+     */
+    public void trackSteady(double dtSec, double heading, double vx, double vy) {
+        if (!hasCommand || Double.isNaN(heading) || Double.isNaN(vx) || Double.isNaN(vy)) {
+            steadyReady = false;
+            speedChange = 0.0;
+            commandChange = 0.0;
+            steadySec = 0.0;
+            return;
+        }
+        // The command in the driver's frame, so a held stick stays "the same" while the robot turns.
+        double a = forward, b = left;
+        if (fieldCentric) {
+            a = forward * Math.cos(heading) - left * Math.sin(heading);
+            b = forward * Math.sin(heading) + left * Math.cos(heading);
+        }
+        if (!steadyReady) {
+            slowVx = vx;
+            slowVy = vy;
+            slowA = a;
+            slowB = b;
+            slowTurn = turn;
+            steadyReady = true;
+            steadySec = 0.0;
+        }
+        if (!(dtSec > 0.0)) dtSec = 0.0;
+        if (dtSec > 0.1) dtSec = 0.1;
+        speedChange = Math.hypot(vx - slowVx, vy - slowVy);
+        commandChange = Math.sqrt((a - slowA) * (a - slowA) + (b - slowB) * (b - slowB)
+                + (turn - slowTurn) * (turn - slowTurn));
+        if (steady(1.0)) steadySec += dtSec;
+        else steadySec = 0.0;
+
+        double alpha = 1.0 - Math.exp(-dtSec / STEADY_FILTER_SEC);
+        slowVx += alpha * (vx - slowVx);
+        slowVy += alpha * (vy - slowVy);
+        slowA += alpha * (a - slowA);
+        slowB += alpha * (b - slowB);
+        slowTurn += alpha * (turn - slowTurn);
+    }
+
+    /** True while the velocity and the command are inside the steady limits times slack (1 = the limits). */
+    public boolean steady(double slack) {
+        return steadyReady && speedChange <= STEADY_MAX_SPEED_CHANGE_IN_S * slack
+                && commandChange <= STEADY_MAX_COMMAND_CHANGE * slack;
+    }
+    /** How long the driving has been steady without a break, seconds. 0 = not steady. */
+    public double steadySec() { return steadySec; }
+    /** How far the velocity is from its recent average, in/s (telemetry / logs). */
+    public double speedChange() { return speedChange; }
 
     /** Field velocity after the look-ahead, in/s. */
     public double vx() { return outVx; }
