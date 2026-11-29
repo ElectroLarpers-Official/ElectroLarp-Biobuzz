@@ -49,8 +49,8 @@ public final class DriveLogger {
             "turretCmdDeg", "range", "virtualRange", "flightTime",
             // drive model: the field velocity the aim used (one turret lead ahead), the speed the feed gate looked
             // at, how far the turret command is behind its target, 1 = shoot trigger held, 1 = RPM worked out for
-            // less speed than the robot has
-            "aimVx", "aimVy", "gateSpeed", "aimErrDeg", "feedWanted", "rpmCapped",
+            // less speed than the robot has, how long the driving has been steady (s)
+            "aimVx", "aimVy", "gateSpeed", "aimErrDeg", "feedWanted", "rpmCapped", "steadySec",
             // 1 = field-centric driving
             "fieldCentric"
     };
@@ -60,7 +60,7 @@ public final class DriveLogger {
             VX = 15, VY = 16, V_FORWARD = 17, V_LEFT = 18, SPEED = 19, OMEGA = 20, BATTERY_V = 21, RPM_TARGET = 22,
             RPM_ACTUAL = 23, SHOOTER_POWER = 24, SHOOTING = 25, TURRET_CMD_DEG = 26, RANGE = 27, VIRTUAL_RANGE = 28,
             FLIGHT_TIME = 29, AIM_VX = 30, AIM_VY = 31, GATE_SPEED = 32, AIM_ERR_DEG = 33, FEED_WANTED = 34,
-            RPM_CAPPED = 35, FIELD_CENTRIC = 36;
+            RPM_CAPPED = 35, STEADY_SEC = 36, FIELD_CENTRIC = 37;
 
     /** Most rows kept per run (about 6 minutes at 12 ms loops). Rows after that are dropped. */
     private static final int MAX_ROWS = 30000;

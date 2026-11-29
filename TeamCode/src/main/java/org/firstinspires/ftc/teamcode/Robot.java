@@ -67,6 +67,18 @@ public final class Robot {
      *  loop in the middle of a swing doesn't let a ball go. A robot standing still passes all the time, so
      *  standing shots still fire at once. */
     public static double FEED_SETTLE_MS = 40;
+    /** On = the feed is also allowed above FEED_MAX_SPEED_IN_S while the robot is driving at a steady speed
+     *  (DriveModel: velocity and sticks both unchanged), for shooting on a straight pass. The RPM is then worked
+     *  out for the real speed. Careful: with the trigger held on a steady run-in, the balls now go at speed
+     *  instead of waiting for the brake. Off = never feed above FEED_MAX_SPEED_IN_S. */
+    public static boolean FEED_STEADY_ANY_SPEED = true;
+    /** Above FEED_MAX_SPEED_IN_S the driving must have been steady for this long before the feed starts, ms.
+     *  300 keeps the top of a short hop (steady for 0.2 s at most in the 2026-11-29 log) from counting. */
+    public static double FEED_STEADY_MS = 300;
+    /** Above FEED_MAX_SPEED_IN_S the flywheel must also be within this of its target before the feed starts,
+     *  motor RPM. The target only rises to the fast shot's RPM once the driving is steady, and the wheel needs
+     *  about a second per 330 RPM to get there. 0 = don't check. */
+    public static double FEED_STEADY_MAX_RPM_ERROR = 100;
 
     public final Alliance alliance;
     public final PulseFollower follower;
@@ -97,6 +109,7 @@ public final class Robot {
     private double gateSpeed = 0, aimVx = 0, aimVy = 0;
     /** When the feed gate's checks last started passing (System.nanoTime), 0 = not passing. */
     private long gateOkSinceNanos = 0;
+    private long lastAimNanos = 0;
     private final ShotLogger shotLog = new ShotLogger();
     private final DriveLogger driveLog = new DriveLogger();
     /** Driver 1's gamepad in the TeleOp loop (update(Gamepad)), null otherwise. For the drive log. */
@@ -210,6 +223,7 @@ public final class Robot {
         row[DriveLogger.AIM_ERR_DEG] = TurretCalc.aimErrorDeg();
         row[DriveLogger.FEED_WANTED] = shootRequested ? 1 : 0;
         row[DriveLogger.RPM_CAPPED] = ShooterCalc.rpmCapped() ? 1 : 0;
+        row[DriveLogger.STEADY_SEC] = driveModel.steadySec();
         row[DriveLogger.FIELD_CENTRIC] = drivetrain.isFieldCentric() ? 1 : 0;
         driveLog.commit();
     }
@@ -224,14 +238,24 @@ public final class Robot {
     public String feedGateText() {
         if (!FEED_GATE) return "off (trigger feeds at once)";
         if (manual) return "off in manual mode";
-        if (gateSpeed > FEED_MAX_SPEED_IN_S + (isShooting() ? FEED_SPEED_MARGIN_IN_S : 0)) {
-            return String.format("WAIT, too fast: %.0f in/s (max %.0f)", gateSpeed, FEED_MAX_SPEED_IN_S);
+        boolean fast = gateSpeed > FEED_MAX_SPEED_IN_S + (isShooting() ? FEED_SPEED_MARGIN_IN_S : 0);
+        if (fast && !steadyAtSpeed(isShooting())) {
+            if (!FEED_STEADY_ANY_SPEED) {
+                return String.format("WAIT, too fast: %.0f in/s (max %.0f)", gateSpeed, FEED_MAX_SPEED_IN_S);
+            }
+            if (driveModel.steadySec() * 1000.0 < FEED_STEADY_MS) {
+                return String.format("WAIT, %.0f in/s and not steady yet (steady %.1f s, speed changing %.0f in/s)",
+                        gateSpeed, driveModel.steadySec(), driveModel.speedChange());
+            }
+            return String.format("WAIT, steady at %.0f in/s, flywheel %.0f RPM off", gateSpeed,
+                    shooter.targetRpm() - shooter.rpm());
         }
         if (FEED_MAX_AIM_ERROR_DEG > 0
                 && TurretCalc.aimErrorDeg() > FEED_MAX_AIM_ERROR_DEG * (isShooting() ? 2 : 1)) {
             return String.format("WAIT, turret %.1f deg behind (max %.1f)", TurretCalc.aimErrorDeg(),
                     FEED_MAX_AIM_ERROR_DEG);
         }
+        if (fast) return isShooting() ? "open (steady at speed), feeding" : "open (steady at speed)";
         return isShooting() ? "open, feeding" : "open";
     }
 
@@ -263,6 +287,7 @@ public final class Robot {
         row[ShotLogger.GATE_SPEED] = gateSpeed;
         row[ShotLogger.AIM_ERR_DEG] = TurretCalc.aimErrorDeg();
         row[ShotLogger.FEED_WANTED] = shootRequested ? 1 : 0;
+        row[ShotLogger.STEADY_SEC] = driveModel.steadySec();
         shotLog.commit(isShooting());
     }
 
@@ -298,6 +323,10 @@ public final class Robot {
         // Drive model (TeleOp; in autos there is no drive command and both come back as the measured velocity).
         double speed = velocity.magnitude();
         double vx = speed * Math.cos(velocity.theta()), vy = speed * Math.sin(velocity.theta());
+        long aimNanos = System.nanoTime();
+        double aimDt = lastAimNanos == 0 ? 0.0 : (aimNanos - lastAimNanos) / 1e9;
+        lastAimNanos = aimNanos;
+        driveModel.trackSteady(aimDt, currPose.heading(), vx, vy);   // how long the driving has been steady
         // Feed gate: the speed the robot will have when the first ball leaves.
         driveModel.predict(currPose.heading(), vx, vy, angularVelocity, FEED_DELAY_SEC);
         gateSpeed = driveModel.speed();
@@ -345,8 +374,10 @@ public final class Robot {
             aimToGoal = Vector2D.cartesian(robotToGoal.x() - driveModel.dx(), robotToGoal.y() - driveModel.dy());
             aimVelocity = Vector2D.cartesian(aimVx, aimVy);
         }
-        // TeleOp with the feed gate: no ball leaves above the gate speed, so the RPM is never worked out for more.
-        ShooterCalc.setRpmSpeedCap(driveModel.hasCommand() && FEED_GATE ? FEED_MAX_SPEED_IN_S : -1.0);
+        // TeleOp with the feed gate: no ball leaves above the gate speed, so the RPM is never worked out for more,
+        // except while driving steadily with FEED_STEADY_ANY_SPEED on (then a ball may go at this speed).
+        boolean steadyNow = FEED_STEADY_ANY_SPEED && driveModel.steady(isShooting() ? 2.0 : 1.0);
+        ShooterCalc.setRpmSpeedCap(driveModel.hasCommand() && FEED_GATE && !steadyNow ? FEED_MAX_SPEED_IN_S : -1.0);
 
         double[] result = ShooterCalc.solve(currPose.heading(), aimToGoal, aimVelocity, angularVelocity);
 
@@ -389,9 +420,21 @@ public final class Robot {
     /** feeding = the feed is already running (wider limits, so it doesn't chatter at the edge). */
     private boolean feedGateOpen(boolean feeding) {
         if (!FEED_GATE || manual) return true;
-        if (gateSpeed > FEED_MAX_SPEED_IN_S + (feeding ? FEED_SPEED_MARGIN_IN_S : 0)) return false;
+        boolean slowEnough = gateSpeed <= FEED_MAX_SPEED_IN_S + (feeding ? FEED_SPEED_MARGIN_IN_S : 0);
+        if (!slowEnough && !steadyAtSpeed(feeding)) return false;
         return FEED_MAX_AIM_ERROR_DEG <= 0
                 || TurretCalc.aimErrorDeg() <= FEED_MAX_AIM_ERROR_DEG * (feeding ? 2 : 1);
+    }
+
+    /** Above the gate speed: true when the driving is steady enough to feed anyway (FEED_STEADY_ANY_SPEED).
+     *  To start: steady for FEED_STEADY_MS and the flywheel at its target. Once feeding: still roughly steady
+     *  (twice the limits; the flywheel isn't checked, each ball slows it). */
+    private boolean steadyAtSpeed(boolean feeding) {
+        if (!FEED_STEADY_ANY_SPEED) return false;
+        if (feeding) return driveModel.steady(2.0);
+        if (driveModel.steadySec() * 1000.0 < FEED_STEADY_MS) return false;
+        return FEED_STEADY_MAX_RPM_ERROR <= 0
+                || Math.abs(shooter.targetRpm() - shooter.rpm()) <= FEED_STEADY_MAX_RPM_ERROR;
     }
 
     // ---- Manual fallback ---------------------------------------------------------------------------------------
