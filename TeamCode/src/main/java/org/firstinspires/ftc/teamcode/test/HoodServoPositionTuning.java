@@ -10,16 +10,18 @@ import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
 /**
  * Puts the hood at a launch angle so you can check it with a protractor and tune the servo calibration.
- * Starts at the flattest angle (43.01765 deg = servo position 0). Needs only hoodServo.
+ * Starts at servo position 0, the steep end (adjustable undershooter: 7.44 deg from vertical on CAD). Needs only
+ * hoodServo. First power-up of a new hood: watch which way it moves and that it stops short of both hard stops.
  *
- * <p>Gamepad 1: dpad up / down = +/- 1 deg, dpad right / left = +/- 0.1 deg, A = back to 43.01765, Y = 80.
- * TARGET_LAUNCH_DEG is also editable in Panels. If 43.02 deg isn't exactly on the flat stop, adjust
- * ShooterCalc.HOOD_SERVO_POS_AT_LAUNCH_MIN; if 80 deg is off, check HOOD_SERVO_RANGE_DEG (300 for goBILDA).
+ * <p>Gamepad 1: dpad up / down = +/- 1 deg, dpad right / left = +/- 0.1 deg, A = flat end, Y = steep end.
+ * TARGET_LAUNCH_DEG (the real launch angle, above horizontal) is also editable in Panels. If an end is off, adjust
+ * ShooterCalc.HOOD_STEEP_END_DEG_FROM_VERTICAL / HOOD_FLAT_END_DEG_FROM_VERTICAL / HOOD_FLAT_END_POS (and
+ * Hood.HOOD_MAX_POS); if it moves the wrong way, flip the servo direction in Hood.
  */
 @Configurable
 @TeleOp(name = "HoodServoPositionTuning", group = "Shooter Test")
 public class HoodServoPositionTuning extends CommandOpMode {
-    public static double TARGET_LAUNCH_DEG = 43.01765;
+    public static double TARGET_LAUNCH_DEG = 78.0;
 
     Hood hood;
     GamepadEx gp1;
@@ -28,8 +30,8 @@ public class HoodServoPositionTuning extends CommandOpMode {
     public void initialize() {
         gp1 = new GamepadEx(gamepad1);
         hood = new Hood(hardwareMap);
-        TARGET_LAUNCH_DEG = ShooterCalc.LAUNCH_MIN_DEG;
-        hood.setLaunchAngle(TARGET_LAUNCH_DEG);   // goes straight to 43.02 deg at INIT
+        TARGET_LAUNCH_DEG = ShooterCalc.launchMaxDeg();
+        hood.setLaunchAngle(TARGET_LAUNCH_DEG);   // goes straight to servo position 0 (steep end) at INIT
     }
 
     @Override
@@ -45,16 +47,17 @@ public class HoodServoPositionTuning extends CommandOpMode {
         if (gp1.dpad_down.isRisingEdge()) TARGET_LAUNCH_DEG -= 1.0;
         if (gp1.dpad_right.isRisingEdge()) TARGET_LAUNCH_DEG += 0.1;
         if (gp1.dpad_left.isRisingEdge()) TARGET_LAUNCH_DEG -= 0.1;
-        if (gp1.a.isRisingEdge()) TARGET_LAUNCH_DEG = ShooterCalc.LAUNCH_MIN_DEG;
-        if (gp1.y.isRisingEdge()) TARGET_LAUNCH_DEG = ShooterCalc.LAUNCH_MAX_DEG;
-        TARGET_LAUNCH_DEG = Math.max(ShooterCalc.LAUNCH_MIN_DEG, Math.min(ShooterCalc.LAUNCH_MAX_DEG, TARGET_LAUNCH_DEG));
+        if (gp1.a.isRisingEdge()) TARGET_LAUNCH_DEG = ShooterCalc.launchMinDeg();
+        if (gp1.y.isRisingEdge()) TARGET_LAUNCH_DEG = ShooterCalc.launchMaxDeg();
+        TARGET_LAUNCH_DEG = Math.max(ShooterCalc.launchMinDeg(), Math.min(ShooterCalc.launchMaxDeg(), TARGET_LAUNCH_DEG));
         hood.setLaunchAngle(TARGET_LAUNCH_DEG);
         show();
     }
 
     private void show() {
-        telemetry.addLine("dpad up/down +/-1 deg, right/left +/-0.1 deg, A = 43.02, Y = 80");
-        telemetry.addData("Launch angle (deg)", "%.2f", TARGET_LAUNCH_DEG);
+        telemetry.addLine("dpad up/down +/-1 deg, right/left +/-0.1 deg, A = flat end, Y = steep end (servo 0)");
+        telemetry.addData("Launch angle (deg, real)", "%.2f", TARGET_LAUNCH_DEG);
+        telemetry.addData("Hood from vertical (deg, CAD)", "%.2f", ShooterCalc.hoodDegFromVertical(TARGET_LAUNCH_DEG));
         telemetry.addData("Servo position", "%.4f", hood.position());
         telemetry.update();
     }

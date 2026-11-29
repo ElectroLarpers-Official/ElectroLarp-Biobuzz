@@ -28,12 +28,13 @@ public final class ShotLogger {
     public static double PRE_TRIGGER_SEC = 0.5;
 
     public static final String HEADER = "t,loopMs,x,y,headingDeg,vx,vy,speed,omega,range,virtualRange,flightTime,"
-            + "turretCmdDeg,rpmTarget,rpmActual,metaMode,shooting,stickBlendDeg";
-    public static final int COLS = 18;
+            + "turretCmdDeg,rpmTarget,rpmActual,metaMode,shooting,aimVx,aimVy,gateSpeed,aimErrDeg,feedWanted";
+    public static final int COLS = 22;
     /** Column numbers for row(). t is seconds (System.nanoTime), x / y / range in inches, omega in rad/s. */
     public static final int T = 0, LOOP_MS = 1, X = 2, Y = 3, HEADING_DEG = 4, VX = 5, VY = 6, SPEED = 7, OMEGA = 8,
             RANGE = 9, VIRTUAL_RANGE = 10, FLIGHT_TIME = 11, TURRET_CMD_DEG = 12, RPM_TARGET = 13, RPM_ACTUAL = 14,
-            META_MODE = 15, SHOOTING = 16, STICK_BLEND_DEG = 17;
+            META_MODE = 15, SHOOTING = 16, AIM_VX = 17, AIM_VY = 18, GATE_SPEED = 19, AIM_ERR_DEG = 20,
+            FEED_WANTED = 21;
 
     /** Most rows kept per run (about 5 minutes of shooting at 15 ms loops). Rows after that are dropped. */
     private static final int MAX_ROWS = 20000;

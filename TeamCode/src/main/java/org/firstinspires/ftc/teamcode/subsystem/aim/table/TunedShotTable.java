@@ -1,9 +1,12 @@
 package org.firstinspires.ftc.teamcode.subsystem.aim.table;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
+import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
+import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -18,8 +21,17 @@ import java.util.Locale;
  * Hand-tuned shots: field points where the team found an RPM and hood that score. Every shot the solver makes
  * comes from these (see ShooterCalc.queryTuned): the nearest few are blended, however far away they are.
  *
- * <p>Each point is a shooter release point (the turret position, Pedro inches), a cell, a motor RPM and a hood
- * servo position. Between points the values are blended from the nearest few, weighted by 1 / distance^power.
+ * <p>Each point is a shooter release point (the turret position, Pedro inches), a cell, a motor RPM, a hood
+ * servo position and a flight time (seconds, for the shoot-while-moving lead). Between points the RPM and hood
+ * are blended from the nearest few, weighted by 1 / distance^power.
+ *
+ * <p>Flight time. It is a tuned number like the RPM (Meta Infinity's table works the same way): whatever makes
+ * moving shots land, not a measurement. AT a point the flight time is exactly the point's number. Between and
+ * beyond points the formula (ShooterCalc.flightTime: longer the farther from the HIVE) gives the shape, scaled to
+ * agree with the nearby points: each point says "the real time here is (my time / the formula's time here)", and
+ * that ratio is blended like the RPM. So far from every point the time still grows with distance, where blending
+ * the times themselves would hold the nearest points' value. A point without a flight time (an old 5-number
+ * point) counts as ratio 1: the formula as it is.
  *
  * <p>Points come from two places:
  * <ul>
@@ -51,12 +63,18 @@ public final class TunedShotTable {
     /** Saving a point removes file points of the same cell this close, and a file point hides code points this
      *  close, inches. */
     public static double REPLACE_RADIUS_IN = 3.0;
-    /** Flight time = factor * sqrt(2 * (R tan(launch) - h) / g), h = window centre above the release point.
-     *  1.0 matches the drag simulation for the undershooter (67 deg launch) and shoots best on the robot. Only used
-     *  for the shoot-while-moving lead. */
+    /** Multiplies every flight time: the points' tuned times and the formula. A global trim for the lead (balls
+     *  land behind the direction of travel = raise, ahead = lower); 1 = the times as entered.
+     *  Formula (the shape between and beyond points, and the whole time for points without a flight time):
+     *  flight time = factor * sqrt(2 * (R tan(launch) - h) / g), h = window centre above the release point.
+     *  With the 73.5 deg launch and the 58.4 in window, 1.0 matched the flight times measured from video on
+     *  2026-11-25 (0.52 s at 29 in, 0.79 to 0.82 s at 53 in) to about 0.03 s. Only used for the shoot-while-moving
+     *  lead. */
     public static double FLIGHT_TIME_FACTOR = 1;
-    /** Window centre above the tiles, inches (field CAD). */
-    public static double WINDOW_CENTRE_HEIGHT_IN = 61.25;
+    /** Window centre above the tiles, inches (field CAD). Only the flight-time formula uses it. At a point with
+     *  its own flight time it changes nothing; between such points it only changes the shape slightly. To change
+     *  the lead, edit the points' flight times or FLIGHT_TIME_FACTOR. */
+    public static double WINDOW_CENTRE_HEIGHT_IN = 58.4;
 
     public static final String FILE_NAME = "shotpoints.csv";
     private static final double FIELD_SIZE_IN = 144.0;
@@ -65,24 +83,46 @@ public final class TunedShotTable {
     public static final class Point {
         public final HiveCell cell;
         public final double x, y, rpm, hood;
+        /** Flight time from this point to the window, seconds (tuned). NaN = not set: the formula is used. */
+        public final double flightSec;
         public final boolean fromFile;
 
+        /** A point without a flight time (the formula is used for it). */
         public Point(HiveCell cell, double x, double y, double rpm, double hood, boolean fromFile) {
-            this.cell = cell; this.x = x; this.y = y; this.rpm = rpm; this.hood = hood; this.fromFile = fromFile;
+            this(cell, x, y, rpm, hood, Double.NaN, fromFile);
         }
+
+        public Point(HiveCell cell, double x, double y, double rpm, double hood, double flightSec, boolean fromFile) {
+            this.cell = cell; this.x = x; this.y = y; this.rpm = rpm; this.hood = hood;
+            this.flightSec = flightSec > 0.0 ? flightSec : Double.NaN;   // 0, negative or NaN = not set
+            this.fromFile = fromFile;
+        }
+
+        public boolean hasFlightTime() { return !Double.isNaN(flightSec); }
+
         /** The line to paste into TunedShotPoints.POINTS. */
         public String javaLine() {
-            return String.format(Locale.US, "p(%s, %.1f, %.1f, %.0f, %.3f),", cell.name(), x, y, rpm, hood);
+            if (!hasFlightTime()) {
+                return String.format(Locale.US, "p(%s, %.1f, %.1f, %.0f, %.3f),", cell.name(), x, y, rpm, hood);
+            }
+            return String.format(Locale.US, "p(%s, %.1f, %.1f, %.0f, %.3f, %.3f),", cell.name(), x, y, rpm, hood,
+                    flightSec);
         }
 
         String csvLine() {
-            return String.format(Locale.US, "%s,%.2f,%.2f,%.1f,%.4f", cell.name(), x, y, rpm, hood);
+            String line = String.format(Locale.US, "%s,%.2f,%.2f,%.1f,%.4f", cell.name(), x, y, rpm, hood);
+            return hasFlightTime() ? line + String.format(Locale.US, ",%.3f", flightSec) : line;
         }
     }
 
     /** Lookup result. Reused by the caller. */
     public static final class Shot {
         public double rpm, hood;
+        /** Multiply the formula flight time at the looked-up spot (ShooterCalc.flightTime) by this: the blend of
+         *  (point's flight time / formula time at that point). 1 when no blended point has a flight time. */
+        public double flightScale;
+        /** Share of the blend (0..1) that came from points with a flight time. Telemetry. */
+        public double flightShare;
         public double nearestIn;
         public int pointsUsed;
     }
@@ -113,9 +153,12 @@ public final class TunedShotTable {
                     if (line.isEmpty() || line.startsWith("#") || line.startsWith("cell")) continue;
                     String[] s = line.split(",");
                     try {
+                        // 6th column (flight time) is optional: files saved before it existed have 5.
+                        double flightSec = s.length > 5 && !s[5].trim().isEmpty()
+                                ? Double.parseDouble(s[5]) : Double.NaN;
                         filePoints.add(new Point(HiveCell.valueOf(s[0].trim()),
                                 Double.parseDouble(s[1]), Double.parseDouble(s[2]),
-                                Double.parseDouble(s[3]), Double.parseDouble(s[4]), true));
+                                Double.parseDouble(s[3]), Double.parseDouble(s[4]), flightSec, true));
                     } catch (RuntimeException e) {
                         lastError = FILE_NAME + " line " + n + " skipped: " + line;
                     }
@@ -203,32 +246,57 @@ public final class TunedShotTable {
         if (bestD[0] <= SNAP_IN) {
             out.rpm = best[0].rpm;
             out.hood = best[0].hood;
+            double ratio = flightRatio(best[0]);
+            out.flightScale = Double.isNaN(ratio) ? 1.0 : ratio;
+            out.flightShare = Double.isNaN(ratio) ? 0.0 : 1.0;
             out.pointsUsed = 1;
         } else {
-            double w = 0, rpm = 0, hood = 0;
+            double w = 0, rpm = 0, hood = 0, wTime = 0, time = 0;
             int used = 0;
             for (int i = 0; i < found; i++) {
                 double wi = 1.0 / Math.pow(bestD[i], BLEND_POWER);
                 w += wi; rpm += wi * best[i].rpm; hood += wi * best[i].hood;
+                double ratio = flightRatio(best[i]);
+                if (!Double.isNaN(ratio)) { wTime += wi; time += wi * ratio; }
                 used++;
             }
             out.rpm = rpm / w;
             out.hood = hood / w;
+            // Points without a flight time count as ratio 1 (the formula as it is).
+            out.flightScale = (time + (w - wTime)) / w;
+            out.flightShare = wTime / w;
             out.pointsUsed = used;
         }
         return true;
     }
 
+    /** (The point's flight time, with FLIGHT_TIME_FACTOR) / (the formula's flight time at that point). NaN when the
+     *  point has no flight time, or the formula has none there (closer than the arc can reach the window). */
+    private static double flightRatio(Point p) {
+        if (!p.hasFlightTime()) return Double.NaN;
+        Pose aim = ShooterConstants.hiveAimPoint(isRed(p.cell), isFar(p.cell));
+        double range = Math.hypot(aim.x() - p.x, aim.y() - p.y) - ShooterConstants.PASS_THROUGH_POINT_RADIUS;
+        double formula = ShooterCalc.flightTime(Math.max(1.0, range), p.hood);
+        return formula > 1e-6 ? FLIGHT_TIME_FACTOR * p.flightSec / formula : Double.NaN;
+    }
+
     // ---- Editing (ShotPointTuner) -------------------------------------------------
 
-    /** Saves a point to the file (replacing file points of that cell within REPLACE_RADIUS_IN). x, y = release
-     *  point in field coordinates for {@code cell}; RPM / hood as commanded. */
+    /** Saves a point without a flight time (the formula is used for it). */
     public static synchronized Point save(HiveCell cell, double x, double y, double rpm, double hood) throws IOException {
+        return save(cell, x, y, rpm, hood, Double.NaN);
+    }
+
+    /** Saves a point to the file (replacing file points of that cell within REPLACE_RADIUS_IN). x, y = release
+     *  point in field coordinates for {@code cell}; RPM / hood as commanded; flightSec = flight time, seconds
+     *  (NaN or 0 = not set). */
+    public static synchronized Point save(HiveCell cell, double x, double y, double rpm, double hood, double flightSec)
+            throws IOException {
         ensureLoaded();
         HiveCell sc = storedCell(cell);
         double sx = storedX(cell, x), sy = storedY(cell, y);
         x = sx; y = sy;
-        Point p = new Point(sc, x, y, rpm, hood, true);
+        Point p = new Point(sc, x, y, rpm, hood, flightSec, true);
         for (int i = filePoints.size() - 1; i >= 0; i--) {
             Point o = filePoints.get(i);
             if (o.cell == sc && Math.hypot(o.x - x, o.y - y) <= REPLACE_RADIUS_IN) filePoints.remove(i);
@@ -298,7 +366,7 @@ public final class TunedShotTable {
         File dir = f.getParentFile();
         if (dir != null && !dir.exists()) dir.mkdirs();
         try (FileWriter w = new FileWriter(f, false)) {
-            w.write("cell,x,y,rpm,hood\n");
+            w.write("cell,x,y,rpm,hood,flightSec\n");
             for (Point p : filePoints) w.write(p.csvLine() + "\n");
         }
     }

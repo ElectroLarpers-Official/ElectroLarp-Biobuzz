@@ -5,7 +5,6 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
@@ -57,13 +56,8 @@ public class Tele extends CommandOpMode {
 
         tele = new TeleTelemetry(telemetry, robot, a);
         schedule(infinite(() -> {
-            double forward = -gp1.left_stick_y.getVal();
-            double lateral = -gp1.left_stick_x.getVal();
-            double turn = -gp1.right_stick_x.getVal();
-            // The sticks go to Robot before update(), so the turret's stick blend uses this loop's sticks.
-            robot.setDriverSticks(forward, lateral, turn, forwardOffsetRad());
-            robot.update();
-            robot.drivetrain.arcadeDrive(gamepad1);   // RevAmped arcade drive, writes the motors this loop
+            // Pose, then the RevAmped arcade drive (writes the motors), then aiming and the shooter.
+            robot.update(gamepad1);
             long now = System.nanoTime();
             if ((now - lastTelemetryNanos) / 1e6 >= TELEMETRY_PERIOD_MS) {
                 lastTelemetryNanos = now;
@@ -76,7 +70,7 @@ public class Tele extends CommandOpMode {
     public void initializeLoop() {
         gp1.update();
         telemetry.addData("Alliance", a);
-        telemetry.addData("Pose", robot.follower.pose());
+        telemetry.addData("Pose", TeleTelemetry.poseText(robot.follower.pose()));
         telemetry.addData("Pose source", poseFromAuto ? "last auto" : "START_X/Y");
         telemetry.addData("Not connected (skipped)", notConnected());
         telemetry.addLine("Ready");
@@ -105,32 +99,30 @@ public class Tele extends CommandOpMode {
     // ---- Controls --------------------------------------------------------------------------------------------
 
     /**
-     * Driver 1: LT hold = intake; RT hold = shoot; B hold = slow reverse (clear a jam; the bumpers are broken);
-     * A = latch closed; Y = latch open; DPAD DOWN = flower open / close toggle; X = pose reset (robot squared in the reset corner, Robot.RESET_X / Y / HEADING_DEG).
+     * Driver 1: LT hold = intake; RT hold = shoot (fires when the feed gate opens); B hold = slow reverse (clear a jam; the bumpers are broken);
+     * A = latch open / closed toggle; DPAD DOWN = flower open / close toggle; X = pose reset (robot squared in the reset corner, Robot.RESET_X / Y / HEADING_DEG);
+     * Y held 0.5 s = heading reset to 90 deg (robot facing up the field, +y); x and y are kept.
      */
     private void driver1() {
         if (gp1.x.isRisingEdge()) {
             robot.resetPose();
             gamepad1.rumble(200);
         }
+        if (robot.headingResetButton(gp1.y.isTrue())) gamepad1.rumble(200);   // Y held: heading reset
 
         if (gp1.left_trigger_button.isRisingEdge()) robot.intake.on();
         if (gp1.left_trigger_button.isFallingEdge()) robot.intake.off();
 
-        // Right trigger held = shoot.
-        if (gp1.right_trigger_button.isTrue()) {
-            if (!robot.isShooting()) robot.startShooting();
-        } else if (robot.isShooting()) {
-            robot.stopShooting();
-        }
+        // Right trigger held = shoot. Robot starts the feed when its feed gate is open (Robot.FEED_GATE: the robot
+        // slow enough and the turret caught up), so the trigger can be held on the way in.
+        robot.setShootRequested(gp1.right_trigger_button.isTrue());
 
         if (gp1.b.isRisingEdge()) robot.intake.slowReverse();
         if (gp1.b.isFallingEdge()) robot.intake.off();
 
         if (gp1.dpad_down.isRisingEdge()) robot.flower.toggle();
 
-        if (gp1.a.isRisingEdge()) robot.manualLatch(false);   // A: latch closed
-        if (gp1.y.isRisingEdge()) robot.manualLatch(true);    // Y: latch open
+        if (gp1.a.isRisingEdge()) robot.manualLatch(!robot.latch.isOpen());   // A: latch open / closed toggle
     }
 
     /**
@@ -172,11 +164,6 @@ public class Tele extends CommandOpMode {
     }
 
     // ---- Helpers ---------------------------------------------------------------------------------------------
-
-    /** Drivetrain's per-alliance forward offset, for the turret stick blend (setDriverSticks). */
-    private double forwardOffsetRad() {
-        return Math.toRadians(a == Alliance.BLUE ? Drivetrain.BLUE_FORWARD_OFFSET_DEG : Drivetrain.RED_FORWARD_OFFSET_DEG);
-    }
 
     private double turretOffset() { return a == Alliance.RED ? TurretCalc.turretOffset : TurretCalc.turretOffset2; }
     private void setTurretOffset(double deg) {

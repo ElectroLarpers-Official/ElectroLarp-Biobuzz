@@ -1,11 +1,16 @@
 package org.firstinspires.ftc.teamcode.util;
 
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.pedropathing.math.Pose;
 import com.bylazar.telemetry.TelemetryManager;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
+import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
+import org.firstinspires.ftc.teamcode.util.DriveLogger;
+
+import java.util.Locale;
 
 /** TeleOp telemetry: Driver Station lines plus Panels graphs. Call {@link #update} once per loop. */
 public class TeleTelemetry {
@@ -26,6 +31,11 @@ public class TeleTelemetry {
     }
 
     /** Which tuned points the RPM / hood came from (TunedShotTable). */
+    /** A pose for telemetry: (x, y) in inches and the heading in degrees (Pose prints its heading in radians). */
+    public static String poseText(Pose pose) {
+        return String.format(Locale.US, "(%.1f, %.1f) %.1f deg", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
+    }
+
     public static String shotSourceText() {
         if (Double.isNaN(ShooterCalc.lastTunedNearestIn)) return "NO TUNED POINTS for this cell (flywheel off)";
         return String.format("%d point%s, nearest %.1f in", ShooterCalc.lastTunedPointsUsed,
@@ -43,7 +53,7 @@ public class TeleTelemetry {
 
     private void driverStation(double turretOffset) {
         telemetry.addData("Alliance", a);
-        telemetry.addData("Pose", robot.follower.pose());
+        telemetry.addData("Pose", poseText(robot.follower.pose()));
         telemetry.addData("Driver 2", driver2Text(turretOffset));
         telemetry.addData("Shooter", "%.0f / %.0f motor RPM (%s, %s, power %.2f)",
                 robot.shooter.rpm(), robot.shooter.targetRpm(),
@@ -55,10 +65,17 @@ public class TeleTelemetry {
                 + (robot.underHive() ? " (UNDER HIVE: fixed RPM / hood)" : ""));
         telemetry.addData("Shot source", shotSourceText());
         telemetry.addData("Turret heading angle", "%.1f", ShooterCalc.lastHeadingAngle);
-        telemetry.addData("Stick blend", "%.1f deg", robot.stickBlendDeg());
+        telemetry.addData("Feed gate", robot.feedGateText());
+        if (robot.shooter.voltageLost()) {
+            telemetry.addData("HUB NOT ANSWERING", "battery reads %.1f V: check that hub's power and data cables",
+                    robot.shooter.rawVoltage());
+        }
+        if (DriveLogger.DRIVE_LOG) telemetry.addData("Drive log", "%d rows (written when the OpMode stops)", robot.driveLogRows());
         telemetry.addData("Turn rate", "%.0f deg/s", Math.toDegrees(robot.follower.velocity().omega));
         telemetry.addData("SOTM active", ShooterCalc.lastSotmActive);
-        telemetry.addData("Flight time", "%.3f", ShooterCalc.lastFlightTime);
+        telemetry.addData("Flight time", "%.3f (%s)", ShooterCalc.lastFlightTime,
+                ShooterCalc.lastFlightTimeShare >= 0.999 ? "from the points' times"
+                        : ShooterCalc.lastFlightTimeShare <= 0.001 ? "formula only" : "points + formula");
         telemetry.addData("Speed projected / aAlongV (filt)", "%.1f / %.1f",
                 ShooterCalc.lastProjectedSpeed, ShooterCalc.lastAlongTrackAccel);
         telemetry.addData("RevAmped braking active", ShooterCalc.revAmpedActive);
@@ -88,7 +105,8 @@ public class TeleTelemetry {
         panels.addData("Turret angle deg", ShooterCalc.lastHeadingAngle);
         panels.addData("Robot speed in/s (proj)", ShooterCalc.lastProjectedSpeed);
         panels.addData("Turn rate deg/s", Math.toDegrees(robot.follower.velocity().omega));
-        panels.addData("Stick blend deg", robot.stickBlendDeg());
+        panels.addData("Feed gate speed in/s", robot.gateSpeed());
+        panels.addData("Turret aim error deg", TurretCalc.aimErrorDeg());
         panels.addData("Accel in/s^2 (filt)", ShooterCalc.lastAlongTrackAccel);
         panels.addData("Manual mode", robot.isManual() ? 1 : 0);
         panels.addData("Live RPM trim", Robot.LIVE_RPM_TRIM);
