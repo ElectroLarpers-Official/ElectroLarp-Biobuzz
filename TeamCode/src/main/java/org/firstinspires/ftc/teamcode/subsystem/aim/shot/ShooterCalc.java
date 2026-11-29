@@ -74,11 +74,21 @@ public class ShooterCalc {
         shotOk = TunedShotTable.lookup(lastCell, px, py, tunedShot);
         lastTunedNearestIn = shotOk ? tunedShot.nearestIn : Double.NaN;
         lastTunedPointsUsed = shotOk ? tunedShot.pointsUsed : 0;
-        shotFlightSec = shotOk ? flightTime(range, tunedShot.hood) : 0.0;
+        if (!shotOk) {
+            shotFlightSec = 0.0;
+            lastFlightTimeShare = 0.0;
+            return;
+        }
+        // Flight time: the formula here, scaled by the nearby tuned points' own flight times (TunedShotTable). At a
+        // tuned point this is exactly the point's flight time.
+        shotFlightSec = flightTime(range, tunedShot.hood) * tunedShot.flightScale;
+        lastFlightTimeShare = tunedShot.flightShare;
     }
 
+    public static double lastFlightTimeShare = 0.0;
+
     public static double flightTime(double range, double hoodPosition) {
-        double th = Math.toRadians(clamp(launchDegForHoodPosition(hoodPosition), LAUNCH_MIN_DEG, LAUNCH_MAX_DEG));
+        double th = Math.toRadians(clamp(launchDegForHoodPosition(hoodPosition), launchMinDeg(), launchMaxDeg()));
         double rise = range * Math.tan(th) - (TunedShotTable.WINDOW_CENTRE_HEIGHT_IN - launchHeight);
         return rise > 0.0 ? TunedShotTable.FLIGHT_TIME_FACTOR * Math.sqrt(2.0 * rise / G_IN) : 0.0;
     }
@@ -88,6 +98,8 @@ public class ShooterCalc {
 
     public static void resetProjectionFilter() {
         burstCompActive = false;
+        rpmSpeedCap = -1.0;
+        rpmCapped = false;
         hiveSideLatched = false;
         shotOk = false;
         lastCell = null;
@@ -154,25 +166,61 @@ public class ShooterCalc {
     private static final double G_IN = 32.174 * 12.0;
     private static final double MOTOR_TICKS_PER_REV = 28;
 
-    // ---- Launch angle limits and hood servo -------------------------------------
-    public static double LAUNCH_MIN_DEG = 43.01765;
-    public static double LAUNCH_MAX_DEG = 80.0;
+    // ---- Launch angle and hood servo (adjustable undershooter: written 2026-11-28, off until it is fitted) ----
+    // Launch angles in this file are degrees above horizontal, and are the REAL angle the ball leaves at.
+    // The hood is entered the way the CAD gives it: degrees from VERTICAL at servo position 0 (steep end) and at
+    // the flat end, a straight line in between. Tuned points store the servo position itself, so these numbers
+    // only matter for the flight time (lead), the under-HIVE hold and burst comp.
+    /** True = no adjustable hood: the hood servo is never moved and every shot uses FIXED_LAUNCH_DEG.
+     *  True for now (2026-11-28): the adjustable undershooter is not on the robot yet. When it is, set this to
+     *  false and comment out the fixed-undershooter points in TunedShotPoints (they all have hood 0). */
     public static boolean FIXED_LAUNCH = true;
-    public static double FIXED_LAUNCH_DEG = 67;
+    /** Launch angle with FIXED_LAUNCH on, degrees above horizontal. 73.5 is the old fixed undershooter (CAD 78),
+     *  measured from 960 fps video on 2026-11-25: balls left at about 71 to 79 deg, and 73.5 made the flight-time
+     *  formula match the measured times at 29 and 53 in. */
+    public static double FIXED_LAUNCH_DEG = 73.5;
 
-    public static double HOOD_SERVO_TEETH = 33;
-    public static double HOOD_GEAR_TEETH = 200;
-    public static double HOOD_SERVO_RANGE_DEG = 300;
-    public static double HOOD_SERVO_POS_AT_LAUNCH_MIN = 0.0;
+    /** Hood angle from vertical at servo position 0, degrees (CAD). The steepest launch. */
+    public static double HOOD_STEEP_END_DEG_FROM_VERTICAL = 7.4420;
+    /** Servo position where the hood reaches its flat end, and the hood angle from vertical there, degrees (CAD).
+     *  NOT CONFIRMED (2026-11-28): position 1.0 assumes the servo's full travel is exactly the hood's travel.
+     *  If the hood reaches 20 deg at a smaller position, put that position here AND in Hood.HOOD_MAX_POS before
+     *  powering the servo, or it will push against the stop. */
+    public static double HOOD_FLAT_END_POS = 1.0;
+    public static double HOOD_FLAT_END_DEG_FROM_VERTICAL = 20.0;
+    /** Real launch angle minus the CAD launch angle, degrees. -4.5 is what the old fixed undershooter did (CAD 78
+     *  above horizontal, 73.5 on video). Not measured on this hood yet: film a shot at two hood positions. */
+    public static double LAUNCH_REAL_MINUS_CAD_DEG = -4.5;
 
+    /** Real launch angle at a hood servo position, whatever FIXED_LAUNCH says. */
+    private static double hoodLaunchDeg(double position) {
+        double span = HOOD_FLAT_END_POS != 0.0 ? position / HOOD_FLAT_END_POS : 0.0;
+        double fromVertical = HOOD_STEEP_END_DEG_FROM_VERTICAL
+                + span * (HOOD_FLAT_END_DEG_FROM_VERTICAL - HOOD_STEEP_END_DEG_FROM_VERTICAL);
+        return 90.0 - fromVertical + LAUNCH_REAL_MINUS_CAD_DEG;
+    }
+    /** Flattest / steepest real launch angle the hood reaches (with the numbers above: 65.5 / 78.06 deg). */
+    public static double launchMinDeg() {
+        return FIXED_LAUNCH ? FIXED_LAUNCH_DEG : Math.min(hoodLaunchDeg(0.0), hoodLaunchDeg(HOOD_FLAT_END_POS));
+    }
+    public static double launchMaxDeg() {
+        return FIXED_LAUNCH ? FIXED_LAUNCH_DEG : Math.max(hoodLaunchDeg(0.0), hoodLaunchDeg(HOOD_FLAT_END_POS));
+    }
+
+    /** Hood servo position for a real launch angle. Not clamped: Hood clamps to its travel limits. */
     public static double hoodServoPosition(double launchDeg) {
-        double servoDeg = (launchDeg - LAUNCH_MIN_DEG) * (HOOD_GEAR_TEETH / HOOD_SERVO_TEETH);
-        return HOOD_SERVO_POS_AT_LAUNCH_MIN + servoDeg / HOOD_SERVO_RANGE_DEG;
+        double travel = HOOD_FLAT_END_DEG_FROM_VERTICAL - HOOD_STEEP_END_DEG_FROM_VERTICAL;
+        if (travel == 0.0) return 0.0;
+        double fromVertical = 90.0 - (launchDeg - LAUNCH_REAL_MINUS_CAD_DEG);
+        return (fromVertical - HOOD_STEEP_END_DEG_FROM_VERTICAL) / travel * HOOD_FLAT_END_POS;
     }
     public static double launchDegForHoodPosition(double position) {
         if (FIXED_LAUNCH) return FIXED_LAUNCH_DEG;
-        double servoDeg = (position - HOOD_SERVO_POS_AT_LAUNCH_MIN) * HOOD_SERVO_RANGE_DEG;
-        return LAUNCH_MIN_DEG + servoDeg * (HOOD_SERVO_TEETH / HOOD_GEAR_TEETH);
+        return hoodLaunchDeg(position);
+    }
+    /** Hood angle from vertical as the CAD shows it, for a real launch angle (telemetry). */
+    public static double hoodDegFromVertical(double launchDeg) {
+        return 90.0 - (launchDeg - LAUNCH_REAL_MINUS_CAD_DEG);
     }
 
     public static double normalizeDegrees(double degrees) {
@@ -215,6 +263,24 @@ public class ShooterCalc {
 
     public static boolean USE_META_SOTM = true;
 
+    /** Meta mode: how many times the lead is worked out. 1 = Meta's own method: the flight time for the distance
+     *  the robot is at now. More = the flight time is then re-read at the led distance (where the ball really has
+     *  to go) and the lead worked out again, until it stops changing (solveTolerance) or this many rounds. At
+     *  30 in/s this changes about 1 in; at 90 in/s across a 50 in shot, one round under-leads by about 35 in. */
+    public static int META_LEAD_ROUNDS = 8;
+
+    // Meta mode, TeleOp with Robot's feed gate on: the RPM (and hood) are worked out for at most this much robot
+    // speed, in/s. The gate never lets a ball go faster than that, and the flywheel can't follow the RPM a faster
+    // pass would ask for anyway (2026-11-29 log: the target moved 600 to 1100 RPM inside half a second on every
+    // reversal, and the flywheel was up to 375 RPM over it when the balls went). The turret aim still uses the
+    // full speed. Below 0 = no cap (autos, gate off).
+    private static double rpmSpeedCap = -1.0;
+    private static boolean rpmCapped = false;
+    /** Robot sets this every TeleOp loop; resetProjectionFilter() clears it. Below 0 = no cap. */
+    public static void setRpmSpeedCap(double inPerSec) { rpmSpeedCap = isNaN(inPerSec) ? -1.0 : inPerSec; }
+    /** True when the last solve worked the RPM out for less speed than the robot has (telemetry / logs). */
+    public static boolean rpmCapped() { return rpmCapped; }
+
     private static double[] solveMeta(double robotHeading, double x, double goalTheta, Vector2D robotVel) {
         queryTuned(x, goalTheta);
         double tf = shotFlightSec;
@@ -223,13 +289,43 @@ public class ShooterCalc {
         double along = speed * Math.cos(robotVel.theta() - goalTheta);
         double across = speed * Math.sin(robotVel.theta() - goalTheta);
 
-        double virtualX = x - along * tf;
-        double virtualY = -across * tf;
-        double virtualRange = Math.max(1.0, Math.hypot(virtualX, virtualY));
-        double virtualBearing = goalTheta + Math.atan2(virtualY, virtualX);
-
-        queryTuned(virtualRange, virtualBearing);
+        double virtualRange = x;
+        double virtualBearing = goalTheta;
+        int rounds = Math.max(1, META_LEAD_ROUNDS);
+        int used = 0;
+        boolean converged = rounds == 1;
+        for (int i = 0; i < rounds; i++) {
+            used = i + 1;
+            double virtualX = x - along * tf;
+            double virtualY = -across * tf;
+            virtualRange = Math.max(1.0, Math.hypot(virtualX, virtualY));
+            virtualBearing = goalTheta + Math.atan2(virtualY, virtualX);
+            // RPM / hood at the led point, and the flight time from there.
+            queryTuned(virtualRange, virtualBearing);
+            if (i == rounds - 1) break;
+            double next = shotFlightSec;
+            if (next <= 0.0) break;
+            if (Math.abs(next - tf) < solveTolerance) { converged = true; break; }
+            tf = next;
+        }
         double headingAngle = normalizeDegrees(Math.toDegrees(virtualBearing - robotHeading));
+
+        // RPM / hood for at most rpmSpeedCap of robot speed: the same lead again with the velocity scaled down.
+        rpmCapped = rpmSpeedCap >= 0.0 && speed > rpmSpeedCap && speed > 1e-6;
+        if (rpmCapped) {
+            double keep = rpmSpeedCap / speed;
+            queryTuned(x, goalTheta);
+            double capTf = shotFlightSec;
+            for (int i = 0; i < rounds; i++) {
+                double capX = x - along * keep * capTf;
+                double capY = -across * keep * capTf;
+                queryTuned(Math.max(1.0, Math.hypot(capX, capY)), goalTheta + Math.atan2(capY, capX));
+                if (i == rounds - 1) break;
+                double next = shotFlightSec;
+                if (next <= 0.0 || Math.abs(next - capTf) < solveTolerance) break;
+                capTf = next;
+            }
+        }
         double tps = shotOk ? Math.max(0.0, tunedShot.rpm * MOTOR_TICKS_PER_REV / 60.0) : 0.0;
         double hoodPos = shotOk ? tunedShot.hood : Double.NaN;
 
@@ -237,8 +333,8 @@ public class ShooterCalc {
         lastBurstHoodDeltaDeg = 0.0;
         lastBurstSag = 0.0;
         revAmpedActive = false;
-        lastIterations = 1;
-        lastConverged = true;
+        lastIterations = used;
+        lastConverged = converged;
         lastFlightTime = tf;
         lastProjectedSpeed = speed;
         lastAlongTrackAccel = 0.0;
@@ -264,6 +360,7 @@ public class ShooterCalc {
 
         double goalTheta = robotToGoalVector.theta();
         if (USE_META_SOTM) return solveMeta(robotHeading, x, goalTheta, robotVel);
+        rpmCapped = false;   // the RPM speed cap is Meta mode only
         double currentSpeed = robotVel.magnitude();
         double velTheta = robotVel.theta();
         double horizon = feederDelay + turretSettleTime;
@@ -404,12 +501,12 @@ public class ShooterCalc {
             double sag = burstCompUseMeasured ? 1.0 - flywheelTps / tps : burstSpeedSag;
             if (sag > burstCompDeadband) {
                 sag = Math.min(sag, burstCompMaxSag);
-                double th = Math.toRadians(clamp(launchDegForHoodPosition(tunedShot.hood), LAUNCH_MIN_DEG, LAUNCH_MAX_DEG));
+                double th = Math.toRadians(clamp(launchDegForHoodPosition(tunedShot.hood), launchMinDeg(), launchMaxDeg()));
                 double v = ballSpeedForMotorRpm(tunedShot.rpm) * 39.37;
                 double c = Math.cos(th);
                 double height = virtualRange * Math.tan(th) - G_IN * virtualRange * virtualRange / (2.0 * v * v * c * c);
                 double comp = clamp(hoodForSpeed(virtualRange, height, v * (1.0 - sag), th),
-                        Math.toRadians(LAUNCH_MIN_DEG), Math.toRadians(LAUNCH_MAX_DEG));
+                        Math.toRadians(launchMinDeg()), Math.toRadians(launchMaxDeg()));
                 lastBurstHoodDeltaDeg = Math.toDegrees(comp - th);
                 hoodPos = hoodServoPosition(Math.toDegrees(comp));
             }

@@ -39,6 +39,8 @@ public final class Drivetrain {
     private final DcMotorEx rightRear;
     private final boolean connected;
     private boolean prevVelZero;
+    // The wheel powers last sent (setPowers), for the drive model (aim, feed gate) and the drive log. Not used for driving.
+    private double sentLf, sentLr, sentRf, sentRr;
     private String dbgRobotVel = "", dbgVoltage = "";
     private double dbgS = Double.NaN, dbgAlpha = Double.NaN, dbgG = Double.NaN, dbgLambda = Double.NaN;
 
@@ -64,6 +66,7 @@ public final class Drivetrain {
     }
 
     public void setPowers(double lf, double lr, double rf, double rr) {
+        sentLf = lf; sentLr = lr; sentRf = rf; sentRr = rr;
         if (lf == lr && lr == rf && rf == rr && lf == 0) {
             if (prevVelZero) {
                 return;
@@ -167,6 +170,24 @@ public final class Drivetrain {
             setPowers(frontLeftPow, backLeftPow, frontRightPow, backRightPow);
         } else if (!prevVelZero){
             setPowers(0,0,0,0);
+        }
+    }
+
+    // The drive command last sent to the wheels, worked back from the four wheel powers: robot frame, fraction of
+    // full power (-1..1), after the deadzone, stick curve, field-centric rotation and scaling.
+    /** Forward +. */
+    public double commandForward() { return (sentLf + sentLr + sentRf + sentRr) / 4.0; }
+    /** Strafe, left +. */
+    public double commandLeft() { return -(sentLf - sentLr - sentRf + sentRr) / 4.0; }
+    /** Turn, counter-clockwise +. */
+    public double commandTurn() { return -(sentLf + sentLr - sentRf - sentRr) / 4.0; }
+    /** Wheel power last sent: 0 = left front, 1 = left rear, 2 = right front, 3 = right rear. */
+    public double wheelPower(int wheel) {
+        switch (wheel) {
+            case 0: return sentLf;
+            case 1: return sentLr;
+            case 2: return sentRf;
+            default: return sentRr;
         }
     }
 

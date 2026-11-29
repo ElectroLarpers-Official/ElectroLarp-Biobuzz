@@ -31,6 +31,14 @@ public final class Shooter {
     public static double WRITE_THRESHOLD = 0.005;
     public static double WRITE_MAX_AGE_MS = 20;
     public static double VOLTAGE_PERIOD_MS = 1000;
+    /** A battery reading below this, volts, is not used: a hub that has dropped off the bus reads 0 (2026-11-29
+     *  log: the reading went to 0, the feedforward went to full power and the flywheel ran 500 RPM over target).
+     *  The last good reading is kept instead. */
+    public static double MIN_VALID_VOLTAGE = 5.0;
+    /** Lowest motor power while the power floor is on (TeleOp and ShotPointTuner; autos are unchanged). 0 = the
+     *  flywheel is never driven backwards. Before 2026-11-29 the loop went to -1 for the first loop or two of
+     *  every burst (flywheel above target * kP_FEEDING), braking the wheel just as the balls reached it. */
+    public static double MIN_POWER = 0.0;
 
 
     public static double VELOCITY_TOLERANCE = 100; // TODO: tune
@@ -52,6 +60,8 @@ public final class Shooter {
     private boolean shooting = false;
     private Mode mode = Mode.OFF;
     private double rpm = 0, power = 0, voltage = 12.0;
+    private double rawVoltage = 12.0;
+    private boolean powerFloor = false;
     private double lastWrittenPower = Double.NaN;
     private boolean spinningUp = false;
     private double rampCap = 0;
@@ -94,6 +104,7 @@ public final class Shooter {
             default:
                 power = 0;
         }
+        if (powerFloor && mode == Mode.PIDF && power < MIN_POWER) power = MIN_POWER;
         if (spinningUp) {
             double dt = Math.min(rampTimer.seconds(), 0.1);
             rampTimer.reset();
@@ -120,7 +131,9 @@ public final class Shooter {
 
     private void readVoltage() {
         voltageTimer.reset();
-        if (!hubs.isEmpty()) voltage = hubs.get(0).getInputVoltage(VoltageUnit.VOLTS);
+        if (hubs.isEmpty()) return;
+        rawVoltage = hubs.get(0).getInputVoltage(VoltageUnit.VOLTS);
+        if (rawVoltage >= MIN_VALID_VOLTAGE) voltage = rawVoltage;
     }
 
 
@@ -128,6 +141,8 @@ public final class Shooter {
     public void setTargetRpm(double motorRpm) { setTargetVelocity(motorRpm * TICKS_PER_REV / 60.0); }
 
     public void setShooting(boolean shooting) { this.shooting = shooting; }
+    /** On = the motor power never goes below MIN_POWER. Robot.startTeleOpDrive() turns it on. */
+    public void setPowerFloor(boolean on) { powerFloor = on; }
     public void partyMode() { setTargetVelocity(PARTY_MODE_VELOCITY); }
     public void stop() {
         targetVelocity = 0;
@@ -143,7 +158,12 @@ public final class Shooter {
     public double rpm() { return rpm; }
     public double targetRpm() { return targetVelocity * 60.0 / TICKS_PER_REV; }
     public double power() { return power; }
+    /** Battery voltage used for the feedforward: the last good reading. */
     public double voltage() { return voltage; }
+    /** The last battery reading as it came from the hub, good or not (0 = the hub didn't answer). */
+    public double rawVoltage() { return rawVoltage; }
+    /** True while the hub the voltage is read from isn't giving a usable reading. */
+    public boolean voltageLost() { return rawVoltage < MIN_VALID_VOLTAGE; }
     public Mode mode() { return mode; }
     public boolean isShooting() { return shooting; }
 }

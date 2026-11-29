@@ -39,7 +39,8 @@ import java.util.Locale;
  * <p>Gamepad 1 - init: right bumper = alliance. Running:
  * <ul>
  *   <li>sticks: drive (if the drive motors are plugged in)</li>
- *   <li>right trigger: shoot (hold), left trigger: intake (hold), Y: flywheel on/off</li>
+ *   <li>right trigger: shoot (hold), left trigger: intake (hold); the flywheel runs the whole time</li>
+ *   <li>Y held 0.5 s: heading reset to 90 deg (robot facing up the field, +y); x and y are kept</li>
  *   <li>d-pad up / down: RPM +/- RPM_STEP, right / left bumper: RPM +/- RPM_BIG_STEP</li>
  *   <li>d-pad right / left: turn the turret trim clockwise / counterclockwise for the selected alliance</li>
  *   <li>right / left stick click: hood +/- HOOD_STEP (servo position, higher is steeper)</li>
@@ -66,7 +67,6 @@ public class    ShotPointTuner extends CommandOpMode {
     TelemetryManager panels;
     List<LynxModule> hubs;
 
-    boolean flywheelOn = true;
     /** True: RPM / hood follow the prediction. False: they hold what the driver set. */
     boolean follow = true;
     double tuneRpm = 0, tuneHood = 0;
@@ -125,7 +125,7 @@ public class    ShotPointTuner extends CommandOpMode {
         aim();
         handleButtons();
 
-        if (flywheelOn && tuneRpm > 0) robot.shooter.setTargetRpm(tuneRpm); else robot.shooter.stop();
+        if (tuneRpm > 0) robot.shooter.setTargetRpm(tuneRpm); else robot.shooter.stop();
         robot.hood.setPosition(tuneHood);
         robot.shooter.update();
 
@@ -158,7 +158,6 @@ public class    ShotPointTuner extends CommandOpMode {
             if (gp1.left_trigger_button.isRisingEdge()) robot.intake.on();
             if (gp1.left_trigger_button.isFallingEdge()) robot.intake.off();
         }
-        if (gp1.y.isRisingEdge()) flywheelOn = !flywheelOn;
 
         if (gp1.dpad_up.isRisingEdge()) nudge(RPM_STEP, 0);
         if (gp1.dpad_down.isRisingEdge()) nudge(-RPM_STEP, 0);
@@ -167,6 +166,11 @@ public class    ShotPointTuner extends CommandOpMode {
         if (gp1.right_stick_button.isRisingEdge()) nudge(0, HOOD_STEP);
         if (gp1.left_stick_button.isRisingEdge()) nudge(0, -HOOD_STEP);
         if (gp1.start.isRisingEdge()) { follow = true; message = "Following the prediction"; }
+        // Y held 0.5 s: heading reset (robot facing up the field, +y). x and y are kept.
+        if (robot.headingResetButton(gp1.y.isTrue())) {
+            gamepad1.rumble(200);
+            message = String.format(Locale.US, "Heading reset to %.0f deg", Robot.HEADING_RESET_DEG);
+        }
 
         if (gp1.a.isRisingEdge()) save();
         if (gp1.b.isRisingEdge()) deleteNearest();
@@ -217,8 +221,13 @@ public class    ShotPointTuner extends CommandOpMode {
             return;
         }
         try {
+            // Flight time: the prediction for this spot (from the nearby points, or the formula) as a starting value.
+            // Stored without FLIGHT_TIME_FACTOR, which is applied again on lookup. Tune it by editing the number.
+            double factor = TunedShotTable.FLIGHT_TIME_FACTOR;
+            double flightSec = factor > 0 && ShooterCalc.lastFlightTime > 0 ? ShooterCalc.lastFlightTime / factor
+                    : Double.NaN;
             TunedShotTable.Point p = TunedShotTable.save(cell, releasePoint.x(), releasePoint.y(), tuneRpm,
-                    robot.hood.position());
+                    robot.hood.position(), flightSec);
             message = "Saved " + p.javaLine();
             follow = true;   // the prediction now includes this point
         } catch (IOException e) {
@@ -253,15 +262,17 @@ public class    ShotPointTuner extends CommandOpMode {
         telemetry.addData("Pose", "(%.1f, %.1f) %.0f deg", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         telemetry.addData("Release point (saved)", "(%.1f, %.1f), %.1f in from the cell", releasePoint.x(),
                 releasePoint.y(), ShooterCalc.lastRange);
-        telemetry.addData("RPM", "%.0f set / %.0f actual%s", tuneRpm, robot.shooter.rpm(), flywheelOn ? "" : " (OFF, Y)");
+        telemetry.addData("RPM", "%.0f set / %.0f actual", tuneRpm, robot.shooter.rpm());
         telemetry.addData("Hood", "%.3f (%.1f deg launch)", robot.hood.position(),
                 ShooterCalc.launchDegForHoodPosition(robot.hood.position()));
         telemetry.addData("Turret offset", "%+.1f deg (D-pad left/right)",
                 alliance == Alliance.RED ? TurretCalc.turretOffset : TurretCalc.turretOffset2);
         telemetry.addData("Mode", follow ? "FOLLOW prediction" : "MANUAL (START = follow)");
-        telemetry.addData("Prediction", "%.0f RPM, hood %.3f, from %s", predRpm, predHood, TeleTelemetry.shotSourceText());
+        telemetry.addData("Prediction", "%.0f RPM, hood %.3f, flight %.3f s, from %s", predRpm, predHood,
+                ShooterCalc.lastFlightTime, TeleTelemetry.shotSourceText());
         telemetry.addData("Nearest point", near == null ? "none for this cell"
-                : String.format(Locale.US, "%.1f in: %.0f RPM, hood %.3f (%s)", nearD, near.rpm, near.hood,
+                : String.format(Locale.US, "%.1f in: %.0f RPM, hood %.3f, flight %s (%s)", nearD, near.rpm, near.hood,
+                near.hasFlightTime() ? String.format(Locale.US, "%.3f s", near.flightSec) : "not set",
                 near.fromFile ? "file" : "code"));
         telemetry.addData("Points", "%d code, %d file", TunedShotTable.count(false), TunedShotTable.count(true));
         if (!message.isEmpty()) telemetry.addLine(message);
@@ -273,7 +284,7 @@ public class    ShotPointTuner extends CommandOpMode {
         telemetry.update();
 
         panels.addData("Motor RPM", robot.shooter.rpm());
-        panels.addData("Target RPM", flywheelOn ? tuneRpm : 0);
+        panels.addData("Target RPM", tuneRpm);
         panels.addData("Hood pos", robot.hood.position());
         panels.addData("Shooting", robot.isShooting() ? 1 : 0);
         panels.update();

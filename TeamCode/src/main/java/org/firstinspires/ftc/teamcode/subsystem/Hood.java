@@ -11,11 +11,14 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 
 @Configurable
 public final class Hood {
-    /** Launch angle the hood goes to at init, degrees (80 = steepest, servo ~0.747). */
-    public static double START_LAUNCH_DEG = 80.0;
-    /** Servo travel limits. 0.747 = 80 deg launch (33:200 gearing, 300 deg servo); a little margin above it. */
+    /** Servo position the hood goes to at init. 0 = the steep end (7.44 deg from vertical on CAD). */
+    public static double START_POS = 0.0;
+    /** Servo travel limits: the hood is never sent outside them. 0 = steep end. HOOD_MAX_POS must be the position
+     *  where the hood reaches its flat end (ShooterCalc.HOOD_FLAT_END_POS). NOT CONFIRMED (2026-11-28): 1.0
+     *  assumes the servo's full travel is exactly the hood's travel. Lower it before powering the servo if the
+     *  hood reaches 20 deg sooner. */
     public static double HOOD_MIN_POS = 0.0;
-    public static double HOOD_MAX_POS = 0.75;
+    public static double HOOD_MAX_POS = 1.0;
     /** Only send a new hood position when it moved more than this (servo units; 0.0005 is about one 1 us pulse
      *  step). Skips a hub write on most loops. */
     public static double WRITE_THRESHOLD = 0.0005;
@@ -30,10 +33,10 @@ public final class Hood {
         if (hood == null) return;
         if (hood instanceof ServoImplEx) ((ServoImplEx) hood).setPwmRange(new PwmControl.PwmRange(500, 2500));
         hood.setDirection(Servo.Direction.REVERSE);
-        setLaunchAngle(START_LAUNCH_DEG);
+        setPosition(START_POS);
     }
 
-    /** Hood to a launch angle, degrees above horizontal (43.02..80), through the 33:200 servo gearing. */
+    /** Hood to a real launch angle, degrees above horizontal (ShooterCalc.launchMinDeg()..launchMaxDeg()). */
     public void setLaunchAngle(double launchDeg) {
         setPosition(ShooterCalc.hoodServoPosition(launchDeg));
     }
