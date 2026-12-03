@@ -34,6 +34,9 @@ public final class HardwareNames {
     public static String TURRET_2 = "turretServo2";
     public static String TURRET_3 = "turretServo3";
     public static String TURRET_4 = "turretServo4";
+    /** Position feedback of ONE turret Axon: its 4th wire on a Control Hub analog port (config type "Analog Input").
+     *  Optional: without it nothing changes, the logs show -1 and TurretFeedbackTest can't run. */
+    public static String TURRET_FEEDBACK = "axonFeedback";
     public static String FLOWER_SERVO = "flowerServo";
 
     // Vision

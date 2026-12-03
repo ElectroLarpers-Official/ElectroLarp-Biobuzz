@@ -73,6 +73,11 @@ public final class TunedShotPoints {
             p(RED_AUD, 64.31, 3.95, 4525.0, 0, 0.79),
             p(RED_AUD, 70.93, 8.05, 4585.1, 0, 0.78),
             p(RED_AUD, 81.85, 8.23, 4700.0, 0, 0.82),
+            // ---- TUNED 2026-12-02 (same launch angle) ---------------------------------------------------------------
+            // Robot at about (83, 114) shooting the blue far cell, which is (61, 30) here (26 in from the cell, 7 deg
+            // off). The table gave 4171 there and scored with the live trim between about -90 (the low edge, on a
+            // low battery) and higher; -70 chosen, so 4100. No flight time measured (the formula is used).
+            p(RED_AUD, 61.00, 30.00, 4100.0, 0),
 
             // ---- MODEL POINTS 2026-11-25: starting values, NOT tuned ------------------------------------------------
             // Worked out from the four points above, to give the rest of the field a sensible RPM until it is tuned:

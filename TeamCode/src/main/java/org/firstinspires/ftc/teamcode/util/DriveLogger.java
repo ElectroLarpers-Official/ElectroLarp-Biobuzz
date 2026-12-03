@@ -48,11 +48,25 @@ public final class DriveLogger {
             // aiming
             "turretCmdDeg", "range", "virtualRange", "flightTime",
             // drive model: the field velocity the aim used (one turret lead ahead), the speed the feed gate looked
-            // at, how far the turret command is behind its target, 1 = shoot trigger held, 1 = RPM worked out for
+            // at, how far the turret command (before shaping) is behind its target, 1 = shoot trigger held, 1 = RPM
+            // worked out for
             // less speed than the robot has, how long the driving has been steady (s)
             "aimVx", "aimVy", "gateSpeed", "aimErrDeg", "feedWanted", "rpmCapped", "steadySec",
+            // 1 = latch commanded open, 1 = drive model ignoring the sticks (robot not responding: wall / pin),
+            // 1 = braking / reversing (turret on its faster acceleration limit)
+            "latchOpen", "notResponding", "braking",
             // 1 = field-centric driving
-            "fieldCentric"
+            "fieldCentric",
+            // one turret Axon's feedback wire, volts (Turret.feedbackVolts: where the servo really is; -1 = not in
+            // the config). Compare with turretCmdDeg to see how far the turret is behind its command.
+            "turretFbV",
+            // where TurretModel puts the real turret (compare with turretCmdDeg, the command sent), how far off it is,
+            // is about to swing or has still to be sent (TurretCalc.gateErrorDeg, what the feed gate checks), and the
+            // turret lead in use (s)
+            "turretModelDeg", "turretGateDeg", "turretLeadSec",
+            // pre-aim: seconds until the robot is expected to be slow enough to feed; the aim is for then (0 = the
+            // aim is for one turret lead from now)
+            "preAimSec"
     };
     public static final int COLS = NAMES.length;
     public static final int T = 0, LOOP_MS = 1, STICK_LX = 2, STICK_LY = 3, STICK_RX = 4, CMD_FORWARD = 5, CMD_LEFT = 6,
@@ -60,7 +74,9 @@ public final class DriveLogger {
             VX = 15, VY = 16, V_FORWARD = 17, V_LEFT = 18, SPEED = 19, OMEGA = 20, BATTERY_V = 21, RPM_TARGET = 22,
             RPM_ACTUAL = 23, SHOOTER_POWER = 24, SHOOTING = 25, TURRET_CMD_DEG = 26, RANGE = 27, VIRTUAL_RANGE = 28,
             FLIGHT_TIME = 29, AIM_VX = 30, AIM_VY = 31, GATE_SPEED = 32, AIM_ERR_DEG = 33, FEED_WANTED = 34,
-            RPM_CAPPED = 35, STEADY_SEC = 36, FIELD_CENTRIC = 37;
+            RPM_CAPPED = 35, STEADY_SEC = 36, LATCH_OPEN = 37, NOT_RESPONDING = 38, BRAKING = 39, FIELD_CENTRIC = 40,
+            TURRET_FB_V = 41, TURRET_MODEL_DEG = 42, TURRET_GATE_DEG = 43, TURRET_LEAD_SEC = 44,
+            PRE_AIM_SEC = 45;
 
     /** Most rows kept per run (about 6 minutes at 12 ms loops). Rows after that are dropped. */
     private static final int MAX_ROWS = 30000;

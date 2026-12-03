@@ -56,10 +56,27 @@ public final class Robot {
     /** Once feeding, it only stops again above FEED_MAX_SPEED_IN_S + this, in/s (driving off with the trigger
      *  still held). */
     public static double FEED_SPEED_MARGIN_IN_S = 8;
-    /** The feed also waits until the turret command is within this of where it should point, degrees (the
-     *  command is speed and acceleration limited, TurretCalc, so it lags a fast swing). Once feeding, it stops
-     *  at twice this. 0 = don't check. 3 deg is about 2 in at the HIVE from 35 in. */
+    /** The feed also waits until the turret is within this of where it should point, degrees. Once feeding, it
+     *  stops at twice this. 0 = don't check. 3 deg is about 2 in at the HIVE from 35 in. What "the turret" means
+     *  is FEED_USE_TURRET_MODEL. */
     public static double FEED_MAX_AIM_ERROR_DEG = 3;
+    /** On = the check above uses where the real turret is (TurretCalc.gateErrorDeg: TurretModel's angle against
+     *  where it should point now, counting a turret that is still swinging through, or a move that hasn't all been
+     *  sent yet, as off). Off = it uses the command
+     *  (TurretCalc.aimErrorDeg), as before 2026-11-29: the command arrives 0.1 to 0.35 s after a jump, but the
+     *  real turret was measured still swinging 2 deg and more either side until 0.55 to 0.68 s after it. */
+    public static boolean FEED_USE_TURRET_MODEL = true;
+    /** Pre-aim (TeleOp). While the robot is too fast for the feed gate and no ball is being fed, the aim (turret,
+     *  hood, RPM) is worked out for where the robot will be when it has slowed to the gate speed, not for now:
+     *  DriveModel.predictForShot, as if the sticks changed to PRE_AIM_BRAKE_STICK right now, or with the sticks
+     *  as they are if the driver is already slowing the robot faster than that. A shot can't leave at that speed
+     *  anyway, and the turret is then already where the braking shot needs it instead of having to swing there
+     *  after the sticks move (0.3 s for the real turret). Not used while the trigger is held on a steady drive
+     *  (FEED_STEADY_ANY_SPEED: that shot goes at this speed). Off = always aim for one turret lead from now. */
+    public static boolean PRE_AIM = true;
+    /** What pre-aim assumes the driver does to stop while still driving in: the sticks times this. 0 = lets go
+     *  (brake shot), -1 = pushes them the other way (reversal). */
+    public static double PRE_AIM_BRAKE_STICK = 0;
     /** Time from the feed starting to the first ball leaving, seconds. 0.05 from the 2026-11-29 log (flywheel
      *  RPM starts dropping 0.03 to 0.05 s after the trigger). */
     public static double FEED_DELAY_SEC = 0.05;
@@ -70,8 +87,10 @@ public final class Robot {
     /** On = the feed is also allowed above FEED_MAX_SPEED_IN_S while the robot is driving at a steady speed
      *  (DriveModel: velocity and sticks both unchanged), for shooting on a straight pass. The RPM is then worked
      *  out for the real speed. Careful: with the trigger held on a steady run-in, the balls now go at speed
-     *  instead of waiting for the brake. Off = never feed above FEED_MAX_SPEED_IN_S. */
-    public static boolean FEED_STEADY_ANY_SPEED = true;
+     *  instead of waiting for the brake. Off = never feed above FEED_MAX_SPEED_IN_S.
+     *  Off since 2026-12-02: brake shots only. Pre-aim then also stays on with the trigger held on a steady
+     *  run-in. */
+    public static boolean FEED_STEADY_ANY_SPEED = false;
     /** Above FEED_MAX_SPEED_IN_S the driving must have been steady for this long before the feed starts, ms.
      *  300 keeps the top of a short hop (steady for 0.2 s at most in the 2026-11-29 log) from counting. */
     public static double FEED_STEADY_MS = 300;
@@ -107,6 +126,8 @@ public final class Robot {
     /** Robot speed FEED_DELAY_SEC from now (the feed gate), and the field velocity one turret lead from now
      *  (the aim), in/s. The measured values when there is no drive command (autos). */
     private double gateSpeed = 0, aimVx = 0, aimVy = 0;
+    /** Pre-aim: seconds until the robot is expected to be slow enough to feed (0 = not pre-aiming). */
+    private double preAimSec = 0;
     /** When the feed gate's checks last started passing (System.nanoTime), 0 = not passing. */
     private long gateOkSinceNanos = 0;
     private long lastAimNanos = 0;
@@ -224,15 +245,29 @@ public final class Robot {
         row[DriveLogger.FEED_WANTED] = shootRequested ? 1 : 0;
         row[DriveLogger.RPM_CAPPED] = ShooterCalc.rpmCapped() ? 1 : 0;
         row[DriveLogger.STEADY_SEC] = driveModel.steadySec();
+        row[DriveLogger.LATCH_OPEN] = latch.isOpen() ? 1 : 0;
+        row[DriveLogger.NOT_RESPONDING] = driveModel.notResponding() ? 1 : 0;
+        row[DriveLogger.BRAKING] = TurretCalc.braking() ? 1 : 0;
         row[DriveLogger.FIELD_CENTRIC] = drivetrain.isFieldCentric() ? 1 : 0;
+        row[DriveLogger.TURRET_FB_V] = turret.feedbackVolts();
+        row[DriveLogger.TURRET_MODEL_DEG] = TurretCalc.modelDeg();
+        row[DriveLogger.TURRET_GATE_DEG] = TurretCalc.gateErrorDeg();
+        row[DriveLogger.TURRET_LEAD_SEC] = TurretCalc.leadSec();
+        row[DriveLogger.PRE_AIM_SEC] = preAimSec;
         driveLog.commit();
     }
 
     /** Drive-log rows recorded so far this run (telemetry). */
     public int driveLogRows() { return driveLog.rowCount(); }
 
+    /** True while the drive model is ignoring the sticks because the robot isn't responding to them (against a
+     *  wall, pinned). Telemetry. */
+    public boolean sticksIgnored() { return driveModel.notResponding(); }
+
     /** Robot speed the feed gate is looking at (FEED_DELAY_SEC from now), in/s. */
     public double gateSpeed() { return gateSpeed; }
+    /** Pre-aim: seconds until the robot is expected to be slow enough to feed (0 = aiming for now). */
+    public double preAimSec() { return preAimSec; }
 
     /** The feed gate right now, for telemetry. */
     public String feedGateText() {
@@ -250,10 +285,9 @@ public final class Robot {
             return String.format("WAIT, steady at %.0f in/s, flywheel %.0f RPM off", gateSpeed,
                     shooter.targetRpm() - shooter.rpm());
         }
-        if (FEED_MAX_AIM_ERROR_DEG > 0
-                && TurretCalc.aimErrorDeg() > FEED_MAX_AIM_ERROR_DEG * (isShooting() ? 2 : 1)) {
-            return String.format("WAIT, turret %.1f deg behind (max %.1f)", TurretCalc.aimErrorDeg(),
-                    FEED_MAX_AIM_ERROR_DEG);
+        if (FEED_MAX_AIM_ERROR_DEG > 0 && gateAimErrorDeg() > FEED_MAX_AIM_ERROR_DEG * (isShooting() ? 2 : 1)) {
+            return String.format(FEED_USE_TURRET_MODEL ? "WAIT, turret %.1f deg off or still moving (max %.1f)"
+                    : "WAIT, turret %.1f deg behind (max %.1f)", gateAimErrorDeg(), FEED_MAX_AIM_ERROR_DEG);
         }
         if (fast) return isShooting() ? "open (steady at speed), feeding" : "open (steady at speed)";
         return isShooting() ? "open, feeding" : "open";
@@ -288,6 +322,9 @@ public final class Robot {
         row[ShotLogger.AIM_ERR_DEG] = TurretCalc.aimErrorDeg();
         row[ShotLogger.FEED_WANTED] = shootRequested ? 1 : 0;
         row[ShotLogger.STEADY_SEC] = driveModel.steadySec();
+        row[ShotLogger.TURRET_FB_V] = turret.feedbackVolts();
+        row[ShotLogger.TURRET_MODEL_DEG] = TurretCalc.modelDeg();
+        row[ShotLogger.TURRET_GATE_DEG] = TurretCalc.gateErrorDeg();
         shotLog.commit(isShooting());
     }
 
@@ -326,13 +363,25 @@ public final class Robot {
         long aimNanos = System.nanoTime();
         double aimDt = lastAimNanos == 0 ? 0.0 : (aimNanos - lastAimNanos) / 1e9;
         lastAimNanos = aimNanos;
-        driveModel.trackSteady(aimDt, currPose.heading(), vx, vy);   // how long the driving has been steady
+        // Steady driving, robot not responding to the sticks (wall / pin), braking or reversing.
+        driveModel.track(aimDt, currPose.heading(), vx, vy, angularVelocity);
+        TurretCalc.setBraking(driveModel.braking());   // the turret may speed up faster while braking / reversing
+        TurretCalc.setTeleOp(driveModel.hasCommand()); // TeleOp loop: its own turret lead, command sent in two parts
         // Feed gate: the speed the robot will have when the first ball leaves.
         driveModel.predict(currPose.heading(), vx, vy, angularVelocity, FEED_DELAY_SEC);
         gateSpeed = driveModel.speed();
         // Aim: where the robot will be, and how fast, one turret lead from now (the turret takes about that long
-        // to get where it is told, so the ball leaving then carries that velocity, not this loop's).
-        driveModel.predict(currPose.heading(), vx, vy, angularVelocity, TurretCalc.leadSec());
+        // to get where it is told, so the ball leaving then carries that velocity, not this loop's). Pre-aim:
+        // while it is too fast to feed, where it will be one lead after it has slowed down enough.
+        boolean steadyNow = FEED_STEADY_ANY_SPEED && driveModel.steady(isShooting() ? 2.0 : 1.0);
+        if (PRE_AIM && FEED_GATE && !manual && driveModel.hasCommand() && !isShooting()
+                && !(shootRequested && steadyNow)) {
+            preAimSec = driveModel.predictForShot(currPose.heading(), vx, vy, angularVelocity,
+                    TurretCalc.leadSec(), FEED_MAX_SPEED_IN_S, FEED_DELAY_SEC, PRE_AIM_BRAKE_STICK);
+        } else {
+            preAimSec = 0;
+            driveModel.predict(currPose.heading(), vx, vy, angularVelocity, TurretCalc.leadSec());
+        }
         aimVx = driveModel.vx();
         aimVy = driveModel.vy();
         boolean led = driveModel.hasCommand() && TurretCalc.leadSec() > 0;
@@ -376,7 +425,6 @@ public final class Robot {
         }
         // TeleOp with the feed gate: no ball leaves above the gate speed, so the RPM is never worked out for more,
         // except while driving steadily with FEED_STEADY_ANY_SPEED on (then a ball may go at this speed).
-        boolean steadyNow = FEED_STEADY_ANY_SPEED && driveModel.steady(isShooting() ? 2.0 : 1.0);
         ShooterCalc.setRpmSpeedCap(driveModel.hasCommand() && FEED_GATE && !steadyNow ? FEED_MAX_SPEED_IN_S : -1.0);
 
         double[] result = ShooterCalc.solve(currPose.heading(), aimToGoal, aimVelocity, angularVelocity);
@@ -422,8 +470,13 @@ public final class Robot {
         if (!FEED_GATE || manual) return true;
         boolean slowEnough = gateSpeed <= FEED_MAX_SPEED_IN_S + (feeding ? FEED_SPEED_MARGIN_IN_S : 0);
         if (!slowEnough && !steadyAtSpeed(feeding)) return false;
-        return FEED_MAX_AIM_ERROR_DEG <= 0
-                || TurretCalc.aimErrorDeg() <= FEED_MAX_AIM_ERROR_DEG * (feeding ? 2 : 1);
+        return FEED_MAX_AIM_ERROR_DEG <= 0 || gateAimErrorDeg() <= FEED_MAX_AIM_ERROR_DEG * (feeding ? 2 : 1);
+    }
+
+    /** What the feed gate holds against FEED_MAX_AIM_ERROR_DEG, degrees: the real turret (FEED_USE_TURRET_MODEL)
+     *  or the command. */
+    public double gateAimErrorDeg() {
+        return FEED_USE_TURRET_MODEL ? TurretCalc.gateErrorDeg() : TurretCalc.aimErrorDeg();
     }
 
     /** Above the gate speed: true when the driving is steady enough to feed anyway (FEED_STEADY_ANY_SPEED).
