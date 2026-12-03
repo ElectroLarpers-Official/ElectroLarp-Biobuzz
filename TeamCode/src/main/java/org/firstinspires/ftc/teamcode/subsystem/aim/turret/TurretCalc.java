@@ -27,6 +27,56 @@ public class TurretCalc {
      *  after the brake starts (no limit: 90-135 ms), well before the robot stops; a 1500 deg/s^2 robot spin is
      *  followed within 0.4 deg. Lower it if the turret still wobbles after snaps, raise it if braking shots are late. */
     public static double maxAccelDegPerSec2 = 1500;
+    /** The acceleration limit used instead while the robot is braking or reversing in TeleOp (Robot tells it with
+     *  setBraking(), from DriveModel.braking()), deg/s^2. That is when the aim swings fastest, and 1500 was too
+     *  slow to follow it: on the 2026-11-29 log the feed gate waited 0.34 s after a stick flip and never opened in
+     *  2 of 5. 0 = no limit at all while braking. Autos never set it, so they keep maxAccelDegPerSec2. */
+    public static double brakingAccelDegPerSec2 = 5000;
+    private static boolean braking = false;
+    /** Robot, every TeleOp loop before the turret solve: true while the robot is braking or reversing. */
+    public static void setBraking(boolean on) { braking = on; }
+    public static boolean braking() { return braking; }
+
+    // ---- The real turret behind the command (TurretFeedbackTest, 2026-11-29; see TurretModel) ------------------
+    /** Time before the turret reacts to a command, s. */
+    public static double TURRET_DELAY_SEC = 0.04;
+    /** How fast the turret swings about the angle it was sent to, Hz, and how quickly that dies (0 = never,
+     *  1 = no overshoot). If the turret gets heavier or the servos change, rerun TurretFeedbackTest. */
+    public static double TURRET_FREQ_HZ = 3.1;
+    public static double TURRET_DAMPING = 0.37;
+    /** TeleOp only: every move is sent in two parts, most of it now and the rest half a swing later (about 78% and
+     *  22%, 174 ms apart, worked out from the two numbers above). The second part stops the swing the first one
+     *  starts, so the turret arrives without overshooting. It makes the turret about 40 ms later on a moving
+     *  target; the TeleOp lead below allows for that by itself. Off = the command goes out as before. Autos never
+     *  use it. */
+    public static boolean SHAPE_COMMAND = true;
+    /** TeleOp's turret lead, s, used instead of META_TURRET_LEAD_SEC there: how far the real turret runs behind a
+     *  steadily moving command (delay + damping / (pi * frequency), about 0.08) plus the loop's own lateness.
+     *  The shaping's extra lateness is added on top while SHAPE_COMMAND is on. Autos keep META_TURRET_LEAD_SEC. */
+    public static double TELEOP_LEAD_SEC = 0.09;
+    private static boolean teleOp = false;
+    /** Robot, every loop before the turret solve: true in the TeleOp loop (shaping and the TeleOp lead apply).
+     *  Autos never set it, and reset() clears it. */
+    public static void setTeleOp(boolean on) { teleOp = on; }
+    public static boolean teleOp() { return teleOp; }
+    /** True while the command is being sent in two parts. */
+    public static boolean shaping() { return teleOp && SHAPE_COMMAND && TURRET_FREQ_HZ > 0; }
+
+    private static double shapingDamping() { return Math.max(0.0, Math.min(0.95, TURRET_DAMPING)); }
+    /** Time between the two parts, s: half of one swing. */
+    private static double shaperGapSec() {
+        double z = shapingDamping();
+        return 0.5 / (TURRET_FREQ_HZ * Math.sqrt(1 - z * z));
+    }
+    /** Share of the move in the second part, 0..0.5 (how much of a swing is left after half a swing). */
+    private static double shaperLateShare() {
+        double z = shapingDamping();
+        double left = Math.exp(-z * Math.PI / Math.sqrt(1 - z * z));
+        return left / (1 + left);
+    }
+    /** How much later the shaping makes the turret on a moving target, s (0 while it is off). */
+    public static double shaperDelaySec() { return shaping() ? shaperLateShare() * shaperGapSec() : 0.0; }
+
     /** Smoothing of the measured target speed (0..1, higher = less smoothing). The command follows a smoothly
      *  moving target (the robot turning, driving past the HIVE) at the target's own speed, so the acceleration
      *  limit doesn't make it lag. */
@@ -84,6 +134,17 @@ public class TurretCalc {
     private static boolean outOfRange = false;
     private static double aimErrorDeg = 0.0;
 
+    /** Loop time the last slew step used, s, and the time added up from those. */
+    private static double lastElapsedSec = 0.02, clockSec = 0.0;
+    /** The command before shaping, and the target it is chasing, over the last few tenths of a second. */
+    private static final DelayLine slewLine = new DelayLine(256), targetLine = new DelayLine(256);
+    private static final TurretModel model = new TurretModel();
+    /** The angle sent to the servos (after shaping), degrees. */
+    private static double sentTurretAngle = Double.NaN;
+    private static double realErrorDeg = 0.0, swingDeg = 0.0, pendingDeg = 0.0;
+    /** Half the window the target's speed is measured over for swingDeg, s. */
+    private static final double TARGET_RATE_HALF_WINDOW_SEC = 0.025;
+
     public static void reset() {
         slewedTurretAngle = Double.NaN;
         slewVelocity = 0.0;
@@ -95,6 +156,17 @@ public class TurretCalc {
         slewTimer.reset();
         outOfRange = false;
         aimErrorDeg = 0.0;
+        braking = false;
+        teleOp = false;
+        lastElapsedSec = 0.02;
+        clockSec = 0.0;
+        slewLine.clear();
+        targetLine.clear();
+        model.reset();
+        sentTurretAngle = Double.NaN;
+        realErrorDeg = 0.0;
+        swingDeg = 0.0;
+        pendingDeg = 0.0;
     }
 
     /** Turret command -> servo position, and records outOfRange() / aimErrorDeg() (turret test telemetry). */
@@ -140,26 +212,73 @@ public class TurretCalc {
 
     /** The turret lead time in use, seconds: Meta's in Meta mode, yawFeedforwardGain with our shoot-while-moving. */
     public static double leadSec() {
-        return ShooterCalc.USE_META_SOTM ? META_TURRET_LEAD_SEC : yawFeedforwardGain;
+        if (!ShooterCalc.USE_META_SOTM) return yawFeedforwardGain;
+        return teleOp ? TELEOP_LEAD_SEC + shaperDelaySec() : META_TURRET_LEAD_SEC;
     }
 
-    /** The turret angle being commanded right now (after the speed / acceleration limit), degrees from straight
-     *  ahead, CCW +. NaN before the first command. Shot log. */
-    public static double commandDeg() { return slewedTurretAngle; }
+    /** The turret angle sent to the servos right now (after the speed / acceleration limit and, in TeleOp, the
+     *  shaping), degrees from straight ahead, CCW +. NaN before the first command. Shot log. */
+    public static double commandDeg() { return sentTurretAngle; }
+
+    /** Where the real turret is right now according to TurretModel, degrees. NaN before the first command. */
+    public static double modelDeg() { return model.angleDeg(); }
+    /** The real turret (TurretModel) minus where it should be pointing right now, degrees (+ = too far
+     *  counter-clockwise). "Should be" is the target of one lead ago: that target was worked out for now. */
+    public static double realAimErrorDeg() { return realErrorDeg; }
+    /** How far off the real turret is or is about to swing, degrees: realAimErrorDeg() combined with how fast it
+     *  is still moving against the target. 0 = on the target and at rest on it. */
+    public static double swingDeg() { return swingDeg; }
+    /** How much of a move has not been sent to the servos yet, degrees: the newest target minus the command sent
+     *  (less the gap that following a smoothly moving target with the shaping on always leaves). After a jump in
+     *  the target this is the part of the jump still to come. */
+    public static double pendingDeg() { return pendingDeg; }
+    /** What the feed gate checks, degrees: the larger of swingDeg() and pendingDeg(). Small = the real turret is
+     *  where it should be, at rest there, and nothing more is on its way to it. */
+    public static double gateErrorDeg() { return Math.max(swingDeg, pendingDeg); }
 
     public static boolean outOfRange() { return outOfRange; }
 
     public static double aimErrorDeg() { return aimErrorDeg; }
 
     private static double servoPosition(double targetDeg) {
-        double targetTurretAngle = slewTurret(targetDeg);
-        aimErrorDeg = Math.abs(targetDeg - targetTurretAngle);
+        double slewed = slewTurret(targetDeg);
+        aimErrorDeg = Math.abs(targetDeg - slewed);
+
+        clockSec += lastElapsedSec;
+        slewLine.add(clockSec, slewed);
+        targetLine.add(clockSec, targetDeg);
+        double targetTurretAngle = slewed;
+        if (shaping()) { // most of the move now, the rest half a swing later
+            double late = shaperLateShare();
+            targetTurretAngle = (1 - late) * slewed + late * slewLine.at(clockSec - shaperGapSec());
+        }
+        sentTurretAngle = targetTurretAngle;
+        pendingDeg = Math.abs(targetDeg - targetTurretAngle - targetRate * shaperDelaySec());
+        trackRealTurret();
 
         double servoPositionSignal = servoPositionFor(targetTurretAngle);
         servoPositionSignal = Math.max(0.0, Math.min(1.0, servoPositionSignal));
 
         double activeOffset = wrapping ? wrapServoOffset : servoOffset;
         return servoPositionSignal + activeOffset;
+    }
+
+    /** Moves TurretModel on by this loop and compares it with where the turret should be now. */
+    private static void trackRealTurret() {
+        model.update(lastElapsedSec, sentTurretAngle, TURRET_DELAY_SEC, TURRET_FREQ_HZ, TURRET_DAMPING);
+        // The target of one lead ago was worked out for the robot as it is now.
+        double then = clockSec - Math.max(0.0, leadSec());
+        realErrorDeg = model.angleDeg() - targetLine.at(then);
+        double late = Math.min(clockSec, then + TARGET_RATE_HALF_WINDOW_SEC);
+        double early = late - 2 * TARGET_RATE_HALF_WINDOW_SEC;
+        double targetRateThen = (targetLine.at(late) - targetLine.at(early)) / (2 * TARGET_RATE_HALF_WINDOW_SEC);
+        if (TURRET_FREQ_HZ > 0) {
+            // A swing that is this far off and moving this fast reaches hypot(off, speed / (2 pi f)) at its widest.
+            double closing = (model.rateDegPerSec() - targetRateThen) / (2 * Math.PI * TURRET_FREQ_HZ);
+            swingDeg = Math.hypot(realErrorDeg, closing);
+        } else {
+            swingDeg = Math.abs(realErrorDeg);
+        }
     }
 
     private static double normalizeDegrees(double degrees) {
@@ -207,6 +326,7 @@ public class TurretCalc {
         double elapsedSec = slewTimer.seconds();
         slewTimer.reset();
         if (elapsedSec <= 0 || elapsedSec > 0.5) elapsedSec = 0.02;
+        lastElapsedSec = elapsedSec;
 
         if (Double.isNaN(slewedTurretAngle)) {
             slewedTurretAngle = target;
@@ -224,7 +344,8 @@ public class TurretCalc {
         if (Math.abs(moved) > maxSpeed * elapsedSec) targetRate = 0.0;
         else targetRate += targetRateFilter * (moved / elapsedSec - targetRate);
 
-        if (maxAccelDegPerSec2 <= 0) {   // speed limit only (old behaviour)
+        double accelLimit = braking ? brakingAccelDegPerSec2 : maxAccelDegPerSec2;
+        if (accelLimit <= 0) {   // speed limit only (old behaviour)
             double maxDelta = maxSpeed * elapsedSec;
             double step = Range.clip(target - slewedTurretAngle, -maxDelta, maxDelta);
             slewedTurretAngle += step;
@@ -232,7 +353,7 @@ public class TurretCalc {
             return slewedTurretAngle;
         }
 
-        double accel = maxAccelDegPerSec2;
+        double accel = accelLimit;
         double gap = target - slewedTurretAngle;
         double wanted = targetRate + Math.signum(gap) * Math.sqrt(2.0 * accel * Math.abs(gap));
         wanted = Range.clip(wanted, -maxSpeed, maxSpeed);

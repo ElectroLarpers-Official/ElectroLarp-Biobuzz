@@ -66,6 +66,7 @@ public class TeleTelemetry {
         telemetry.addData("Shot source", shotSourceText());
         telemetry.addData("Turret heading angle", "%.1f", ShooterCalc.lastHeadingAngle);
         telemetry.addData("Feed gate", robot.feedGateText());
+        if (robot.sticksIgnored()) telemetry.addData("Drive model", "sticks ignored: robot not moving with them (wall / pin)");
         if (robot.shooter.voltageLost()) {
             telemetry.addData("HUB NOT ANSWERING", "battery reads %.1f V: check that hub's power and data cables",
                     robot.shooter.rawVoltage());
@@ -106,7 +107,10 @@ public class TeleTelemetry {
         panels.addData("Robot speed in/s (proj)", ShooterCalc.lastProjectedSpeed);
         panels.addData("Turn rate deg/s", Math.toDegrees(robot.follower.velocity().omega));
         panels.addData("Feed gate speed in/s", robot.gateSpeed());
+        panels.addData("Pre-aim sec", robot.preAimSec());
         panels.addData("Turret aim error deg", TurretCalc.aimErrorDeg());
+        panels.addData("Turret real error deg", TurretCalc.realAimErrorDeg());
+        panels.addData("Turret gate error deg", TurretCalc.gateErrorDeg());
         panels.addData("Accel in/s^2 (filt)", ShooterCalc.lastAlongTrackAccel);
         panels.addData("Manual mode", robot.isManual() ? 1 : 0);
         panels.addData("Live RPM trim", Robot.LIVE_RPM_TRIM);

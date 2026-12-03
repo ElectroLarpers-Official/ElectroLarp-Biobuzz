@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystem;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -16,6 +17,8 @@ import java.util.List;
 @Configurable
 public final class Turret {
     private final ServoImplEx turret;
+    /** One Axon's position feedback wire (HardwareNames.TURRET_FEEDBACK), null if it isn't in the config. */
+    private final AnalogInput feedback;
     private final List<String> missing = new ArrayList<>();
     private double LAST_POSITION = -1;
     public static double SERVO_THRESHOLD = 0.001;
@@ -28,6 +31,7 @@ public final class Turret {
     private final Boolean[] appliedReverse = new Boolean[4];
 
     public Turret(HardwareMap hw) {
+        feedback = hw.tryGet(AnalogInput.class, HardwareNames.TURRET_FEEDBACK); // optional: not in missing()
         turret = hw.tryGet(ServoImplEx.class, HardwareNames.TURRET);
         if (turret != null) {
             turret.setPwmRange(new PwmControl.PwmRange(500, 2500));
@@ -68,6 +72,17 @@ public final class Turret {
     }
 
     public boolean isConnected() { return turret != null; }
+
+    /** True if the feedback wire (HardwareNames.TURRET_FEEDBACK) is in the config. */
+    public boolean hasFeedback() { return feedback != null; }
+    /** Where that Axon's output shaft really is, as the voltage on its feedback wire: 0 to 3.3 V over one full turn
+     *  of the SERVO (not of the turret; the gears after the servo and their slop aren't seen). -1 if the wire isn't
+     *  in the config. Not turned into degrees here: that needs the numbers from TurretFeedbackTest. With the hubs'
+     *  bulk caching on (Robot: MANUAL) this comes out of the loop's bulk read and costs no extra hub command. */
+    public double feedbackVolts() { return feedback == null ? -1.0 : feedback.getVoltage(); }
+    /** The servo position last written by setPosition / setPositionAll (before the turretFighting preload),
+     *  -1 before the first write. */
+    public double lastPosition() { return LAST_POSITION; }
     public List<String> missing() { return missing; }
 
     public void setPosition(double pos) {

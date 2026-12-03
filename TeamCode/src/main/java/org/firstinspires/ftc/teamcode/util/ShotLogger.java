@@ -29,13 +29,17 @@ public final class ShotLogger {
 
     public static final String HEADER = "t,loopMs,x,y,headingDeg,vx,vy,speed,omega,range,virtualRange,flightTime,"
             + "turretCmdDeg,rpmTarget,rpmActual,metaMode,shooting,aimVx,aimVy,gateSpeed,aimErrDeg,feedWanted,"
-            + "steadySec";
-    public static final int COLS = 23;
-    /** Column numbers for row(). t is seconds (System.nanoTime), x / y / range in inches, omega in rad/s. */
+            + "steadySec,turretFbV,turretModelDeg,turretGateDeg";
+    public static final int COLS = 26;
+    /** Column numbers for row(). t is seconds (System.nanoTime), x / y / range in inches, omega in rad/s.
+     *  turretFbV is one turret Axon's feedback wire in volts (Turret.feedbackVolts, -1 = not in the config).
+     *  turretModelDeg is where TurretModel puts the real turret, turretGateDeg how far off it is, is about to
+     *  swing or has still to be sent (TurretCalc.gateErrorDeg, what the feed gate checks). */
     public static final int T = 0, LOOP_MS = 1, X = 2, Y = 3, HEADING_DEG = 4, VX = 5, VY = 6, SPEED = 7, OMEGA = 8,
             RANGE = 9, VIRTUAL_RANGE = 10, FLIGHT_TIME = 11, TURRET_CMD_DEG = 12, RPM_TARGET = 13, RPM_ACTUAL = 14,
             META_MODE = 15, SHOOTING = 16, AIM_VX = 17, AIM_VY = 18, GATE_SPEED = 19, AIM_ERR_DEG = 20,
-            FEED_WANTED = 21, STEADY_SEC = 22;
+            FEED_WANTED = 21, STEADY_SEC = 22, TURRET_FB_V = 23,
+            TURRET_MODEL_DEG = 24, TURRET_GATE_DEG = 25;
 
     /** Most rows kept per run (about 5 minutes of shooting at 15 ms loops). Rows after that are dropped. */
     private static final int MAX_ROWS = 20000;
