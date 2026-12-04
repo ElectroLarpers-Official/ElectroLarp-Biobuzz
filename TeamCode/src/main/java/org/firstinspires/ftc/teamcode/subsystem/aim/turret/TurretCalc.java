@@ -28,12 +28,18 @@ public class TurretCalc {
      *  5000 (simulated through the real solver): braking-SOTM aim jumps of 25-55 deg are within 2 deg 120-180 ms
      *  after the brake starts (no limit: 90-135 ms), well before the robot stops; a 1500 deg/s^2 robot spin is
      *  followed within 0.4 deg. Lower it if the turret still wobbles after snaps, raise it if braking shots are late. */
-    public static double maxAccelDegPerSec2 = 3000; // was 1500: 90 deg took 0.49 s, now 0.35 s
+    public static double maxAccelDegPerSec2 = 1500; // autos (no shaping): higher overshoots, 3000 = ~12 deg on 90 deg
+    /** TeleOp's acceleration limit while not braking, deg/s^2 (used instead of maxAccelDegPerSec2 while setTeleOp
+     *  is on). The shaping cancels the swing, so TeleOp can accelerate harder than the autos. Simulated through
+     *  TurretModel: 90 deg clears the feed gate in 0.36 s (1500: 0.56 s), overshoot 0.3 deg. Above ~5000 big swings
+     *  start to overshoot (~3 deg on 180) if the servos top out near 700 deg/s. 0 = no limit. */
+    public static double teleOpAccelDegPerSec2 = 5000;
     /** The acceleration limit used instead while the robot is braking or reversing in TeleOp (Robot tells it with
      *  setBraking(), from DriveModel.braking()), deg/s^2. That is when the aim swings fastest, and 1500 was too
      *  slow to follow it: on the 2026-11-29 log the feed gate waited 0.34 s after a stick flip and never opened in
-     *  2 of 5. 0 = no limit at all while braking. Autos never set it, so they keep maxAccelDegPerSec2. */
-    public static double brakingAccelDegPerSec2 = 5000;
+     *  2 of 5. 0 = no limit at all while braking. Autos never set it, so they keep maxAccelDegPerSec2.
+     *  8000 (was 5000): braking jumps of 25-55 deg clear the feed gate 10-30 ms sooner, overshoot still 0.3 deg. */
+    public static double brakingAccelDegPerSec2 = 8000;
     private static boolean braking = false;
     /** Robot, every TeleOp loop before the turret solve: true while the robot is braking or reversing. */
     public static void setBraking(boolean on) { braking = on; }
@@ -346,7 +352,7 @@ public class TurretCalc {
         if (Math.abs(moved) > maxSpeed * elapsedSec) targetRate = 0.0;
         else targetRate += targetRateFilter * (moved / elapsedSec - targetRate);
 
-        double accelLimit = braking ? brakingAccelDegPerSec2 : maxAccelDegPerSec2;
+        double accelLimit = braking ? brakingAccelDegPerSec2 : teleOp ? teleOpAccelDegPerSec2 : maxAccelDegPerSec2;
         if (accelLimit <= 0) {   // speed limit only (old behaviour)
             double maxDelta = maxSpeed * elapsedSec;
             double step = Range.clip(target - slewedTurretAngle, -maxDelta, maxDelta);
