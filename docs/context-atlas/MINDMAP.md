@@ -43,6 +43,8 @@ mindmap
         Latch
         Shooter
         Turret
+      subsystem.aim.drive
+        DriveModel
       subsystem.aim.shot
         Braking
         ShooterCalc
@@ -52,7 +54,6 @@ mindmap
         TunedShotPoints
         TunedShotTable
       subsystem.aim.turret
-        StickLead
         TurretCalc
       tele
         Tele
@@ -70,6 +71,7 @@ mindmap
       util
         Alliance
         CommandOpMode
+        DriveLogger
         FollowerLocalization
         OpModeStorage
         ShotLogger
