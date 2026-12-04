@@ -18,15 +18,17 @@ public class TurretCalc {
     public static double MAX_ANGLE = 190;
 
     /** Turret speed limit for the command, deg/s: normally / on a big swing (more than 90 deg to go). */
-    public static double maxSlewNormalDegPerSec = 400; // TODO(new robot): old-robot value
-    public static double maxSlewWrapDegPerSec = 540; // TODO(new robot): old-robot value
+    // Raised for speed (was 470 / 630, the old robot's 400 / 540 scaled by the gearing). The turret's no-load
+    // ceiling is roughly 800-900 deg/s (Axon MAX at 5 V * 1.731). Not yet checked on the robot (TurretFeedbackTest).
+    public static double maxSlewNormalDegPerSec = 700;
+    public static double maxSlewWrapDegPerSec = 900;
     /** Turret acceleration limit for the command, deg/s^2. The command speeds up at this rate and slows down early
      *  enough to stop ON the target instead of arriving at full speed and stopping dead, which is what makes the
      *  turret overshoot and wobble after a snap. 0 = no limit (old behaviour: full speed from the first loop).
      *  5000 (simulated through the real solver): braking-SOTM aim jumps of 25-55 deg are within 2 deg 120-180 ms
      *  after the brake starts (no limit: 90-135 ms), well before the robot stops; a 1500 deg/s^2 robot spin is
      *  followed within 0.4 deg. Lower it if the turret still wobbles after snaps, raise it if braking shots are late. */
-    public static double maxAccelDegPerSec2 = 1500;
+    public static double maxAccelDegPerSec2 = 3000; // was 1500: 90 deg took 0.49 s, now 0.35 s
     /** The acceleration limit used instead while the robot is braking or reversing in TeleOp (Robot tells it with
      *  setBraking(), from DriveModel.braking()), deg/s^2. That is when the aim swings fastest, and 1500 was too
      *  slow to follow it: on the 2026-11-29 log the feed gate waited 0.34 s after a stick flip and never opened in
@@ -99,7 +101,7 @@ public class TurretCalc {
     public static double META_TURRET_LEAD_SEC = 0.05;
 
     // ---- Servo -> turret gearing (BIOBUZZ) -------------------------------------
-    // 4 Axon MAXes, positional, all at the same position (four ports; turretServo2 reversed, see Turret). Each pair drives a 15T through 48T gears (48:15 speed-up); each 15T shares
+    // 3 Axon MAXes, positional, all at the same position (three ports; turretServo2 reversed, see Turret). They drive the 15Ts through 48T gears (48:15 speed-up); each 15T shares
     // an axle with a 33T that drives the 61T turret ring (33:61). Turret deg per servo deg = 48/15 * 33/61 = 1.731.
     public static double SERVO_GEAR_TEETH = 48, STAGE1_DRIVEN_TEETH = 15, STAGE2_DRIVE_TEETH = 33, TURRET_RING_TEETH = 61;
     /** Servo rotation over position 0..1, degrees: the travel the Axon MAXes are programmed to (355, team
