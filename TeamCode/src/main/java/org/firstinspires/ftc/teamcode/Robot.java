@@ -38,7 +38,7 @@ import java.util.List;
 public final class Robot {
     public static double SHOOT_DELAY_MS = 250; // TODO: tune
     public static boolean TURRET_ALL_SERVOS = true; // TODO delete (quad turret)
-    public static double LIVE_RPM_TRIM = 0;
+    public static double LIVE_RPM_TRIM = 10;
     public static double LIVE_HOOD_TRIM = 0;
     public static double MANUAL_RPM = 6000, MANUAL_HOOD = 0.435;
     public static double MANUAL_TURRET_RATE_DEG_S = 120;
