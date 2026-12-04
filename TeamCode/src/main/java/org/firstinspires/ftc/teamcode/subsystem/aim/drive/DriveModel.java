@@ -87,7 +87,7 @@ public final class DriveModel {
 
     /** Friction fades out below about this speed, in/s, so the model settles at zero and doesn't flip sign. */
     private static final double FRICTION_FADE_IN_S = 3.0;
-    /** The look-ahead is worked out in steps of about this long, seconds. */
+    /** The -look-ahead is worked out in steps of about this long, seconds. */
     private static final double STEP_SEC = 0.01;
     /** Longest look-ahead allowed, seconds. */
     private static final double MAX_LEAD_SEC = 0.5;

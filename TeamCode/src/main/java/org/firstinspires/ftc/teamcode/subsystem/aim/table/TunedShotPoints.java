@@ -66,55 +66,72 @@ public final class TunedShotPoints {
             // set out (on that hood, position 0 is the steepest launch) and set ShooterCalc.FIXED_LAUNCH to false.
             //
             // ---- TUNED 2026-11-25 (undershooter, no hood) -----------------------------------------------------------
-            // The four real points. Flight times: the burst's average measured from 960 fps video at the 1st, 2nd and
-            // 4th point; the 3rd is worked out from those. 4th point: tuned at 4753.5 RPM, lowered to 4700 by hand.
+            // The three far points of that day. Flight times: the burst's average measured from 960 fps video at the
+            // 1st and 3rd; the 2nd is worked out from those. 3rd point: tuned at 4753.5 RPM, lowered to 4700 by hand.
+            // The close point of that day, (59.20, 27.22) at 4150 with 0.51 s, and the 2026-12-02 point, (61, 30) at
+            // 4100, were replaced on 2026-12-03 by the first point below, which is within 3 in of both.
             //                 x      y     RPM  hood  flight time (s)
-            p(RED_AUD, 59.20, 27.22, 4150.0, 0, 0.51),
             p(RED_AUD, 64.31, 3.95, 4525.0, 0, 0.79),
             p(RED_AUD, 70.93, 8.05, 4585.1, 0, 0.78),
             p(RED_AUD, 81.85, 8.23, 4700.0, 0, 0.82),
-            // ---- TUNED 2026-12-02 (same launch angle) ---------------------------------------------------------------
-            // Robot at about (83, 114) shooting the blue far cell, which is (61, 30) here (26 in from the cell, 7 deg
-            // off). The table gave 4171 there and scored with the live trim between about -90 (the low edge, on a
-            // low battery) and higher; -70 chosen, so 4100. No flight time measured (the formula is used).
-            p(RED_AUD, 61.00, 30.00, 4100.0, 0),
+            // ---- TUNED 2026-12-03 (same launch angle, 12 deg CAD hood) ----------------------------------------------
+            // Five points tuned with four-ball bursts. No flight times measured (the formula is used).
+            //                 x      y     RPM  hood     distance to the cell, angle off straight-ahead
+            p(RED_AUD, 58.70, 28.80, 4161.0, 0),   // 27 in, 2 deg off
+            // The next one sits about 120 RPM above the trend of the others, and the burst did not all go in there
+            // ("doesn't have enough recovery"). It lifts the table by 60 to 90 RPM at spots about 5 in from it.
+            p(RED_AUD, 55.20, 22.80, 4363.0, 0),   // 33 in, 4 deg off
+            p(RED_AUD, 80.50, 32.30, 4305.0, 0),   // 33 in, 44 deg off
+            p(RED_AUD, 48.00, 34.10, 4235.0, 0),   // 24 in, 24 deg off
+            p(RED_AUD, 41.30, 35.80, 4284.0, 0),   // 26 in, 39 deg off
 
-            // ---- MODEL POINTS 2026-11-25: starting values, NOT tuned ------------------------------------------------
-            // Worked out from the four points above, to give the rest of the field a sensible RPM until it is tuned:
-            // a ball leaving at 71 deg with air drag, at 0.0509 in/s per motor RPM, through the window centre (58.4 in,
-            // release 11 in), plus 7.1 RPM per degree the robot stands off the cell's straight-ahead line (held past
-            // 27 deg, the widest tuned point; assumed the same on both sides). It fits the four points to within
-            // 50 RPM. Nothing past 54 in from the cell or past 27 deg off has been checked on the robot.
+            // ---- AUTO SHOT SPOTS: held at what the table gave before 2026-12-03, NOT tuned ---------------------------
+            // The Close auto shoots from its start pose, from its stop on the flower leg and from point3. These lines
+            // hold the RPM those shots had before the points and the model changed on 2026-12-03, so the autos shoot
+            // exactly as they did. The flower stop is given twice because it can be read two ways from the path
+            // (2.7 in apart). Far-cell shots are stored flipped (y -> 144 - y). Delete a line once that shot has been
+            // re-checked against the model below, which asks for about 4635, 4345 and 4460 at the three spots.
+            p(RED_AUD, 37.67, 7.79, 4704, 0),   // start pose
+            p(RED_AUD, 43.90, 27.10, 4314, 0),   // flower stop (curve parameter 0.74)
+            p(RED_AUD, 44.20, 24.40, 4322, 0),   // flower stop (74% of the length)
+            p(RED_AUD, 44.00, 16.50, 4372, 0),   // point3
+
+            // ---- MODEL POINTS, redone 2026-12-03: starting values, NOT tuned ----------------------------------------
+            // To give the rest of the field a sensible RPM until it is tuned. One straight-line fit to the real points:
+            //     RPM = 3714 + 15.14 x (inches from the cell) + 5.82 x (degrees off its straight-ahead line, held past 27)
+            // fitted to the three 2026-11-25 far points, the 2026-11-25 close point and four of the 2026-12-03 points
+            // (not the one flagged above). It fits those eight to within 64 RPM (rms 31). It replaces the 2026-11-25
+            // model (a 71 deg ball flight through the window centre), which asked for too much close in: 4543 where
+            // (48.0, 34.1) was tuned at 4235. A line fitted on 2026-12-02, before these points existed, was already
+            // within 7 RPM of both left-side points. Nothing past 54 in from the cell has been checked on the robot;
+            // both sides are assumed the same.
+            // Same 12 in grid as before, less the points within 6 in of a real point or an auto shot spot.
             // To replace one: tune a point within TunedShotTable.REPLACE_RADIUS_IN of it in the ShotPointTuner (the
             // file point hides it), or delete its line and paste the tuned one. No flight time: the formula is used
             // (73.5 deg launch, which matched the three videos to about 0.03 s).
-            // 12 in grid.           RPM  hood     distance to the cell, angle off straight-ahead
-            p(RED_AUD, 12, 6, 5125, 0),     // 68 in, 42 deg off
-            p(RED_AUD, 24, 6, 4910, 0),     // 60 in, 34 deg off
-            p(RED_AUD, 36, 6, 4720, 0),     // 54 in, 23 deg off
-            p(RED_AUD, 48, 6, 4535, 0),     // 51 in, 11 deg off
-            p(RED_AUD, 96, 6, 4985, 0),     // 63 in, 37 deg off
-            p(RED_AUD, 108, 6, 5215, 0),    // 71 in, 45 deg off
-            p(RED_AUD, 120, 6, 5300, 0),    // 80 in, 51 deg off: the model asks for more, held at 5300
-            p(RED_AUD, 132, 6, 5300, 0),    // 90 in, 56 deg off: the model asks for more, held at 5300
-            p(RED_AUD, 12, 18, 4885, 0),    // 59 in, 50 deg off
-            p(RED_AUD, 24, 18, 4645, 0),    // 51 in, 42 deg off
-            p(RED_AUD, 36, 18, 4470, 0),    // 44 in, 30 deg off
-            p(RED_AUD, 48, 18, 4285, 0),    // 39 in, 14 deg off
-            p(RED_AUD, 60, 18, 4185, 0),    // 38 in, 4 deg off
-            p(RED_AUD, 72, 18, 4355, 0),    // 41 in, 21 deg off
-            p(RED_AUD, 84, 18, 4530, 0),    // 46 in, 35 deg off
-            p(RED_AUD, 96, 18, 4735, 0),    // 54 in, 45 deg off
-            p(RED_AUD, 108, 18, 4990, 0),   // 63 in, 53 deg off
-            p(RED_AUD, 120, 18, 5275, 0),   // 73 in, 59 deg off
-            p(RED_AUD, 12, 30, 4695, 0),    // 53 in, 60 deg off
-            p(RED_AUD, 24, 30, 4445, 0),    // 43 in, 52 deg off
-            p(RED_AUD, 36, 30, 4300, 0),    // 34 in, 40 deg off
-            p(RED_AUD, 48, 30, 4300, 0),    // 28 in, 20 deg off
-            p(RED_AUD, 72, 30, 4305, 0),    // 30 in, 29 deg off
-            p(RED_AUD, 84, 30, 4340, 0),    // 37 in, 45 deg off
-            p(RED_AUD, 96, 30, 4530, 0),    // 46 in, 56 deg off
-            p(RED_AUD, 36, 42, 4425, 0),    // 26 in, 57 deg off
+            //                      RPM  hood     distance to the cell, angle off straight-ahead
+            p(RED_AUD, 12, 6, 4895, 0),     // 68 in, 42 deg off
+            p(RED_AUD, 24, 6, 4785, 0),     // 60 in, 34 deg off
+            p(RED_AUD, 48, 6, 4550, 0),     // 51 in, 11 deg off
+            p(RED_AUD, 96, 6, 4825, 0),     // 63 in, 37 deg off
+            p(RED_AUD, 108, 6, 4945, 0),    // 71 in, 45 deg off
+            p(RED_AUD, 120, 6, 5080, 0),    // 80 in, 51 deg off
+            p(RED_AUD, 132, 6, 5225, 0),    // 90 in, 56 deg off
+            p(RED_AUD, 12, 18, 4770, 0),    // 59 in, 50 deg off
+            p(RED_AUD, 24, 18, 4640, 0),    // 51 in, 42 deg off
+            p(RED_AUD, 36, 18, 4535, 0),    // 44 in, 30 deg off
+            p(RED_AUD, 60, 18, 4310, 0),    // 38 in, 4 deg off
+            p(RED_AUD, 72, 18, 4450, 0),    // 41 in, 21 deg off
+            p(RED_AUD, 84, 18, 4570, 0),    // 46 in, 35 deg off
+            p(RED_AUD, 96, 18, 4690, 0),    // 54 in, 45 deg off
+            p(RED_AUD, 108, 18, 4825, 0),   // 63 in, 53 deg off
+            p(RED_AUD, 120, 18, 4975, 0),   // 73 in, 59 deg off
+            p(RED_AUD, 12, 30, 4665, 0),    // 53 in, 60 deg off
+            p(RED_AUD, 24, 30, 4515, 0),    // 43 in, 52 deg off
+            p(RED_AUD, 36, 30, 4385, 0),    // 34 in, 40 deg off
+            p(RED_AUD, 72, 30, 4320, 0),    // 30 in, 29 deg off
+            p(RED_AUD, 96, 30, 4570, 0),    // 46 in, 56 deg off
+            p(RED_AUD, 36, 42, 4260, 0),    // 26 in, 57 deg off
     };
 
     static List<TunedShotTable.Point> points() { return Arrays.asList(POINTS); }
