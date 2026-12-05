@@ -15,11 +15,15 @@ public final class Intake {
     public static boolean TRANSFER_REVERSED = false;
 
     public static double ON_POWER = 1;
+    /** Intake and transfer power while shooting (Robot.startShooting). Lower than ON_POWER so the balls reach the
+     *  flywheel further apart. Live in Panels. */
+    public static double SHOOT_POWER = 0.85;
     public static double REVERSE_POWER = -1.0;
     public static double SLOW_REVERSE_POWER = -0.5;
 
     public enum IntakeState {
         ON,
+        SHOOT,
         REVERSE,
         SLOW_REVERSE,
         OFF
@@ -48,6 +52,12 @@ public final class Intake {
     public void on() {
         setPower(ON_POWER);
         state = IntakeState.ON;
+    }
+
+    /** Feeding the shooter: the same direction as on(), at SHOOT_POWER. */
+    public void shoot() {
+        setPower(SHOOT_POWER);
+        state = IntakeState.SHOOT;
     }
 
     public void reverse() {

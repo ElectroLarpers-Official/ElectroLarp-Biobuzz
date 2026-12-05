@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.HardwareNames;
 
 @Configurable
 public class Flower {
-    public static double DOWN_POS = 0.75;
+    public static double DOWN_POS = 0.915;
     public static double UP_POS = 0.11;
 
     private final ServoImplEx flower;
