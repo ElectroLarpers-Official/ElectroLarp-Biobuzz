@@ -33,7 +33,7 @@ public class TurretCalc {
      *  is on). The shaping cancels the swing, so TeleOp can accelerate harder than the autos. Simulated through
      *  TurretModel: 90 deg clears the feed gate in 0.36 s (1500: 0.56 s), overshoot 0.3 deg. Above ~5000 big swings
      *  start to overshoot (~3 deg on 180) if the servos top out near 700 deg/s. 0 = no limit. */
-    public static double teleOpAccelDegPerSec2 = 3900;
+    public static double teleOpAccelDegPerSec2 = 4350;
     /** The acceleration limit used instead while the robot is braking or reversing in TeleOp (Robot tells it with
      *  setBraking(), from DriveModel.braking()), deg/s^2. That is when the aim swings fastest, and 1500 was too
      *  slow to follow it: on the 2026-11-29 log the feed gate waited 0.34 s after a stick flip and never opened in
@@ -92,8 +92,8 @@ public class TurretCalc {
 
     /** Per-alliance aim trim in DEGREES, added to the commanded angle (+ = counter-clockwise). Driver 2 changes the
      *  current alliance's one live with RB / LB in TeleOp. The old robot's 15 / 10 were removed: start at 0. */
-    public static double turretOffset = -7;  // RED
-    public static double turretOffset2 = -7; // BLUE
+    public static double turretOffset = -9;  // RED
+    public static double turretOffset2 = -9; // BLUE
 
     /** Servo-position trims in servo units (0..1), added to the servo signal. */
     public static double servoOffset = 0.0; // TODO: tune

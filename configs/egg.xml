@@ -8,8 +8,8 @@
             <goBILDA5201SeriesMotor name="frontLeft" port="2" />
             <goBILDA5201SeriesMotor name="backLeft" port="3" />
             <Servo name="turretServo1" port="0" />
-            <Servo name="stopperServo" port="1" />
             <Servo name="turretServo2" port="2" />
+            <Servo name="stopperServo" port="3" />
             <Servo name="turretServo3" port="4" />
             <Servo name="flowerServo" port="5" />
         </LynxModule>
