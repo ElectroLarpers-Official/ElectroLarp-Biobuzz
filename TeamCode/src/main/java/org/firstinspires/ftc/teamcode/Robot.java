@@ -30,6 +30,7 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.DriveLogger;
 import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
 import org.firstinspires.ftc.teamcode.util.ShotLogger;
+import org.firstinspires.ftc.teamcode.util.filter.StillFilter;
 import com.pedropathing.math.Velocity;
 import java.util.List;
 
@@ -131,6 +132,8 @@ public final class Robot {
     /** When the feed gate's checks last started passing (System.nanoTime), 0 = not passing. */
     private long gateOkSinceNanos = 0;
     private long lastAimNanos = 0;
+    /** Pinpoint noise out of the aim while standing still. */
+    private final StillFilter stillFilter = new StillFilter();
     private final ShotLogger shotLog = new ShotLogger();
     private final DriveLogger driveLog = new DriveLogger();
     /** Driver 1's gamepad in the TeleOp loop (update(Gamepad)), null otherwise. For the drive log. */
@@ -354,8 +357,10 @@ public final class Robot {
     private void updateAiming() {
         Pose currPose = follower.pose();
         Velocity vel = follower.velocity();
-        Vector2D velocity = vel.toVector2D();
-        double angularVelocity = vel.omega;
+        Vector2D rawVelocity = vel.toVector2D();
+        stillFilter.update(rawVelocity.x(), rawVelocity.y(), vel.omega); // standing still: Pinpoint jitter = 0
+        Vector2D velocity = Vector2D.cartesian(stillFilter.vx(), stillFilter.vy());
+        double angularVelocity = stillFilter.omega();
 
         // Drive model (TeleOp; in autos there is no drive command and both come back as the measured velocity).
         double speed = velocity.magnitude();
@@ -406,7 +411,7 @@ public final class Robot {
             double bearingDeg = Math.toDegrees(robotToGoal.theta() - currPose.heading());
             // TODO delete: -> setPosition
             turret.setPositionAll(turretForward ? solveTurret(0.0, 0.0)
-                    : solveTurret(ShooterCalc.normalizeDegrees(bearingDeg), angularVelocity));
+                    : solveTurret(stillFilter.hold(ShooterCalc.normalizeDegrees(bearingDeg)), angularVelocity));
             return;
         }
         underHive = false;
@@ -435,7 +440,7 @@ public final class Robot {
         if (!Double.isNaN(result[1])) hood.setPosition(result[1] + LIVE_HOOD_TRIM);
 
         turret.setPositionAll(turretForward ? solveTurret(0.0, 0.0)
-                : solveTurret(result[2], angularVelocity)); // TODO delete: -> setPosition
+                : solveTurret(stillFilter.hold(result[2]), angularVelocity)); // TODO delete: -> setPosition
     }
 
     // ---- Feed gate (TeleOp) -----------------------------------------------------------------------------------
