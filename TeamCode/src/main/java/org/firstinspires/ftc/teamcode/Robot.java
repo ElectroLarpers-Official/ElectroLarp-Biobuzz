@@ -560,7 +560,7 @@ public final class Robot {
     public void startShooting() {
         shootStartNanos = System.nanoTime();
         latch.open();
-        intake.on();
+        intake.shoot();
         shooter.setShooting(true);
     }
 

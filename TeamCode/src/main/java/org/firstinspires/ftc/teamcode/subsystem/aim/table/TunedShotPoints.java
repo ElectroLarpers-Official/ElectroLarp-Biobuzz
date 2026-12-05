@@ -77,13 +77,26 @@ public final class TunedShotPoints {
             // ---- TUNED 2026-12-03 (same launch angle, 12 deg CAD hood) ----------------------------------------------
             // Five points tuned with four-ball bursts. No flight times measured (the formula is used).
             //                 x      y     RPM  hood     distance to the cell, angle off straight-ahead
-            p(RED_AUD, 58.70, 28.80, 4161.0, 0),   // 27 in, 2 deg off
+            // REPLACED 2026-12-04 (within 6 in of a point tuned that day, which takes priority): 3.5 in from (62.00, 27.50) at 4255.
+            // p(RED_AUD, 58.70, 28.80, 4161.0, 0),   // 27 in, 2 deg off
             // The next one sits about 120 RPM above the trend of the others, and the burst did not all go in there
             // ("doesn't have enough recovery"). It lifts the table by 60 to 90 RPM at spots about 5 in from it.
-            p(RED_AUD, 55.20, 22.80, 4363.0, 0),   // 33 in, 4 deg off
+            // REMOVED 2026-12-04 (fights the points tuned that day): 108 to 136 RPM above the three of them around it.
+            // p(RED_AUD, 55.20, 22.80, 4363.0, 0),   // 33 in, 4 deg off
             p(RED_AUD, 80.50, 32.30, 4305.0, 0),   // 33 in, 44 deg off
             p(RED_AUD, 48.00, 34.10, 4235.0, 0),   // 24 in, 24 deg off
             p(RED_AUD, 41.30, 35.80, 4284.0, 0),   // 26 in, 39 deg off
+            // ---- TUNED 2026-12-04 (same fixed hood) -------------------------------------------------------------------
+            // Four points along y = 24 to 27.5. No flight times measured (the formula is used). They take priority over
+            // older points: every older point within 6 in of one of them is commented out (marked REPLACED 2026-12-04):
+            // one 2026-12-03 tuned point, both flower-stop auto lines and one model point. Older points further off that
+            // still pulled the table away from them are commented out too (marked REMOVED 2026-12-04): the flagged
+            // 2026-12-03 point and three left-side model points.
+            //                 x      y     RPM  hood     distance to the cell, angle off straight-ahead
+            p(RED_AUD, 63.00, 24.00, 4238.0, 0),   // 32 in, 9 deg off
+            p(RED_AUD, 62.00, 27.50, 4255.0, 0),   // 29 in, 9 deg off
+            p(RED_AUD, 48.00, 25.00, 4227.0, 0),   // 32 in, 17 deg off
+            p(RED_AUD, 38.00, 25.00, 4280.0, 0),   // 37 in, 32 deg off
 
             // ---- AUTO SHOT SPOTS: held at what the table gave before 2026-12-03, NOT tuned ---------------------------
             // The Close auto shoots from its start pose, from its stop on the flower leg and from point3. These lines
@@ -92,8 +105,10 @@ public final class TunedShotPoints {
             // (2.7 in apart). Far-cell shots are stored flipped (y -> 144 - y). Delete a line once that shot has been
             // re-checked against the model below, which asks for about 4635, 4345 and 4460 at the three spots.
             p(RED_AUD, 37.67, 7.79, 4704, 0),   // start pose
-            p(RED_AUD, 43.90, 27.10, 4314, 0),   // flower stop (curve parameter 0.74)
-            p(RED_AUD, 44.20, 24.40, 4322, 0),   // flower stop (74% of the length)
+            // REPLACED 2026-12-04 (within 6 in of a point tuned that day, which takes priority): both flower-stop lines, 4.6 and 3.8 in from
+            // (48.00, 25.00) at 4227. The Close auto's flower-stop shot now gets 4249 or 4259 from the table (was 4314 / 4322).
+            // p(RED_AUD, 43.90, 27.10, 4314, 0),   // flower stop (curve parameter 0.74)
+            // p(RED_AUD, 44.20, 24.40, 4322, 0),   // flower stop (74% of the length)
             p(RED_AUD, 44.00, 16.50, 4372, 0),   // point3
 
             // ---- MODEL POINTS, redone 2026-12-03: starting values, NOT tuned ----------------------------------------
@@ -118,8 +133,10 @@ public final class TunedShotPoints {
             p(RED_AUD, 120, 6, 5080, 0),    // 80 in, 51 deg off
             p(RED_AUD, 132, 6, 5225, 0),    // 90 in, 56 deg off
             p(RED_AUD, 12, 18, 4770, 0),    // 59 in, 50 deg off
-            p(RED_AUD, 24, 18, 4640, 0),    // 51 in, 42 deg off
-            p(RED_AUD, 36, 18, 4535, 0),    // 44 in, 30 deg off
+            // REMOVED 2026-12-04 (fights the points tuned that day): both about 150 RPM above what (38.00, 25.00) at 4280
+            // gives there at 15 RPM per inch from the cell (the same amount the line was over at that point).
+            // p(RED_AUD, 24, 18, 4640, 0),    // 51 in, 42 deg off
+            // p(RED_AUD, 36, 18, 4535, 0),    // 44 in, 30 deg off
             p(RED_AUD, 60, 18, 4310, 0),    // 38 in, 4 deg off
             p(RED_AUD, 72, 18, 4450, 0),    // 41 in, 21 deg off
             p(RED_AUD, 84, 18, 4570, 0),    // 46 in, 35 deg off
@@ -127,8 +144,10 @@ public final class TunedShotPoints {
             p(RED_AUD, 108, 18, 4825, 0),   // 63 in, 53 deg off
             p(RED_AUD, 120, 18, 4975, 0),   // 73 in, 59 deg off
             p(RED_AUD, 12, 30, 4665, 0),    // 53 in, 60 deg off
-            p(RED_AUD, 24, 30, 4515, 0),    // 43 in, 52 deg off
-            p(RED_AUD, 36, 30, 4385, 0),    // 34 in, 40 deg off
+            // REMOVED 2026-12-04 (fights the points tuned that day): about 150 RPM above what (38.00, 25.00) gives there.
+            // p(RED_AUD, 24, 30, 4515, 0),    // 43 in, 52 deg off
+            // REPLACED 2026-12-04 (within 6 in of a point tuned that day, which takes priority): 5.4 in from (38.00, 25.00) at 4280.
+            // p(RED_AUD, 36, 30, 4385, 0),    // 34 in, 40 deg off
             p(RED_AUD, 72, 30, 4320, 0),    // 30 in, 29 deg off
             p(RED_AUD, 96, 30, 4570, 0),    // 46 in, 56 deg off
             p(RED_AUD, 36, 42, 4260, 0),    // 26 in, 57 deg off
