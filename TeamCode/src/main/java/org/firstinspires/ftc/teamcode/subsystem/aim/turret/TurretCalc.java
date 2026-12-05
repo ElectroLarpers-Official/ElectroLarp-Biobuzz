@@ -14,8 +14,8 @@ public class TurretCalc {
      *  the servos can reach: +/- SERVO_RANGE_DEG/2 * 1.731 = +/- 307.3 deg with 355 deg Axon MAXes centred at 0.5.
      *  +/- 300 leaves about 7 deg of margin before the servos hit their end. Lower these if the wiring can't
      *  take that much twist. */
-    public static double MIN_ANGLE = -190;
-    public static double MAX_ANGLE = 190;
+    public static double MIN_ANGLE = -180;
+    public static double MAX_ANGLE = 180;
 
     /** Turret speed limit for the command, deg/s: normally / on a big swing (more than 90 deg to go). */
     // Raised for speed (was 470 / 630, the old robot's 400 / 540 scaled by the gearing). The turret's no-load
@@ -33,7 +33,7 @@ public class TurretCalc {
      *  is on). The shaping cancels the swing, so TeleOp can accelerate harder than the autos. Simulated through
      *  TurretModel: 90 deg clears the feed gate in 0.36 s (1500: 0.56 s), overshoot 0.3 deg. Above ~5000 big swings
      *  start to overshoot (~3 deg on 180) if the servos top out near 700 deg/s. 0 = no limit. */
-    public static double teleOpAccelDegPerSec2 = 5000;
+    public static double teleOpAccelDegPerSec2 = 3900;
     /** The acceleration limit used instead while the robot is braking or reversing in TeleOp (Robot tells it with
      *  setBraking(), from DriveModel.braking()), deg/s^2. That is when the aim swings fastest, and 1500 was too
      *  slow to follow it: on the 2026-11-29 log the feed gate waited 0.34 s after a stick flip and never opened in
