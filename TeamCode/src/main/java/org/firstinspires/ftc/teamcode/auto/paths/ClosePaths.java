@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.auto.paths;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.PoseFactory;
 import org.electrolightsftc.pulse.lumen.Command;
 import com.pedropathing.math.Pose;
@@ -17,8 +18,15 @@ import static org.electrolightsftc.pulse.electropathing.PulseFollower.*;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
+@Configurable
 public final class ClosePaths {
     private ClosePaths() {}
+
+    /** Moves both flower shots (the end of approachFlower and the last shot, the end of moveBackForShooting: they
+     *  are the same point) along the flower curve toward point3 until the shot point's y has moved this far, inches
+     *  (red side: y goes up). Negative = back toward the flower. 0 = the spot as far from the goal as preloadEnd.
+     *  Read when the paths are built, so set it before INIT. */
+    public static double FLOWER_SHOT_Y_SHIFT_IN = 5.0;
 
     private static final double MIRROR_LINE = 70.75;
 
@@ -100,7 +108,20 @@ public final class ClosePaths {
             if (distanceToGoal(waypoints.red, original.curve.get(mid)) < target) lo = mid;
             else hi = mid;
         }
-        return (lo + hi) / 2;
+        double t = (lo + hi) / 2;
+        double shift = FLOWER_SHOT_Y_SHIFT_IN;
+        if (shift == 0.0 || Double.isNaN(shift)) return t;
+        // y changes one way only along the curve, so search toward that end (never all the way: both legs need length).
+        double y0 = original.curve.get(t).y();
+        double end = shift > 0 ? 0.97 : 0.03;
+        if (Math.abs(original.curve.get(end).y() - y0) <= Math.abs(shift)) return end;
+        double near = t, far = end;
+        for (int i = 0; i < 40; i++) {
+            double mid = (near + far) / 2;
+            if (Math.abs(original.curve.get(mid).y() - y0) < Math.abs(shift)) near = mid;
+            else far = mid;
+        }
+        return (near + far) / 2;
     }
 
     // Same goal pick as ShooterCalc.goal(): far cell when y >= HIVE_SIDE_SPLIT_Y.
@@ -239,11 +260,11 @@ public final class ClosePaths {
             prepLoadingEnd = poseFactory.of(37.668, 7.794, 180);
 
             start = poseFactory.of(51.056, 6.558, 90);
-            pollenEndingPose = poseFactory.of(9, 7.8, -157);
+            pollenEndingPose = poseFactory.of(10, 7.8, -157);
             path1Control1 = poseFactory.of(25.475, 11.001, 0);
             path1Segment1Heading = poseFactory.of(9.863, 8.4, 180);
             path1Segment2Heading = poseFactory.of(9.863, 8.4, 192);
-            endPointFlower = poseFactory.of(31.544, 104.06, 78.96);
+            endPointFlower = poseFactory.of(31.544, 98, 78.96);
             cpFlower = poseFactory.of(26.669, 63.558, 0);
             flowerTrigger = poseFactory.of(32.633, 94.595, 78);
             point2Segment1Start = poseFactory.of(34.544, 104.06, 180);

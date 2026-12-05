@@ -519,6 +519,13 @@ public final class Robot {
         follower.setPose(resetPose(alliance));
     }
 
+    /** Second pose reset spot (driver 2 Y): the pose is set to exactly this, the same on both alliances (not
+     *  mirrored for blue). Field inches and degrees. */
+    public static double RESET_2_X = 83.5589, RESET_2_Y = 8.2095, RESET_2_HEADING_DEG = 90;
+    public void resetPose2() {
+        follower.setPose(new Pose(RESET_2_X, RESET_2_Y, Math.toRadians(RESET_2_HEADING_DEG)));
+    }
+
     // ---- Heading reset ---------------------------------------------------------------------------------------
     /** Heading the heading reset sets, degrees. 90 = facing up the field (+y, away from the audience). */
     public static double HEADING_RESET_DEG = 90;

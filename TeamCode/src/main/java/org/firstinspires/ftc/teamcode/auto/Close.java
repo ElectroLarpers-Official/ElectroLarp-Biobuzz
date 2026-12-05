@@ -129,15 +129,16 @@ public class Close extends CommandOpMode {
                 waitMs(1000),
                 // instant(() -> shooterStage = ShooterStage.FLOWER),
                //shootCycle(),
-                instant(()->robot.latch.close()),
-                sequential(robot.intake::on),
+                instant(()->robot.latch.close()),                sequential(robot.intake::on),
                 instant(()->robot.flower.setDown(true)),
                 follow(robot.follower, ClosePaths.goNearFlower(a, instant(() -> robot.flower.setDown(true))), false),
                 //shootCycle(),
                 sequential(robot.intake::on),
                 follow(robot.follower, ClosePaths.approachFlower(a), true, 0.7),
                 shootCycle2(),
+                sequential(robot.intake::on),
                 // instant(() -> shooterStage = ShooterStage.FINAL),
+
                 follow(robot.follower, ClosePaths.finishFlower(a), false, 0.7),
 
                 sequential(robot.intake::on),

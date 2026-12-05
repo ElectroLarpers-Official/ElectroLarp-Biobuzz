@@ -18,6 +18,8 @@ public class Tele extends CommandOpMode {
     public static double START_X = 72, START_Y = 72, START_HEADING_DEG = 0;
     public static boolean USE_SAVED_POSE = true;
     public static double RPM_TRIM_STEP = 25, HOOD_TRIM_STEP = 0.005, TURRET_TRIM_STEP_DEG = 1;
+    /** Driver 2's bumpers move the turret offset by this much per press, degrees (the triggers: TURRET_TRIM_STEP_DEG). */
+    public static double TURRET_TRIM_BIG_STEP_DEG = 3;
     public static double MANUAL_STICK_DEADBAND = 0.05;
     public static double TELEMETRY_PERIOD_MS = 100;
 
@@ -127,8 +129,10 @@ public class Tele extends CommandOpMode {
 
     /**
      * Driver 2: d-pad up / down = RPM trim; d-pad right / left = hood trim (right = steeper);
-     * LT / RT = turret offset for this alliance (LT = counter-clockwise; the bumpers are broken); BACK = all trims to 0;
-     * LEFT STICK CLICK (or A outside manual) = turret straight forward on / off; X = manual mode on / off.
+     * LT / RT = turret offset for this alliance, 1 deg a press (LT = counter-clockwise); LB / RB = the same, 3 deg a
+     * press (LB = counter-clockwise); BACK = all trims to 0;
+     * LEFT STICK CLICK (or A outside manual) = turret straight forward on / off; X = manual mode on / off;
+     * Y = pose reset to the second spot (Robot.RESET_2_X / Y / HEADING_DEG, the same spot on both alliances).
      * Manual mode runs Robot.MANUAL_RPM and Robot.MANUAL_HOOD, and right stick X turns the turret.
      */
     private void driver2(double dt) {
@@ -138,6 +142,8 @@ public class Tele extends CommandOpMode {
         if (gp2.dpad_left.isRisingEdge()) Robot.LIVE_HOOD_TRIM -= HOOD_TRIM_STEP;    // flatter
         if (gp2.left_trigger_button.isRisingEdge()) setTurretOffset(turretOffset() + TURRET_TRIM_STEP_DEG);
         if (gp2.right_trigger_button.isRisingEdge()) setTurretOffset(turretOffset() - TURRET_TRIM_STEP_DEG);
+        if (gp2.left_bumper.isRisingEdge()) setTurretOffset(turretOffset() + TURRET_TRIM_BIG_STEP_DEG);
+        if (gp2.right_bumper.isRisingEdge()) setTurretOffset(turretOffset() - TURRET_TRIM_BIG_STEP_DEG);
         if (gp2.back.isRisingEdge()) {
             Robot.LIVE_RPM_TRIM = 0;
             Robot.LIVE_HOOD_TRIM = 0;
@@ -149,6 +155,10 @@ public class Tele extends CommandOpMode {
         if (forwardToggle) {
             robot.setTurretForward(!robot.isTurretForward());
             gamepad2.rumble(robot.isTurretForward() ? 500 : 200);
+        }
+        if (gp2.y.isRisingEdge()) {   // Y: pose reset to the second spot (Robot.RESET_2_X / Y / HEADING_DEG)
+            robot.resetPose2();
+            gamepad2.rumble(200);
         }
         if (gp2.x.isRisingEdge()) {   // X: manual <-> normal
             robot.setManual(!robot.isManual());
