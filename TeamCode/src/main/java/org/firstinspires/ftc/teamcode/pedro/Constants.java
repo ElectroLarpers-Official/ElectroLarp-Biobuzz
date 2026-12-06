@@ -18,6 +18,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 
 import org.electrolightsftc.pulse.electropathing.PulseFollower;
+import org.electrolightsftc.pulse.electropathing.ScaledCorrectionAllocator;
 import org.firstinspires.ftc.teamcode.HardwareNames;
 
 public class Constants {
@@ -79,6 +80,8 @@ public class Constants {
             }
     );
     public static boolean drivetrainConnected = false;
+    /** True if the follower is using ScaledCorrectionAllocator (more drive power mid-path). Show on telemetry to check. */
+    public static boolean scaledAllocatorActive = false;
 
     public static PulseFollower create(HardwareMap h) {
         drivetrainConnected = h.tryGet(DcMotorEx.class, HardwareNames.FRONT_LEFT) != null
@@ -86,11 +89,14 @@ public class Constants {
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_LEFT) != null
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_RIGHT) != null;
                Drivetrain drivetrain = drivetrainConnected ? new Mecanum(h, drivetrainConfig) : new NoDrivetrain();
+        Foresight foresight = new Foresight(foresightConfig);
+        // Shrink small mid-path corrections so drive gets more power. Delete for stock Pedro allocation.
+        scaledAllocatorActive = ScaledCorrectionAllocator.install(foresight);
         return new PulseFollower(
                 new PinpointLocalizer(h, localizerConfig),
                 //new Mecanum(h, drivetrainConfig),
                 drivetrain,
-                new Foresight(foresightConfig),
+                foresight,
                 foresightConfig);
     }
 }
