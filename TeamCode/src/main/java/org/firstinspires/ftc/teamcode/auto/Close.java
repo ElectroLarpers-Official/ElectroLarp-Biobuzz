@@ -116,11 +116,13 @@ public class Close extends CommandOpMode {
     private Command routine() {
         return sequential(
                 instant(()->robot.flower(false)),
+                follow(robot.follower,ClosePaths.preload(a),true,1.0),
                 waitMs(4000),
                 shootCycle(),
                 waitMs(500),
                 instant(()->robot.latch.close()),
                 sequential(robot.intake::on),
+                follow(robot.follower,ClosePaths.prepLoading(a),true,1.0),
                 waitMs(200),
                 follow(robot.follower, ClosePaths.intakeLoading(a), false,0.8),
                 instant(() -> robot.setFixedTurretAngle(POST_INTAKE_TURRET_ANGLE_DEG)),
@@ -141,6 +143,8 @@ public class Close extends CommandOpMode {
 
                 sequential(robot.intake::on),
                 waitMs(2500),
+                follow(robot.follower, ClosePaths.moveBackForShooting(a), true, 0.7),
+                waitMs(1000),
                 shootCycle(),
 
                 follow(robot.follower, ClosePaths.park(a), false),
