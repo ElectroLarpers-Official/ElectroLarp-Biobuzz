@@ -1,10 +1,26 @@
 {
   "project": "ElectroLarp-Biobuzz",
-  "generated_date": "2026-12-01",
-  "git_head": "d5cfb478ab8ebbff4c7da5a42b106bf508350d26",
+  "generated_date": "2026-12-08",
+  "git_head": "e95bbd4c71cdffcd0e35cdcb239ec36ad9f8fd44",
   "scope": "Tracked non-sensitive repository paths; Java symbols and imports. No secrets, binary contents or generated build directories.",
   "limitations": "Regex-based declarations and dependency candidates; not a compiler-resolved call graph. Commented-out declarations excluded. No runtime validation.",
   "inventory": [
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "bytes": 4320
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/blue/blueThreeTipClose.java",
+      "bytes": 361
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java",
+      "bytes": 5552
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/red/redThreeTipClose.java",
+      "bytes": 357
+    },
     {
       "path": ".gitattributes",
       "bytes": 215
@@ -419,15 +435,15 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java",
-      "bytes": 1795
+      "bytes": 2072
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
-      "bytes": 26248
+      "bytes": 31128
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/Close.java",
-      "bytes": 6678
+      "bytes": 6467
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/OneTip.java",
@@ -443,7 +459,7 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java",
-      "bytes": 10673
+      "bytes": 6384
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/OneTipPaths.java",
@@ -459,7 +475,7 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java",
-      "bytes": 5110
+      "bytes": 5670
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/NoDrivetrain.java",
@@ -519,7 +535,7 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Flower.java",
-      "bytes": 934
+      "bytes": 935
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Hood.java",
@@ -527,7 +543,7 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Intake.java",
-      "bytes": 2227
+      "bytes": 2628
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Latch.java",
@@ -539,15 +555,15 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java",
-      "bytes": 9099
+      "bytes": 10325
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/TUNING.md",
-      "bytes": 30636
+      "bytes": 39305
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/drive/DriveModel.java",
-      "bytes": 12641
+      "bytes": 21362
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/Braking.java",
@@ -567,19 +583,27 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotPoints.java",
-      "bytes": 8376
+      "bytes": 12632
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotTable.java",
       "bytes": 18347
     },
     {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java",
+      "bytes": 2234
+    },
+    {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java",
-      "bytes": 13043
+      "bytes": 21686
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java",
+      "bytes": 3046
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/tele/Tele.java",
-      "bytes": 8516
+      "bytes": 9258
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/tele/teleBlue.java",
@@ -614,6 +638,10 @@
       "bytes": 1478
     },
     {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java",
+      "bytes": 26837
+    },
+    {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretTest.java",
       "bytes": 15282
     },
@@ -631,7 +659,7 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java",
-      "bytes": 6962
+      "bytes": 8198
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/FollowerLocalization.java",
@@ -643,11 +671,11 @@
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java",
-      "bytes": 6334
+      "bytes": 6761
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/TeleTelemetry.java",
-      "bytes": 6837
+      "bytes": 7178
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/control/PIDController.java",
@@ -668,6 +696,10 @@
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/ScalingLowPassFilter.java",
       "bytes": 2483
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/StillFilter.java",
+      "bytes": 3504
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/hardware/CachedMotor.java",
@@ -778,6 +810,10 @@
       "bytes": 27
     },
     {
+      "path": "s40.tgz",
+      "bytes": 130775
+    },
+    {
       "path": "scripts/atlas_hook.py",
       "bytes": 1144
     },
@@ -812,12 +848,259 @@
     "com.pedropathing:tuning:1.0.1",
     "com.pedropathing.ivy:pedro:1.1.1",
     "com.pedropathing:telemetry:1.0.0",
-    "org.electrolightsftc:pulse-electropathing:2.1.2",
+    "org.electrolightsftc:pulse-electropathing:2.2.0",
     "org.electrolightsftc:pulse-lumen:2.1.0",
     "dev.frozenmilk.sinister:Sloth:0.3.2",
     "com.bylazar.sloth:fullpanels:0.3.2+1.0.13"
   ],
   "java_files": [
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "package": "org.firstinspires.ftc.teamcode.auto",
+      "types": [
+        {
+          "name": "ThreeTipClose",
+          "kind": "class",
+          "line": 18
+        }
+      ],
+      "methods": [
+        {
+          "name": "ThreeTipClose",
+          "signature": "public ThreeTipClose(Alliance a)",
+          "visibility": "public",
+          "line": 30
+        },
+        {
+          "name": "initialize",
+          "signature": "public void initialize()",
+          "visibility": "public",
+          "line": 35
+        },
+        {
+          "name": "initializeLoop",
+          "signature": "public void initializeLoop()",
+          "visibility": "public",
+          "line": 45
+        },
+        {
+          "name": "onStart",
+          "signature": "public void onStart()",
+          "visibility": "public",
+          "line": 53
+        },
+        {
+          "name": "execute",
+          "signature": "public void execute()",
+          "visibility": "public",
+          "line": 60
+        },
+        {
+          "name": "end",
+          "signature": "public void end()",
+          "visibility": "public",
+          "line": 72
+        },
+        {
+          "name": "routine",
+          "signature": "private Command routine()",
+          "visibility": "private",
+          "line": 80
+        },
+        {
+          "name": "intakeOn",
+          "signature": "private Command intakeOn()",
+          "visibility": "private",
+          "line": 105
+        },
+        {
+          "name": "shootCycle",
+          "signature": "private Command shootCycle()",
+          "visibility": "private",
+          "line": 112
+        }
+      ],
+      "imports": [
+        "org.electrolightsftc.pulse.electropathing.PulseCommands.follow",
+        "org.electrolightsftc.pulse.lumen.commands.Commands.instant",
+        "org.electrolightsftc.pulse.lumen.commands.Commands.waitMs",
+        "org.electrolightsftc.pulse.lumen.groups.Groups.sequential",
+        "com.bylazar.configurables.annotations.Configurable",
+        "org.electrolightsftc.pulse.lumen.Command",
+        "org.electrolightsftc.pulse.lumen.Scheduler",
+        "org.firstinspires.ftc.teamcode.Robot",
+        "org.firstinspires.ftc.teamcode.auto.paths.ThreeTipClosePaths",
+        "org.firstinspires.ftc.teamcode.util.Alliance",
+        "org.firstinspires.ftc.teamcode.util.CommandOpMode",
+        "org.firstinspires.ftc.teamcode.util.OpModeStorage"
+      ],
+      "role": "Project support file.",
+      "lines": 124,
+      "sha256": "96124774d7b8d91392a2f492cf98a679fba926d8cc3c1422f4a720fb88620cbc",
+      "internal_dependencies": [
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/CommandOpMode.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/OpModeStorage.java"
+      ]
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/blue/blueThreeTipClose.java",
+      "package": "org.firstinspires.ftc.teamcode.auto.blue",
+      "types": [
+        {
+          "name": "blueThreeTipClose",
+          "kind": "class",
+          "line": 9
+        }
+      ],
+      "methods": [
+        {
+          "name": "blueThreeTipClose",
+          "signature": "public blueThreeTipClose()",
+          "visibility": "public",
+          "line": 10
+        }
+      ],
+      "imports": [
+        "com.qualcomm.robotcore.eventloop.opmode.Autonomous",
+        "org.firstinspires.ftc.teamcode.auto.ThreeTipClose",
+        "org.firstinspires.ftc.teamcode.util.Alliance"
+      ],
+      "role": "Alliance-specific autonomous registration wrapper.",
+      "lines": 13,
+      "sha256": "9d3785c5db279fac386c5e3648fe3a1d4e881d045b8c912190f6dc0a66a4bf2e",
+      "internal_dependencies": [
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java"
+      ]
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java",
+      "package": "org.firstinspires.ftc.teamcode.auto.paths",
+      "types": [
+        {
+          "name": "ThreeTipClosePaths",
+          "kind": "class",
+          "line": 13
+        },
+        {
+          "name": "Poses",
+          "kind": "class",
+          "line": 73
+        }
+      ],
+      "methods": [
+        {
+          "name": "ThreeTipClosePaths",
+          "signature": "private ThreeTipClosePaths()",
+          "visibility": "private",
+          "line": 14
+        },
+        {
+          "name": "poses",
+          "signature": "public static PoseFactory poses(Alliance a)",
+          "visibility": "public",
+          "line": 18
+        },
+        {
+          "name": "startPose",
+          "signature": "public static Pose startPose(Alliance a)",
+          "visibility": "public",
+          "line": 23
+        },
+        {
+          "name": "intakeFlower",
+          "signature": "public static Path intakeFlower(Alliance a)",
+          "visibility": "public",
+          "line": 27
+        },
+        {
+          "name": "intakeLoadingPollen",
+          "signature": "public static Path intakeLoadingPollen(Alliance a)",
+          "visibility": "public",
+          "line": 33
+        },
+        {
+          "name": "shootLoadingPollen",
+          "signature": "public static Path shootLoadingPollen(Alliance a)",
+          "visibility": "public",
+          "line": 41
+        },
+        {
+          "name": "intake2ndFlower",
+          "signature": "public static Path intake2ndFlower(Alliance a)",
+          "visibility": "public",
+          "line": 46
+        },
+        {
+          "name": "shootFlowerAndPrep",
+          "signature": "public static Path shootFlowerAndPrep(Alliance a)",
+          "visibility": "public",
+          "line": 55
+        },
+        {
+          "name": "intakeGarden",
+          "signature": "public static Path intakeGarden(Alliance a)",
+          "visibility": "public",
+          "line": 63
+        },
+        {
+          "name": "park",
+          "signature": "public static Path park(Alliance a)",
+          "visibility": "public",
+          "line": 68
+        }
+      ],
+      "imports": [
+        "com.pedropathing.api.Paths.curve",
+        "com.pedropathing.api.Paths.line",
+        "com.pedropathing.api.PoseFactory",
+        "com.pedropathing.math.Pose",
+        "com.pedropathing.paths.Path",
+        "com.pedropathing.paths.interpolator.Interpolator",
+        "org.electrolightsftc.pulse.electropathing.PiecewiseCustom",
+        "org.firstinspires.ftc.teamcode.util.Alliance"
+      ],
+      "role": "Project support file.",
+      "lines": 133,
+      "sha256": "a1aa341902da2c3e46f1286d7ed09084db94684229c7db11fe58201bf3efddb7",
+      "internal_dependencies": [
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java"
+      ]
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/red/redThreeTipClose.java",
+      "package": "org.firstinspires.ftc.teamcode.auto.red",
+      "types": [
+        {
+          "name": "redThreeTipClose",
+          "kind": "class",
+          "line": 9
+        }
+      ],
+      "methods": [
+        {
+          "name": "redThreeTipClose",
+          "signature": "public redThreeTipClose()",
+          "visibility": "public",
+          "line": 10
+        }
+      ],
+      "imports": [
+        "com.qualcomm.robotcore.eventloop.opmode.Autonomous",
+        "org.firstinspires.ftc.teamcode.auto.ThreeTipClose",
+        "org.firstinspires.ftc.teamcode.util.Alliance"
+      ],
+      "role": "Alliance-specific autonomous registration wrapper.",
+      "lines": 13,
+      "sha256": "b3edb10963b1d621e4a4bc0b51c6e75bc56238112bfe7b8d77d855e2ffd9c65f",
+      "internal_dependencies": [
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java"
+      ]
+    },
     {
       "path": "FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOmniOpMode_Linear.java",
       "package": "org.firstinspires.ftc.robotcontroller.external.samples",
@@ -4356,8 +4639,8 @@
         "com.bylazar.configurables.annotations.Configurable"
       ],
       "role": "Central robot configuration device names.",
-      "lines": 44,
-      "sha256": "1409aab0675e626cbe69f50a0db84d089dab8977bfe88da7b07c16f7277df8e9",
+      "lines": 47,
+      "sha256": "031ba15db9bfefa401168f8bc879651c3229c86a414c933789ba5861722fe63d",
       "internal_dependencies": []
     },
     {
@@ -4367,7 +4650,7 @@
         {
           "name": "Robot",
           "kind": "class",
-          "line": 38
+          "line": 39
         }
       ],
       "methods": [
@@ -4375,235 +4658,259 @@
           "name": "Robot",
           "signature": "public Robot(HardwareMap hardwareMap, Alliance alliance)",
           "visibility": "public",
-          "line": 119
+          "line": 143
         },
         {
           "name": "update",
           "signature": "public void update()",
           "visibility": "public",
-          "line": 141
+          "line": 165
         },
         {
           "name": "update",
           "signature": "public void update(Gamepad driver)",
           "visibility": "public",
-          "line": 151
+          "line": 175
         },
         {
           "name": "updatePose",
           "signature": "private void updatePose()",
           "visibility": "private",
-          "line": 160
+          "line": 184
         },
         {
           "name": "updateShooting",
           "signature": "private void updateShooting()",
           "visibility": "private",
-          "line": 168
+          "line": 192
         },
         {
           "name": "logDrive",
           "signature": "private void logDrive(long nowNanos)",
           "visibility": "private",
-          "line": 182
+          "line": 206
         },
         {
           "name": "driveLogRows",
           "signature": "public int driveLogRows()",
           "visibility": "public",
-          "line": 232
+          "line": 264
+        },
+        {
+          "name": "sticksIgnored",
+          "signature": "public boolean sticksIgnored()",
+          "visibility": "public",
+          "line": 268
         },
         {
           "name": "gateSpeed",
           "signature": "public double gateSpeed()",
           "visibility": "public",
-          "line": 235
+          "line": 271
+        },
+        {
+          "name": "preAimSec",
+          "signature": "public double preAimSec()",
+          "visibility": "public",
+          "line": 273
         },
         {
           "name": "feedGateText",
           "signature": "public String feedGateText()",
           "visibility": "public",
-          "line": 238
+          "line": 276
         },
         {
           "name": "logShot",
           "signature": "private void logShot(long nowNanos)",
           "visibility": "private",
-          "line": 262
+          "line": 299
         },
         {
           "name": "manualLatch",
           "signature": "public void manualLatch(boolean open)",
           "visibility": "public",
-          "line": 294
+          "line": 334
         },
         {
           "name": "setTurretOffsetOverride",
           "signature": "public void setTurretOffsetOverride(double offsetDeg)",
           "visibility": "public",
-          "line": 298
+          "line": 338
         },
         {
           "name": "setFixedTurretAngle",
           "signature": "public void setFixedTurretAngle(double angleDeg)",
           "visibility": "public",
-          "line": 302
+          "line": 342
         },
         {
           "name": "fixedTurretAngleDeg",
           "signature": "public Double fixedTurretAngleDeg()",
           "visibility": "public",
-          "line": 306
+          "line": 346
         },
         {
           "name": "solveTurret",
           "signature": "private double solveTurret(double angleDeg, double angularVelocity)",
           "visibility": "private",
-          "line": 308
+          "line": 348
         },
         {
           "name": "updateAiming",
           "signature": "private void updateAiming()",
           "visibility": "private",
-          "line": 317
+          "line": 357
         },
         {
           "name": "setShootRequested",
           "signature": "public void setShootRequested(boolean wanted)",
           "visibility": "public",
-          "line": 396
+          "line": 449
         },
         {
           "name": "updateFeed",
           "signature": "private void updateFeed()",
           "visibility": "private",
-          "line": 403
+          "line": 456
         },
         {
           "name": "feedGateOpen",
           "signature": "private boolean feedGateOpen(boolean feeding)",
           "visibility": "private",
-          "line": 421
+          "line": 474
+        },
+        {
+          "name": "gateAimErrorDeg",
+          "signature": "public double gateAimErrorDeg()",
+          "visibility": "public",
+          "line": 483
         },
         {
           "name": "steadyAtSpeed",
           "signature": "private boolean steadyAtSpeed(boolean feeding)",
           "visibility": "private",
-          "line": 432
+          "line": 490
         },
         {
           "name": "isManual",
           "signature": "public boolean isManual()",
           "visibility": "public",
-          "line": 441
+          "line": 499
         },
         {
           "name": "isTurretForward",
           "signature": "public boolean isTurretForward()",
           "visibility": "public",
-          "line": 443
+          "line": 501
         },
         {
           "name": "setTurretForward",
           "signature": "public void setTurretForward(boolean on)",
           "visibility": "public",
-          "line": 444
+          "line": 502
         },
         {
           "name": "setManual",
           "signature": "public void setManual(boolean on)",
           "visibility": "public",
-          "line": 446
+          "line": 504
         },
         {
           "name": "manualTurretDeg",
           "signature": "public double manualTurretDeg()",
           "visibility": "public",
-          "line": 450
+          "line": 508
         },
         {
           "name": "nudgeManualTurret",
           "signature": "public void nudgeManualTurret(double deg)",
           "visibility": "public",
-          "line": 451
+          "line": 509
         },
         {
           "name": "resetPose",
           "signature": "public static Pose resetPose(Alliance alliance)",
           "visibility": "public",
-          "line": 456
+          "line": 514
         },
         {
           "name": "resetPose",
           "signature": "public void resetPose()",
           "visibility": "public",
-          "line": 460
+          "line": 518
+        },
+        {
+          "name": "resetPose2",
+          "signature": "public void resetPose2()",
+          "visibility": "public",
+          "line": 525
         },
         {
           "name": "resetHeading",
           "signature": "public void resetHeading()",
           "visibility": "public",
-          "line": 473
+          "line": 538
         },
         {
           "name": "headingResetButton",
           "signature": "public boolean headingResetButton(boolean pressed)",
           "visibility": "public",
-          "line": 482
+          "line": 547
         },
         {
           "name": "underHive",
           "signature": "public boolean underHive()",
           "visibility": "public",
-          "line": 496
+          "line": 561
         },
         {
           "name": "startTeleOpDrive",
           "signature": "public void startTeleOpDrive()",
           "visibility": "public",
-          "line": 501
+          "line": 566
         },
         {
           "name": "startShooting",
           "signature": "public void startShooting()",
           "visibility": "public",
-          "line": 507
+          "line": 572
         },
         {
           "name": "stopShooting",
           "signature": "public void stopShooting()",
           "visibility": "public",
-          "line": 514
+          "line": 579
         },
         {
           "name": "isShooting",
           "signature": "public boolean isShooting()",
           "visibility": "public",
-          "line": 522
+          "line": 587
         },
         {
           "name": "shootCycle",
           "signature": "public Command shootCycle()",
           "visibility": "public",
-          "line": 527
+          "line": 592
         },
         {
           "name": "flower",
           "signature": "public void flower(boolean down)",
           "visibility": "public",
-          "line": 535
+          "line": 600
         },
         {
           "name": "stop",
           "signature": "public void stop()",
           "visibility": "public",
-          "line": 539
+          "line": 604
         },
         {
           "name": "loopMs",
           "signature": "public double loopMs()",
           "visibility": "public",
-          "line": 552
+          "line": 617
         }
       ],
       "imports": [
@@ -4635,12 +4942,13 @@
         "org.firstinspires.ftc.teamcode.util.DriveLogger",
         "org.firstinspires.ftc.teamcode.util.FollowerLocalization",
         "org.firstinspires.ftc.teamcode.util.ShotLogger",
+        "org.firstinspires.ftc.teamcode.util.filter.StillFilter",
         "com.pedropathing.math.Velocity",
         "java.util.List"
       ],
       "role": "Owns hardware and follower; updates aiming and flywheel; coordinates shooting, manual fallback and pose reset.",
-      "lines": 556,
-      "sha256": "e3f9677a3f2214dd984428fce2f786c5c80673a94fb05554a11d7f68bd1e91d6",
+      "lines": 621,
+      "sha256": "c71024b299b99002b2d35a20eef4459f31544bfbe1c1fc20931fac8652ff3784",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Drivetrain.java",
@@ -4657,7 +4965,8 @@
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/FollowerLocalization.java",
-        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java"
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/StillFilter.java"
       ]
     },
     {
@@ -4675,55 +4984,55 @@
           "name": "Close",
           "signature": "public Close(Alliance a)",
           "visibility": "public",
-          "line": 43
+          "line": 44
         },
         {
           "name": "initialize",
           "signature": "public void initialize()",
           "visibility": "public",
-          "line": 48
+          "line": 49
         },
         {
           "name": "initializeLoop",
           "signature": "public void initializeLoop()",
           "visibility": "public",
-          "line": 59
+          "line": 60
         },
         {
           "name": "onStart",
           "signature": "public void onStart()",
           "visibility": "public",
-          "line": 67
+          "line": 68
         },
         {
           "name": "execute",
           "signature": "public void execute()",
           "visibility": "public",
-          "line": 75
+          "line": 76
         },
         {
           "name": "end",
           "signature": "public void end()",
           "visibility": "public",
-          "line": 107
+          "line": 108
         },
         {
           "name": "routine",
           "signature": "private Command routine()",
           "visibility": "private",
-          "line": 115
+          "line": 116
         },
         {
           "name": "shootCycle",
           "signature": "private Command shootCycle()",
           "visibility": "private",
-          "line": 154
+          "line": 152
         },
         {
           "name": "shootCycle2",
           "signature": "private Command shootCycle2()",
           "visibility": "private",
-          "line": 167
+          "line": 165
         }
       ],
       "imports": [
@@ -4746,8 +5055,8 @@
         "org.firstinspires.ftc.teamcode.util.OpModeStorage"
       ],
       "role": "Near-side autonomous sequence: shooting, pollen loading, flower approach and retreat.",
-      "lines": 171,
-      "sha256": "2a22f51093c02921510955210d2c9440e7b97a398d61cf8d01dbd6837b342f5f",
+      "lines": 169,
+      "sha256": "379f74aec2913e4009882c38c60483d68a34157925e6e4bebb5aa3dc687b5a94",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java",
@@ -4917,12 +5226,12 @@
         {
           "name": "ClosePaths",
           "kind": "class",
-          "line": 20
+          "line": 14
         },
         {
           "name": "Poses",
           "kind": "class",
-          "line": 212
+          "line": 109
         }
       ],
       "methods": [
@@ -4930,121 +5239,84 @@
           "name": "ClosePaths",
           "signature": "private ClosePaths()",
           "visibility": "private",
-          "line": 21
+          "line": 15
         },
         {
           "name": "poses",
           "signature": "public static PoseFactory poses(Alliance a)",
           "visibility": "public",
-          "line": 25
+          "line": 19
         },
         {
           "name": "startPose",
           "signature": "public static Pose startPose(Alliance a)",
           "visibility": "public",
-          "line": 30
+          "line": 24
         },
         {
           "name": "preload",
           "signature": "public static Path preload(Alliance a)",
           "visibility": "public",
-          "line": 36
+          "line": 28
         },
         {
           "name": "prepLoading",
           "signature": "public static Path prepLoading(Alliance a)",
           "visibility": "public",
-          "line": 41
+          "line": 33
         },
         {
           "name": "intakeLoading",
           "signature": "public static Path intakeLoading(Alliance a)",
           "visibility": "public",
-          "line": 47
+          "line": 38
         },
         {
           "name": "goNearFlower",
           "signature": "public static Path goNearFlower(Alliance a, Command openFlower)",
           "visibility": "public",
-          "line": 55
+          "line": 46
         },
         {
           "name": "approachFlower",
           "signature": "public static Path approachFlower(Alliance a)",
           "visibility": "public",
-          "line": 66
+          "line": 57
         },
         {
           "name": "finishFlower",
           "signature": "public static Path finishFlower(Alliance a)",
           "visibility": "public",
-          "line": 70
+          "line": 62
         },
         {
           "name": "moveBackForShooting",
           "signature": "public static Path moveBackForShooting(Alliance a)",
           "visibility": "public",
-          "line": 74
-        },
-        {
-          "name": "flowerShotPoint",
-          "signature": "private static Vector2D flowerShotPoint(Poses waypoints)",
-          "visibility": "private",
-          "line": 83
-        },
-        {
-          "name": "flowerCurve",
-          "signature": "private static Path flowerCurve(Poses waypoints)",
-          "visibility": "private",
-          "line": 88
-        },
-        {
-          "name": "flowerShotT",
-          "signature": "private static double flowerShotT(Poses waypoints, Path original)",
-          "visibility": "private",
-          "line": 95
-        },
-        {
-          "name": "distanceToGoal",
-          "signature": "private static double distanceToGoal(boolean red, Vector2D p)",
-          "visibility": "private",
-          "line": 107
-        },
-        {
-          "name": "flowerLeg",
-          "signature": "private static Path flowerLeg(Alliance a, boolean approach)",
-          "visibility": "private",
-          "line": 114
+          "line": 67
         },
         {
           "name": "park",
           "signature": "public static Path park(Alliance a)",
           "visibility": "public",
-          "line": 128
+          "line": 72
         }
       ],
       "imports": [
         "com.pedropathing.api.Paths.curve",
         "com.pedropathing.api.Paths.line",
+        "org.electrolightsftc.pulse.electropathing.PulseRuntime.follower",
         "com.pedropathing.api.PoseFactory",
-        "org.electrolightsftc.pulse.lumen.Command",
         "com.pedropathing.math.Pose",
-        "com.pedropathing.math.Vector2D",
         "com.pedropathing.paths.Path",
         "com.pedropathing.paths.interpolator.Interpolator",
-        "org.electrolightsftc.pulse.electropathing.*",
-        "org.electrolightsftc.pulse.electropathing.PiecewiseCustom.*",
-        "org.electrolightsftc.pulse.electropathing.AutoPathRuntime.*",
-        "org.electrolightsftc.pulse.electropathing.PulseRuntime.follower",
-        "org.electrolightsftc.pulse.electropathing.PulseFollower.*",
-        "org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants",
+        "org.electrolightsftc.pulse.lumen.Command",
         "org.firstinspires.ftc.teamcode.util.Alliance"
       ],
       "role": "Near-side paths, heading interpolation, mirrored poses and flower pose callback.",
-      "lines": 260,
-      "sha256": "821ee58d187d9fc02cbb59c1e565b5021c0b4ea6294a083474fa9aaa01b86076",
+      "lines": 157,
+      "sha256": "dec0445e831cef41de88636cf099b040ee3111143525bd74ff68c12d72ef36de",
       "internal_dependencies": [
-        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterConstants.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java"
       ]
     },
@@ -5185,7 +5457,7 @@
         {
           "name": "Constants",
           "kind": "class",
-          "line": 23
+          "line": 25
         }
       ],
       "methods": [
@@ -5193,7 +5465,7 @@
           "name": "create",
           "signature": "public static PulseFollower create(HardwareMap h)",
           "visibility": "public",
-          "line": 83
+          "line": 87
         }
       ],
       "imports": [
@@ -5212,12 +5484,14 @@
         "com.qualcomm.robotcore.hardware.DcMotorEx",
         "com.qualcomm.robotcore.hardware.DcMotorSimple",
         "com.qualcomm.robotcore.hardware.HardwareMap",
+        "org.electrolightsftc.pulse.electropathing.LookaheadForesight",
         "org.electrolightsftc.pulse.electropathing.PulseFollower",
+        "org.electrolightsftc.pulse.electropathing.ScaledCorrectionAllocator",
         "org.firstinspires.ftc.teamcode.HardwareNames"
       ],
       "role": "Builds PulseFollower from Pinpoint localization, Mecanum or NoDrivetrain, and Foresight configuration.",
-      "lines": 96,
-      "sha256": "c2d437440fe3bd744a8653196d6434b98168393cb433e0a19f104291e24f9352",
+      "lines": 103,
+      "sha256": "4eb6f261158a5cf1a904f899498037961650af89b2d74579a406fabe929ec670",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/NoDrivetrain.java"
@@ -6736,7 +7010,7 @@
       ],
       "role": "Optional flower mechanism servo.",
       "lines": 35,
-      "sha256": "53e70e739e4fcd6afd98b7e237e4212ee28b2f6ac3532caada7b69762688e53c",
+      "sha256": "fbb52a717745f277dfc9338d429821e134c1de0566ab4397825edf1eb75fa357",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java"
       ]
@@ -6806,7 +7080,7 @@
         {
           "name": "IntakeState",
           "kind": "enum",
-          "line": 21
+          "line": 24
         }
       ],
       "methods": [
@@ -6814,55 +7088,61 @@
           "name": "Intake",
           "signature": "public Intake(HardwareMap hw)",
           "visibility": "public",
-          "line": 32
+          "line": 36
         },
         {
           "name": "setPower",
           "signature": "private void setPower(double power)",
           "visibility": "private",
-          "line": 43
+          "line": 47
         },
         {
           "name": "on",
           "signature": "public void on()",
           "visibility": "public",
-          "line": 48
+          "line": 52
+        },
+        {
+          "name": "shoot",
+          "signature": "public void shoot()",
+          "visibility": "public",
+          "line": 58
         },
         {
           "name": "reverse",
           "signature": "public void reverse()",
           "visibility": "public",
-          "line": 53
+          "line": 63
         },
         {
           "name": "slowReverse",
           "signature": "public void slowReverse()",
           "visibility": "public",
-          "line": 58
+          "line": 68
         },
         {
           "name": "off",
           "signature": "public void off()",
           "visibility": "public",
-          "line": 63
+          "line": 73
         },
         {
           "name": "getState",
           "signature": "public IntakeState getState()",
           "visibility": "public",
-          "line": 68
+          "line": 78
         },
         {
           "name": "atState",
           "signature": "public boolean atState(IntakeState state)",
           "visibility": "public",
-          "line": 72
+          "line": 82
         },
         {
           "name": "hasTransferMotor",
           "signature": "public boolean hasTransferMotor()",
           "visibility": "public",
-          "line": 76
+          "line": 86
         }
       ],
       "imports": [
@@ -6874,8 +7154,8 @@
         "org.firstinspires.ftc.teamcode.util.hardware.CachedMotor"
       ],
       "role": "Intake plus optional belted transfer motor, controlled together.",
-      "lines": 79,
-      "sha256": "9a95ff875f55f50fc058d0af9477f235ac6758ea0d7c0e7d11c7d5f344571d33",
+      "lines": 89,
+      "sha256": "b574e0f4433e1833996f0d17b988b6052bed2fc8fa3422ea426e5e72176c97d8",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/hardware/CachedMotor.java"
@@ -7113,7 +7393,7 @@
         {
           "name": "Turret",
           "kind": "class",
-          "line": 17
+          "line": 18
         }
       ],
       "methods": [
@@ -7121,91 +7401,110 @@
           "name": "Turret",
           "signature": "public Turret(HardwareMap hw)",
           "visibility": "public",
-          "line": 30
+          "line": 33
         },
         {
           "name": "direction",
           "signature": "private static Servo.Direction direction(boolean reversed)",
           "visibility": "private",
-          "line": 42
+          "line": 46
         },
         {
           "name": "applyDirection",
           "signature": "private boolean applyDirection(ServoImplEx servo, int i, boolean reversed)",
           "visibility": "private",
-          "line": 46
+          "line": 50
         },
         {
           "name": "getTurretPose",
           "signature": "public static Pose getTurretPose(Pose robotPose)",
           "visibility": "public",
-          "line": 53
+          "line": 57
         },
         {
           "name": "getTurretToGoalVector",
           "signature": "public static Vector2D getTurretToGoalVector(Pose turretPose, Pose goal)",
           "visibility": "public",
-          "line": 64
+          "line": 68
         },
         {
           "name": "isConnected",
           "signature": "public boolean isConnected()",
           "visibility": "public",
-          "line": 70
+          "line": 74
+        },
+        {
+          "name": "hasFeedback",
+          "signature": "public boolean hasFeedback()",
+          "visibility": "public",
+          "line": 77
+        },
+        {
+          "name": "feedbackVolts",
+          "signature": "public double feedbackVolts()",
+          "visibility": "public",
+          "line": 82
+        },
+        {
+          "name": "lastPosition",
+          "signature": "public double lastPosition()",
+          "visibility": "public",
+          "line": 85
         },
         {
           "name": "missing",
           "signature": "public List<String> missing()",
           "visibility": "public",
-          "line": 71
+          "line": 86
         },
         {
           "name": "setPosition",
           "signature": "public void setPosition(double pos)",
           "visibility": "public",
-          "line": 73
+          "line": 88
         },
         {
           "name": "Turret",
           "signature": "public Turret(HardwareMap hw, boolean fourServos)",
           "visibility": "public",
-          "line": 101
+          "line": 116
         },
         {
           "name": "extraServo",
           "signature": "private ServoImplEx extraServo(HardwareMap hw, String name, boolean reversed)",
           "visibility": "private",
-          "line": 117
+          "line": 132
         },
         {
           "name": "servoCount",
           "signature": "public int servoCount()",
           "visibility": "public",
-          "line": 130
+          "line": 145
         },
         {
           "name": "setPositionAll",
           "signature": "public void setPositionAll(double pos)",
           "visibility": "public",
-          "line": 149
+          "line": 164
         },
         {
           "name": "setExtraServosEnabled",
           "signature": "public void setExtraServosEnabled(boolean enabled)",
           "visibility": "public",
-          "line": 170
+          "line": 185
         },
         {
           "name": "setEnabled",
           "signature": "private void setEnabled(ServoImplEx servo, boolean enabled)",
           "visibility": "private",
-          "line": 176
+          "line": 191
         }
       ],
       "imports": [
         "com.bylazar.configurables.annotations.Configurable",
         "com.pedropathing.math.Pose",
         "com.pedropathing.math.Vector2D",
+        "com.qualcomm.robotcore.hardware.AnalogInput",
         "com.qualcomm.robotcore.hardware.HardwareMap",
         "com.qualcomm.robotcore.hardware.PwmControl",
         "com.qualcomm.robotcore.hardware.Servo",
@@ -7215,8 +7514,8 @@
         "java.util.List"
       ],
       "role": "Turret servo hardware, optional four-servo operation and robot-to-turret geometry.",
-      "lines": 187,
-      "sha256": "e1a7583c7bef3946450a50f45c48d0a9014f6314f4c1e7b658dc25423a0bc143",
+      "lines": 202,
+      "sha256": "165c9b8957cd12e2a902f04e785f582a8ac524bb670a28c168a42f8f459846a8",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java"
       ]
@@ -7236,93 +7535,147 @@
           "name": "setCommand",
           "signature": "public void setCommand(double forward, double left, double turn, boolean fieldCentric)",
           "visibility": "public",
-          "line": 92
+          "line": 120
         },
         {
           "name": "clearCommand",
           "signature": "public void clearCommand()",
           "visibility": "public",
-          "line": 102
+          "line": 130
         },
         {
           "name": "hasCommand",
           "signature": "public boolean hasCommand()",
           "visibility": "public",
-          "line": 107
+          "line": 135
         },
         {
           "name": "predict",
           "signature": "public void predict(double heading, double vx, double vy, double omega, double leadSec)",
           "visibility": "public",
-          "line": 118
+          "line": 146
         },
         {
-          "name": "trackSteady",
-          "signature": "public void trackSteady(double dtSec, double heading, double vx, double vy)",
+          "name": "simulate",
+          "signature": "private void simulate(double heading, double vx, double vy, double omega, double leadSec)",
+          "visibility": "private",
+          "line": 151
+        },
+        {
+          "name": "predictForShot",
+          "signature": "public double predictForShot(double heading, double vx, double vy, double omega, double leadSec, double slowTo, double gateLookSec, double brakeStick)",
           "visibility": "public",
-          "line": 196
+          "line": 170
+        },
+        {
+          "name": "slowAfter",
+          "signature": "private double slowAfter(double heading, double vx, double vy, double omega, double stick, double slowTo)",
+          "visibility": "private",
+          "line": 197
+        },
+        {
+          "name": "begin",
+          "signature": "private boolean begin(double heading, double vx, double vy, double omega, double stick)",
+          "visibility": "private",
+          "line": 215
+        },
+        {
+          "name": "advance",
+          "signature": "private void advance(double sec)",
+          "visibility": "private",
+          "line": 247
+        },
+        {
+          "name": "step",
+          "signature": "private void step(double dt)",
+          "visibility": "private",
+          "line": 254
+        },
+        {
+          "name": "finish",
+          "signature": "private void finish(double heading)",
+          "visibility": "private",
+          "line": 292
+        },
+        {
+          "name": "track",
+          "signature": "public void track(double dtSec, double heading, double vx, double vy, double omega)",
+          "visibility": "public",
+          "line": 306
         },
         {
           "name": "steady",
           "signature": "public boolean steady(double slack)",
           "visibility": "public",
-          "line": 236
+          "line": 373
+        },
+        {
+          "name": "notResponding",
+          "signature": "public boolean notResponding()",
+          "visibility": "public",
+          "line": 378
+        },
+        {
+          "name": "braking",
+          "signature": "public boolean braking()",
+          "visibility": "public",
+          "line": 380
         },
         {
           "name": "steadySec",
           "signature": "public double steadySec()",
           "visibility": "public",
-          "line": 241
+          "line": 382
         },
         {
           "name": "speedChange",
           "signature": "public double speedChange()",
           "visibility": "public",
-          "line": 243
+          "line": 384
         },
         {
           "name": "vx",
           "signature": "public double vx()",
           "visibility": "public",
-          "line": 246
+          "line": 387
         },
         {
           "name": "vy",
           "signature": "public double vy()",
           "visibility": "public",
-          "line": 247
+          "line": 388
         },
         {
           "name": "speed",
           "signature": "public double speed()",
           "visibility": "public",
-          "line": 249
+          "line": 390
         },
         {
           "name": "dx",
           "signature": "public double dx()",
           "visibility": "public",
-          "line": 251
+          "line": 392
         },
         {
           "name": "dy",
           "signature": "public double dy()",
           "visibility": "public",
-          "line": 252
+          "line": 393
         },
         {
           "name": "dHeading",
           "signature": "public double dHeading()",
           "visibility": "public",
-          "line": 254
+          "line": 395
         }
       ],
       "imports": [
         "com.bylazar.configurables.annotations.Configurable"
       ],
       "role": "Project support file.",
-      "lines": 255,
-      "sha256": "a7f7eea7dc9842fe5cd8ff133db9291e1831187f73f31773973913ac504e688f",
+      "lines": 396,
+      "sha256": "58a429158f7cfc8209550b4422ede52892a3b3579cc19338c114dd13e724cc8d",
       "internal_dependencies": []
     },
     {
@@ -7613,13 +7966,13 @@
           "name": "p",
           "signature": "private static TunedShotTable.Point p(HiveCell cell, double x, double y, double rpm, double hood)",
           "visibility": "private",
-          "line": 118
+          "line": 159
         },
         {
           "name": "p",
           "signature": "private static TunedShotTable.Point p(HiveCell cell, double x, double y, double rpm, double hood, double flightSec)",
           "visibility": "private",
-          "line": 122
+          "line": 163
         }
       ],
       "imports": [
@@ -7629,8 +7982,8 @@
         "java.util.List"
       ],
       "role": "Committed calibrated shot points.",
-      "lines": 125,
-      "sha256": "041813892e82430e675265455824e2dc6970129f7252ba7838d4542a0a42c30a",
+      "lines": 166,
+      "sha256": "659f4c70d823d5e05b429a5c71babe55555b047ea5166647aee1495f30238572",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/HiveCell.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotTable.java"
@@ -7847,6 +8200,60 @@
       ]
     },
     {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java",
+      "package": "org.firstinspires.ftc.teamcode.subsystem.aim.turret",
+      "types": [
+        {
+          "name": "DelayLine",
+          "kind": "class",
+          "line": 7
+        }
+      ],
+      "methods": [
+        {
+          "name": "DelayLine",
+          "signature": "public DelayLine(int size)",
+          "visibility": "public",
+          "line": 11
+        },
+        {
+          "name": "clear",
+          "signature": "public void clear()",
+          "visibility": "public",
+          "line": 16
+        },
+        {
+          "name": "add",
+          "signature": "public void add(double timeSec, double value)",
+          "visibility": "public",
+          "line": 22
+        },
+        {
+          "name": "index",
+          "signature": "private int index(int back)",
+          "visibility": "private",
+          "line": 29
+        },
+        {
+          "name": "at",
+          "signature": "public double at(double timeSec)",
+          "visibility": "public",
+          "line": 35
+        },
+        {
+          "name": "held",
+          "signature": "public double held(double timeSec)",
+          "visibility": "public",
+          "line": 53
+        }
+      ],
+      "imports": [],
+      "role": "Project support file.",
+      "lines": 61,
+      "sha256": "583aaeb4aa88ad188ea5f50bc50f25ab2002688add9ac750170a33e54e974c65",
+      "internal_dependencies": []
+    },
+    {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java",
       "package": "org.firstinspires.ftc.teamcode.subsystem.aim.turret",
       "types": [
@@ -7858,94 +8265,184 @@
       ],
       "methods": [
         {
+          "name": "setBraking",
+          "signature": "public static void setBraking(boolean on)",
+          "visibility": "public",
+          "line": 45
+        },
+        {
+          "name": "braking",
+          "signature": "public static boolean braking()",
+          "visibility": "public",
+          "line": 46
+        },
+        {
+          "name": "setTeleOp",
+          "signature": "public static void setTeleOp(boolean on)",
+          "visibility": "public",
+          "line": 68
+        },
+        {
+          "name": "teleOp",
+          "signature": "public static boolean teleOp()",
+          "visibility": "public",
+          "line": 69
+        },
+        {
+          "name": "shaping",
+          "signature": "public static boolean shaping()",
+          "visibility": "public",
+          "line": 71
+        },
+        {
+          "name": "shapingDamping",
+          "signature": "private static double shapingDamping()",
+          "visibility": "private",
+          "line": 73
+        },
+        {
+          "name": "shaperGapSec",
+          "signature": "private static double shaperGapSec()",
+          "visibility": "private",
+          "line": 75
+        },
+        {
+          "name": "shaperLateShare",
+          "signature": "private static double shaperLateShare()",
+          "visibility": "private",
+          "line": 80
+        },
+        {
+          "name": "shaperDelaySec",
+          "signature": "public static double shaperDelaySec()",
+          "visibility": "public",
+          "line": 86
+        },
+        {
           "name": "turretDegPerServoDeg",
           "signature": "public static double turretDegPerServoDeg()",
           "visibility": "public",
-          "line": 63
+          "line": 121
         },
         {
           "name": "servoPositionFor",
           "signature": "public static double servoPositionFor(double turretDeg)",
           "visibility": "public",
-          "line": 68
+          "line": 126
         },
         {
           "name": "reset",
           "signature": "public static void reset()",
           "visibility": "public",
-          "line": 87
+          "line": 156
         },
         {
           "name": "solve",
           "signature": "public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, Alliance alliance)",
           "visibility": "public",
-          "line": 101
+          "line": 181
         },
         {
           "name": "solve",
           "signature": "public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)",
           "visibility": "public",
-          "line": 107
+          "line": 187
         },
         {
           "name": "solveWithoutWrap",
           "signature": "public static double solveWithoutWrap(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)",
           "visibility": "public",
-          "line": 122
+          "line": 202
         },
         {
           "name": "targetAngle",
           "signature": "private static double targetAngle(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)",
           "visibility": "private",
-          "line": 135
+          "line": 215
         },
         {
           "name": "leadSec",
           "signature": "public static double leadSec()",
           "visibility": "public",
-          "line": 142
+          "line": 222
         },
         {
           "name": "commandDeg",
           "signature": "public static double commandDeg()",
           "visibility": "public",
-          "line": 148
+          "line": 229
+        },
+        {
+          "name": "modelDeg",
+          "signature": "public static double modelDeg()",
+          "visibility": "public",
+          "line": 232
+        },
+        {
+          "name": "realAimErrorDeg",
+          "signature": "public static double realAimErrorDeg()",
+          "visibility": "public",
+          "line": 235
+        },
+        {
+          "name": "swingDeg",
+          "signature": "public static double swingDeg()",
+          "visibility": "public",
+          "line": 238
+        },
+        {
+          "name": "pendingDeg",
+          "signature": "public static double pendingDeg()",
+          "visibility": "public",
+          "line": 242
+        },
+        {
+          "name": "gateErrorDeg",
+          "signature": "public static double gateErrorDeg()",
+          "visibility": "public",
+          "line": 245
         },
         {
           "name": "outOfRange",
           "signature": "public static boolean outOfRange()",
           "visibility": "public",
-          "line": 150
+          "line": 247
         },
         {
           "name": "aimErrorDeg",
           "signature": "public static double aimErrorDeg()",
           "visibility": "public",
-          "line": 152
+          "line": 249
         },
         {
           "name": "servoPosition",
           "signature": "private static double servoPosition(double targetDeg)",
           "visibility": "private",
-          "line": 154
+          "line": 251
+        },
+        {
+          "name": "trackRealTurret",
+          "signature": "private static void trackRealTurret()",
+          "visibility": "private",
+          "line": 275
         },
         {
           "name": "normalizeDegrees",
           "signature": "private static double normalizeDegrees(double degrees)",
           "visibility": "private",
-          "line": 165
+          "line": 292
         },
         {
           "name": "getClosestValidTurretAngle",
           "signature": "private static double getClosestValidTurretAngle(double relativeGoalDegrees)",
           "visibility": "private",
-          "line": 169
+          "line": 296
         },
         {
           "name": "slewTurret",
           "signature": "private static double slewTurret(double target)",
           "visibility": "private",
-          "line": 206
+          "line": 333
         }
       ],
       "imports": [
@@ -7956,11 +8453,57 @@
         "org.firstinspires.ftc.teamcode.util.Alliance"
       ],
       "role": "Turret servo gearing, angular limits, slew, alliance offsets and yaw compensation.",
-      "lines": 251,
-      "sha256": "7017807c993279dd9dcd5322d75e028d1089e93e7fac1b7a891f0204f094991b",
+      "lines": 380,
+      "sha256": "48828c09af7cffffccf1e09af8c6b8f9201511de346dcb01eb1c49aeecd06105",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java"
+      ]
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java",
+      "package": "org.firstinspires.ftc.teamcode.subsystem.aim.turret",
+      "types": [
+        {
+          "name": "TurretModel",
+          "kind": "class",
+          "line": 15
+        }
+      ],
+      "methods": [
+        {
+          "name": "reset",
+          "signature": "public void reset()",
+          "visibility": "public",
+          "line": 22
+        },
+        {
+          "name": "update",
+          "signature": "public void update(double dtSec, double sentDeg, double delaySec, double freqHz, double damping)",
+          "visibility": "public",
+          "line": 38
+        },
+        {
+          "name": "angleDeg",
+          "signature": "public double angleDeg()",
+          "visibility": "public",
+          "line": 66
+        },
+        {
+          "name": "rateDegPerSec",
+          "signature": "public double rateDegPerSec()",
+          "visibility": "public",
+          "line": 68
+        }
+      ],
+      "imports": [],
+      "role": "Project support file.",
+      "lines": 69,
+      "sha256": "3e9117266d65285e0ef8aa676c65b63734c95eaf9f83a5e301c4113369bd2572",
+      "internal_dependencies": [
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java"
       ]
     },
     {
@@ -7978,73 +8521,73 @@
           "name": "Tele",
           "signature": "public Tele(Alliance a)",
           "visibility": "public",
-          "line": 31
+          "line": 33
         },
         {
           "name": "initialize",
           "signature": "public void initialize()",
           "visibility": "public",
-          "line": 38
+          "line": 40
         },
         {
           "name": "initializeLoop",
           "signature": "public void initializeLoop()",
           "visibility": "public",
-          "line": 70
+          "line": 72
         },
         {
           "name": "execute",
           "signature": "public void execute()",
           "visibility": "public",
-          "line": 81
+          "line": 83
         },
         {
           "name": "end",
           "signature": "public void end()",
           "visibility": "public",
-          "line": 94
+          "line": 96
         },
         {
           "name": "driver1",
           "signature": "private void driver1()",
           "visibility": "private",
-          "line": 106
+          "line": 108
         },
         {
           "name": "driver2",
           "signature": "private void driver2(double dt)",
           "visibility": "private",
-          "line": 134
+          "line": 138
         },
         {
           "name": "turretOffset",
           "signature": "private double turretOffset()",
           "visibility": "private",
-          "line": 168
+          "line": 178
         },
         {
           "name": "setTurretOffset",
           "signature": "private void setTurretOffset(double deg)",
           "visibility": "private",
-          "line": 169
+          "line": 179
         },
         {
           "name": "usingSavedPose",
           "signature": "private boolean usingSavedPose()",
           "visibility": "private",
-          "line": 175
+          "line": 185
         },
         {
           "name": "startPose",
           "signature": "private Pose startPose()",
           "visibility": "private",
-          "line": 177
+          "line": 187
         },
         {
           "name": "notConnected",
           "signature": "private String notConnected()",
           "visibility": "private",
-          "line": 181
+          "line": 191
         }
       ],
       "imports": [
@@ -8063,8 +8606,8 @@
         "org.firstinspires.ftc.teamcode.util.input.GamepadEx"
       ],
       "role": "Two-driver controls, field-centric drive, shooting gates, manual presets and live trims.",
-      "lines": 189,
-      "sha256": "c602be17d2fda9273c56e9a75c1392405d9995fc5918cd1c6359104f66797684",
+      "lines": 199,
+      "sha256": "7a148850a789faf9d4e9ca7a793a1a728df9a6056c27355eaa43b1a79e5f81b2",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java",
@@ -8605,6 +9148,199 @@
       ]
     },
     {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java",
+      "package": "org.firstinspires.ftc.teamcode.test",
+      "types": [
+        {
+          "name": "TurretFeedbackTest",
+          "kind": "class",
+          "line": 59
+        },
+        {
+          "name": "Step",
+          "kind": "class",
+          "line": 95
+        },
+        {
+          "name": "Script",
+          "kind": "class",
+          "line": 131
+        }
+      ],
+      "methods": [
+        {
+          "name": "Script",
+          "signature": "public Script()",
+          "visibility": "public",
+          "line": 143
+        },
+        {
+          "name": "move",
+          "signature": "private void move(int phase, double toDeg, double rate)",
+          "visibility": "private",
+          "line": 211
+        },
+        {
+          "name": "hold",
+          "signature": "private void hold(int phase, double sec)",
+          "visibility": "private",
+          "line": 218
+        },
+        {
+          "name": "snap",
+          "signature": "private void snap(double toDeg)",
+          "visibility": "private",
+          "line": 223
+        },
+        {
+          "name": "tele",
+          "signature": "private void tele(double toDeg, boolean braking, boolean resetCalc, boolean teleOp)",
+          "visibility": "private",
+          "line": 229
+        },
+        {
+          "name": "done",
+          "signature": "public boolean done()",
+          "visibility": "public",
+          "line": 235
+        },
+        {
+          "name": "step",
+          "signature": "public Step step()",
+          "visibility": "public",
+          "line": 237
+        },
+        {
+          "name": "index",
+          "signature": "public int index()",
+          "visibility": "public",
+          "line": 238
+        },
+        {
+          "name": "stepSec",
+          "signature": "public double stepSec()",
+          "visibility": "public",
+          "line": 240
+        },
+        {
+          "name": "cmdDeg",
+          "signature": "public double cmdDeg()",
+          "visibility": "public",
+          "line": 242
+        },
+        {
+          "name": "abort",
+          "signature": "public void abort()",
+          "visibility": "public",
+          "line": 245
+        },
+        {
+          "name": "teleCmdDeg",
+          "signature": "private double teleCmdDeg()",
+          "visibility": "private",
+          "line": 252
+        },
+        {
+          "name": "update",
+          "signature": "public double update(double dt)",
+          "visibility": "public",
+          "line": 258
+        },
+        {
+          "name": "clipDeg",
+          "signature": "private static double clipDeg(double deg)",
+          "visibility": "private",
+          "line": 311
+        },
+        {
+          "name": "clipServo",
+          "signature": "private static double clipServo(double pos)",
+          "visibility": "private",
+          "line": 315
+        },
+        {
+          "name": "runOpMode",
+          "signature": "public void runOpMode()",
+          "visibility": "public",
+          "line": 343
+        },
+        {
+          "name": "noteVolts",
+          "signature": "private void noteVolts(double volts)",
+          "visibility": "private",
+          "line": 461
+        },
+        {
+          "name": "showSummary",
+          "signature": "private void showSummary()",
+          "visibility": "private",
+          "line": 468
+        },
+        {
+          "name": "readBattery",
+          "signature": "private double readBattery()",
+          "visibility": "private",
+          "line": 491
+        },
+        {
+          "name": "clipLow",
+          "signature": "private static double clipLow()",
+          "visibility": "private",
+          "line": 497
+        },
+        {
+          "name": "clipHigh",
+          "signature": "private static double clipHigh()",
+          "visibility": "private",
+          "line": 498
+        },
+        {
+          "name": "save",
+          "signature": "private File save()",
+          "visibility": "private",
+          "line": 501
+        },
+        {
+          "name": "run",
+          "signature": "public void run()",
+          "visibility": "public",
+          "line": 511
+        }
+      ],
+      "imports": [
+        "com.bylazar.configurables.annotations.Configurable",
+        "com.qualcomm.hardware.lynx.LynxModule",
+        "com.qualcomm.robotcore.eventloop.opmode.LinearOpMode",
+        "com.qualcomm.robotcore.eventloop.opmode.TeleOp",
+        "com.qualcomm.robotcore.hardware.VoltageSensor",
+        "org.firstinspires.ftc.robotcore.internal.system.AppUtil",
+        "org.firstinspires.ftc.teamcode.HardwareNames",
+        "org.firstinspires.ftc.teamcode.Robot",
+        "org.firstinspires.ftc.teamcode.subsystem.Turret",
+        "org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc",
+        "org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretModel",
+        "java.io.BufferedWriter",
+        "java.io.File",
+        "java.io.FileWriter",
+        "java.io.IOException",
+        "java.text.SimpleDateFormat",
+        "java.util.ArrayList",
+        "java.util.Date",
+        "java.util.List",
+        "java.util.Locale"
+      ],
+      "role": "Project support file.",
+      "lines": 548,
+      "sha256": "60ed0092b519c66cbaca7a76046377ae5da1f207037ba55718f6d1a28dcdc555",
+      "internal_dependencies": [
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java",
+        "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java"
+      ]
+    },
+    {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretTest.java",
       "package": "org.firstinspires.ftc.teamcode.test",
       "types": [
@@ -8949,43 +9685,43 @@
           "name": "row",
           "signature": "public double[] row()",
           "visibility": "public",
-          "line": 73
+          "line": 89
         },
         {
           "name": "commit",
           "signature": "public void commit()",
           "visibility": "public",
-          "line": 76
+          "line": 92
         },
         {
           "name": "rowCount",
           "signature": "public int rowCount()",
           "visibility": "public",
-          "line": 84
+          "line": 100
         },
         {
           "name": "full",
           "signature": "public boolean full()",
           "visibility": "public",
-          "line": 86
+          "line": 102
         },
         {
           "name": "save",
           "signature": "public File save()",
           "visibility": "public",
-          "line": 92
+          "line": 108
         },
         {
           "name": "run",
           "signature": "public void run()",
           "visibility": "public",
-          "line": 101
+          "line": 117
         },
         {
           "name": "newFile",
           "signature": "private static File newFile()",
           "visibility": "private",
-          "line": 114
+          "line": 130
         }
       ],
       "imports": [
@@ -9000,8 +9736,8 @@
         "java.util.Locale"
       ],
       "role": "Project support file.",
-      "lines": 150,
-      "sha256": "8d5249370b7ee34988e681fdd987da3ade19b4f1b27738332b24ff25e2c5c946",
+      "lines": 166,
+      "sha256": "e68a5cddaaab1caf7d3f4087cfdb6e4de3691bc3841e20f5c8fd5680db2c860e",
       "internal_dependencies": []
     },
     {
@@ -9078,49 +9814,49 @@
           "name": "row",
           "signature": "public double[] row()",
           "visibility": "public",
-          "line": 53
+          "line": 57
         },
         {
           "name": "commit",
           "signature": "public void commit(boolean shooting)",
           "visibility": "public",
-          "line": 56
+          "line": 60
         },
         {
           "name": "flushRunUp",
           "signature": "private void flushRunUp(double now)",
           "visibility": "private",
-          "line": 74
+          "line": 78
         },
         {
           "name": "append",
           "signature": "private void append(double[] from, int offset)",
           "visibility": "private",
-          "line": 82
+          "line": 86
         },
         {
           "name": "rowCount",
           "signature": "public int rowCount()",
           "visibility": "public",
-          "line": 89
+          "line": 93
         },
         {
           "name": "save",
           "signature": "public File save()",
           "visibility": "public",
-          "line": 95
+          "line": 99
         },
         {
           "name": "run",
           "signature": "public void run()",
           "visibility": "public",
-          "line": 106
+          "line": 110
         },
         {
           "name": "newFile",
           "signature": "private static File newFile()",
           "visibility": "private",
-          "line": 119
+          "line": 123
         }
       ],
       "imports": [
@@ -9135,8 +9871,8 @@
         "java.util.Locale"
       ],
       "role": "Project support file.",
-      "lines": 151,
-      "sha256": "62ca5a0f805d5aa464f3897a4abea58e4b0d236a4269f0d6a35d773368606180",
+      "lines": 155,
+      "sha256": "ef46724fd2af38bcabd2d4cab3694a493bfb37e113c4ea7953833e17090c4887",
       "internal_dependencies": []
     },
     {
@@ -9190,7 +9926,7 @@
           "name": "panels",
           "signature": "private void panels(double turretOffset)",
           "visibility": "private",
-          "line": 93
+          "line": 94
         }
       ],
       "imports": [
@@ -9205,8 +9941,8 @@
         "java.util.Locale"
       ],
       "role": "Driver Station and Panels telemetry presentation.",
-      "lines": 118,
-      "sha256": "2197129a030de1b74e9dd3c5198e528aefa1cfdee2208f826463ca525007e3fc",
+      "lines": 122,
+      "sha256": "d334b372506e0e0b353d7024ee2f3c6ced97cf59a0269b7ecab967cd21e44d9b",
       "internal_dependencies": [
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java",
@@ -9464,6 +10200,68 @@
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/data/TriTuple.java",
         "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/Filter.java"
       ]
+    },
+    {
+      "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/StillFilter.java",
+      "package": "org.firstinspires.ftc.teamcode.util.filter",
+      "types": [
+        {
+          "name": "StillFilter",
+          "kind": "class",
+          "line": 19
+        }
+      ],
+      "methods": [
+        {
+          "name": "update",
+          "signature": "public void update(double vx, double vy, double omegaRadPerSec)",
+          "visibility": "public",
+          "line": 34
+        },
+        {
+          "name": "vx",
+          "signature": "public double vx()",
+          "visibility": "public",
+          "line": 50
+        },
+        {
+          "name": "vy",
+          "signature": "public double vy()",
+          "visibility": "public",
+          "line": 51
+        },
+        {
+          "name": "omega",
+          "signature": "public double omega()",
+          "visibility": "public",
+          "line": 53
+        },
+        {
+          "name": "still",
+          "signature": "public boolean still()",
+          "visibility": "public",
+          "line": 55
+        },
+        {
+          "name": "hold",
+          "signature": "public double hold(double solvedDeg)",
+          "visibility": "public",
+          "line": 58
+        },
+        {
+          "name": "fade",
+          "signature": "private static double fade(double value, double still, double full)",
+          "visibility": "private",
+          "line": 70
+        }
+      ],
+      "imports": [
+        "com.bylazar.configurables.annotations.Configurable"
+      ],
+      "role": "Project support file.",
+      "lines": 75,
+      "sha256": "1872559d58cc77c2dfe5f8c2ae461afc8739b528ba31acd3f32e6abb2a2e6e4f",
+      "internal_dependencies": []
     },
     {
       "path": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/hardware/CachedMotor.java",
@@ -10309,6 +11107,56 @@
   ],
   "edges": [
     {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/CommandOpMode.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/OpModeStorage.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/blue/blueThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/blue/blueThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/red/redThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/red/redThreeTipClose.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
       "from": "FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/externalhardware/ConceptExternalHardwareClass.java",
       "to": "FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/externalhardware/RobotHardware.java",
       "kind": "import-or-same-package-reference"
@@ -10409,6 +11257,11 @@
       "kind": "import-or-same-package-reference"
     },
     {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/StillFilter.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
       "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/Close.java",
       "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
       "kind": "import-or-same-package-reference"
@@ -10481,11 +11334,6 @@
     {
       "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/blue/blueClose.java",
       "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
-      "kind": "import-or-same-package-reference"
-    },
-    {
-      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java",
-      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterConstants.java",
       "kind": "import-or-same-package-reference"
     },
     {
@@ -10690,7 +11538,22 @@
     },
     {
       "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java",
       "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java",
       "kind": "import-or-same-package-reference"
     },
     {
@@ -10951,6 +11814,31 @@
     {
       "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretCenter.java",
       "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/CommandOpMode.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java",
+      "kind": "import-or-same-package-reference"
+    },
+    {
+      "from": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java",
+      "to": "TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java",
       "kind": "import-or-same-package-reference"
     },
     {

@@ -1,12 +1,12 @@
 # ElectroLarp-Biobuzz project index
 
-Generated 2026-12-01, source HEAD `d5cfb478ab8ebbff4c7da5a42b106bf508350d26`. Source files were inspected directly.
+Generated 2026-12-08, source HEAD `e95bbd4c71cdffcd0e35cdcb239ec36ad9f8fd44`. Source files were inspected directly.
 
 ## Coverage
 
-- 198 tracked non-sensitive paths inventoried.
-- 68 TeamCode Java files, 70 SDK/vendor Java files.
-- 860 method/constructor declarations; 160 candidate internal dependency edges.
+- 207 tracked non-sensitive paths inventoried.
+- 76 TeamCode Java files, 70 SDK/vendor Java files.
+- 948 method/constructor declarations; 178 candidate internal dependency edges.
 - [Interactive mind map](mindmap.html), [Mermaid mind map](MINDMAP.md), [machine-readable inventory and symbols](index.json).
 - [Regeneration script](../../scripts/generate_context_index.py): run `python scripts/generate_context_index.py` from this checkout. It writes local documents only; Atlas refresh is a separate explicit operation.
 
@@ -63,7 +63,7 @@ Paths in this table are relative to `TeamCode/src/main/java/org/firstinspires/ft
 - `com.pedropathing:tuning:1.0.1`
 - `com.pedropathing.ivy:pedro:1.1.1`
 - `com.pedropathing:telemetry:1.0.0`
-- `org.electrolightsftc:pulse-electropathing:2.1.2`
+- `org.electrolightsftc:pulse-electropathing:2.2.0`
 - `org.electrolightsftc:pulse-lumen:2.1.0`
 - `dev.frozenmilk.sinister:Sloth:0.3.2`
 - `com.bylazar.sloth:fullpanels:0.3.2+1.0.13`
@@ -88,11 +88,76 @@ Atlas stores generated summaries and symbol outlines, not complete raw source fi
 
 ## TeamCode file and symbol catalog
 
+### auto/ThreeTipClose.java
+
+Project support file.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java); 124 lines; SHA-256 `96124774d7b8d91392a2f492cf98a679fba926d8cc3c1422f4a720fb88620cbc`.
+
+Types: `ThreeTipClose` (class, line 18)
+
+- L30: `public ThreeTipClose(Alliance a)`
+- L35: `public void initialize()`
+- L45: `public void initializeLoop()`
+- L53: `public void onStart()`
+- L60: `public void execute()`
+- L72: `public void end()`
+- L80: `private Command routine()`
+- L105: `private Command intakeOn()`
+- L112: `private Command shootCycle()`
+
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/CommandOpMode.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/OpModeStorage.java`
+
+### auto/blue/blueThreeTipClose.java
+
+Alliance-specific autonomous registration wrapper.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/blue/blueThreeTipClose.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/blue/blueThreeTipClose.java); 13 lines; SHA-256 `9d3785c5db279fac386c5e3648fe3a1d4e881d045b8c912190f6dc0a66a4bf2e`.
+
+Types: `blueThreeTipClose` (class, line 9)
+
+- L10: `public blueThreeTipClose()`
+
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`
+
+### auto/paths/ThreeTipClosePaths.java
+
+Project support file.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ThreeTipClosePaths.java); 133 lines; SHA-256 `a1aa341902da2c3e46f1286d7ed09084db94684229c7db11fe58201bf3efddb7`.
+
+Types: `ThreeTipClosePaths` (class, line 13), `Poses` (class, line 73)
+
+- L14: `private ThreeTipClosePaths()`
+- L18: `public static PoseFactory poses(Alliance a)`
+- L23: `public static Pose startPose(Alliance a)`
+- L27: `public static Path intakeFlower(Alliance a)`
+- L33: `public static Path intakeLoadingPollen(Alliance a)`
+- L41: `public static Path shootLoadingPollen(Alliance a)`
+- L46: `public static Path intake2ndFlower(Alliance a)`
+- L55: `public static Path shootFlowerAndPrep(Alliance a)`
+- L63: `public static Path intakeGarden(Alliance a)`
+- L68: `public static Path park(Alliance a)`
+
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`
+
+### auto/red/redThreeTipClose.java
+
+Alliance-specific autonomous registration wrapper.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/red/redThreeTipClose.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/red/redThreeTipClose.java); 13 lines; SHA-256 `b3edb10963b1d621e4a4bc0b51c6e75bc56238112bfe7b8d77d855e2ffd9c65f`.
+
+Types: `redThreeTipClose` (class, line 9)
+
+- L10: `public redThreeTipClose()`
+
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/ThreeTipClose.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`
+
 ### HardwareNames.java
 
 Central robot configuration device names.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java); 44 lines; SHA-256 `1409aab0675e626cbe69f50a0db84d089dab8977bfe88da7b07c16f7277df8e9`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java); 47 lines; SHA-256 `031ba15db9bfefa401168f8bc879651c3229c86a414c933789ba5861722fe63d`.
 
 Types: `HardwareNames` (class, line 6)
 
@@ -104,69 +169,73 @@ Internal dependency candidates: none detected
 
 Owns hardware and follower; updates aiming and flywheel; coordinates shooting, manual fallback and pose reset.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java); 556 lines; SHA-256 `e3f9677a3f2214dd984428fce2f786c5c80673a94fb05554a11d7f68bd1e91d6`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java); 621 lines; SHA-256 `c71024b299b99002b2d35a20eef4459f31544bfbe1c1fc20931fac8652ff3784`.
 
-Types: `Robot` (class, line 38)
+Types: `Robot` (class, line 39)
 
-- L119: `public Robot(HardwareMap hardwareMap, Alliance alliance)`
-- L141: `public void update()`
-- L151: `public void update(Gamepad driver)`
-- L160: `private void updatePose()`
-- L168: `private void updateShooting()`
-- L182: `private void logDrive(long nowNanos)`
-- L232: `public int driveLogRows()`
-- L235: `public double gateSpeed()`
-- L238: `public String feedGateText()`
-- L262: `private void logShot(long nowNanos)`
-- L294: `public void manualLatch(boolean open)`
-- L298: `public void setTurretOffsetOverride(double offsetDeg)`
-- L302: `public void setFixedTurretAngle(double angleDeg)`
-- L306: `public Double fixedTurretAngleDeg()`
-- L308: `private double solveTurret(double angleDeg, double angularVelocity)`
-- L317: `private void updateAiming()`
-- L396: `public void setShootRequested(boolean wanted)`
-- L403: `private void updateFeed()`
-- L421: `private boolean feedGateOpen(boolean feeding)`
-- L432: `private boolean steadyAtSpeed(boolean feeding)`
-- L441: `public boolean isManual()`
-- L443: `public boolean isTurretForward()`
-- L444: `public void setTurretForward(boolean on)`
-- L446: `public void setManual(boolean on)`
-- L450: `public double manualTurretDeg()`
-- L451: `public void nudgeManualTurret(double deg)`
-- L456: `public static Pose resetPose(Alliance alliance)`
-- L460: `public void resetPose()`
-- L473: `public void resetHeading()`
-- L482: `public boolean headingResetButton(boolean pressed)`
-- L496: `public boolean underHive()`
-- L501: `public void startTeleOpDrive()`
-- L507: `public void startShooting()`
-- L514: `public void stopShooting()`
-- L522: `public boolean isShooting()`
-- L527: `public Command shootCycle()`
-- L535: `public void flower(boolean down)`
-- L539: `public void stop()`
-- L552: `public double loopMs()`
+- L143: `public Robot(HardwareMap hardwareMap, Alliance alliance)`
+- L165: `public void update()`
+- L175: `public void update(Gamepad driver)`
+- L184: `private void updatePose()`
+- L192: `private void updateShooting()`
+- L206: `private void logDrive(long nowNanos)`
+- L264: `public int driveLogRows()`
+- L268: `public boolean sticksIgnored()`
+- L271: `public double gateSpeed()`
+- L273: `public double preAimSec()`
+- L276: `public String feedGateText()`
+- L299: `private void logShot(long nowNanos)`
+- L334: `public void manualLatch(boolean open)`
+- L338: `public void setTurretOffsetOverride(double offsetDeg)`
+- L342: `public void setFixedTurretAngle(double angleDeg)`
+- L346: `public Double fixedTurretAngleDeg()`
+- L348: `private double solveTurret(double angleDeg, double angularVelocity)`
+- L357: `private void updateAiming()`
+- L449: `public void setShootRequested(boolean wanted)`
+- L456: `private void updateFeed()`
+- L474: `private boolean feedGateOpen(boolean feeding)`
+- L483: `public double gateAimErrorDeg()`
+- L490: `private boolean steadyAtSpeed(boolean feeding)`
+- L499: `public boolean isManual()`
+- L501: `public boolean isTurretForward()`
+- L502: `public void setTurretForward(boolean on)`
+- L504: `public void setManual(boolean on)`
+- L508: `public double manualTurretDeg()`
+- L509: `public void nudgeManualTurret(double deg)`
+- L514: `public static Pose resetPose(Alliance alliance)`
+- L518: `public void resetPose()`
+- L525: `public void resetPose2()`
+- L538: `public void resetHeading()`
+- L547: `public boolean headingResetButton(boolean pressed)`
+- L561: `public boolean underHive()`
+- L566: `public void startTeleOpDrive()`
+- L572: `public void startShooting()`
+- L579: `public void stopShooting()`
+- L587: `public boolean isShooting()`
+- L592: `public Command shootCycle()`
+- L600: `public void flower(boolean down)`
+- L604: `public void stop()`
+- L617: `public double loopMs()`
 
-Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Drivetrain.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Flower.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Hood.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Intake.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Latch.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Shooter.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/drive/DriveModel.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterConstants.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/FollowerLocalization.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java`
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Drivetrain.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Flower.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Hood.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Intake.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Latch.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Shooter.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/drive/DriveModel.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterConstants.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/FollowerLocalization.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/StillFilter.java`
 
 ### auto/Close.java
 
 Near-side autonomous sequence: shooting, pollen loading, flower approach and retreat.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/Close.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/Close.java); 171 lines; SHA-256 `2a22f51093c02921510955210d2c9440e7b97a398d61cf8d01dbd6837b342f5f`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/Close.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/Close.java); 169 lines; SHA-256 `379f74aec2913e4009882c38c60483d68a34157925e6e4bebb5aa3dc687b5a94`.
 
 Types: `Close` (class, line 25)
 
-- L43: `public Close(Alliance a)`
-- L48: `public void initialize()`
-- L59: `public void initializeLoop()`
-- L67: `public void onStart()`
-- L75: `public void execute()`
-- L107: `public void end()`
-- L115: `private Command routine()`
-- L154: `private Command shootCycle()`
-- L167: `private Command shootCycle2()`
+- L44: `public Close(Alliance a)`
+- L49: `public void initialize()`
+- L60: `public void initializeLoop()`
+- L68: `public void onStart()`
+- L76: `public void execute()`
+- L108: `public void end()`
+- L116: `private Command routine()`
+- L152: `private Command shootCycle()`
+- L165: `private Command shootCycle2()`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/CommandOpMode.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/OpModeStorage.java`
 
@@ -218,28 +287,23 @@ Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/te
 
 Near-side paths, heading interpolation, mirrored poses and flower pose callback.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java); 260 lines; SHA-256 `821ee58d187d9fc02cbb59c1e565b5021c0b4ea6294a083474fa9aaa01b86076`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/paths/ClosePaths.java); 157 lines; SHA-256 `dec0445e831cef41de88636cf099b040ee3111143525bd74ff68c12d72ef36de`.
 
-Types: `ClosePaths` (class, line 20), `Poses` (class, line 212)
+Types: `ClosePaths` (class, line 14), `Poses` (class, line 109)
 
-- L21: `private ClosePaths()`
-- L25: `public static PoseFactory poses(Alliance a)`
-- L30: `public static Pose startPose(Alliance a)`
-- L36: `public static Path preload(Alliance a)`
-- L41: `public static Path prepLoading(Alliance a)`
-- L47: `public static Path intakeLoading(Alliance a)`
-- L55: `public static Path goNearFlower(Alliance a, Command openFlower)`
-- L66: `public static Path approachFlower(Alliance a)`
-- L70: `public static Path finishFlower(Alliance a)`
-- L74: `public static Path moveBackForShooting(Alliance a)`
-- L83: `private static Vector2D flowerShotPoint(Poses waypoints)`
-- L88: `private static Path flowerCurve(Poses waypoints)`
-- L95: `private static double flowerShotT(Poses waypoints, Path original)`
-- L107: `private static double distanceToGoal(boolean red, Vector2D p)`
-- L114: `private static Path flowerLeg(Alliance a, boolean approach)`
-- L128: `public static Path park(Alliance a)`
+- L15: `private ClosePaths()`
+- L19: `public static PoseFactory poses(Alliance a)`
+- L24: `public static Pose startPose(Alliance a)`
+- L28: `public static Path preload(Alliance a)`
+- L33: `public static Path prepLoading(Alliance a)`
+- L38: `public static Path intakeLoading(Alliance a)`
+- L46: `public static Path goNearFlower(Alliance a, Command openFlower)`
+- L57: `public static Path approachFlower(Alliance a)`
+- L62: `public static Path finishFlower(Alliance a)`
+- L67: `public static Path moveBackForShooting(Alliance a)`
+- L72: `public static Path park(Alliance a)`
 
-Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterConstants.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`
 
 ### auto/paths/OneTipPaths.java
 
@@ -286,11 +350,11 @@ Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/te
 
 Builds PulseFollower from Pinpoint localization, Mecanum or NoDrivetrain, and Foresight configuration.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java); 96 lines; SHA-256 `c2d437440fe3bd744a8653196d6434b98168393cb433e0a19f104291e24f9352`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java); 103 lines; SHA-256 `4eb6f261158a5cf1a904f899498037961650af89b2d74579a406fabe929ec670`.
 
-Types: `Constants` (class, line 23)
+Types: `Constants` (class, line 25)
 
-- L83: `public static PulseFollower create(HardwareMap h)`
+- L87: `public static PulseFollower create(HardwareMap h)`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/NoDrivetrain.java`
 
@@ -567,7 +631,7 @@ Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/te
 
 Optional flower mechanism servo.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Flower.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Flower.java); 35 lines; SHA-256 `53e70e739e4fcd6afd98b7e237e4212ee28b2f6ac3532caada7b69762688e53c`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Flower.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Flower.java); 35 lines; SHA-256 `fbb52a717745f277dfc9338d429821e134c1de0566ab4397825edf1eb75fa357`.
 
 Types: `Flower` (class, line 10)
 
@@ -600,19 +664,20 @@ Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/te
 
 Intake plus optional belted transfer motor, controlled together.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Intake.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Intake.java); 79 lines; SHA-256 `9a95ff875f55f50fc058d0af9477f235ac6758ea0d7c0e7d11c7d5f344571d33`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Intake.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Intake.java); 89 lines; SHA-256 `b574e0f4433e1833996f0d17b988b6052bed2fc8fa3422ea426e5e72176c97d8`.
 
-Types: `Intake` (class, line 13), `IntakeState` (enum, line 21)
+Types: `Intake` (class, line 13), `IntakeState` (enum, line 24)
 
-- L32: `public Intake(HardwareMap hw)`
-- L43: `private void setPower(double power)`
-- L48: `public void on()`
-- L53: `public void reverse()`
-- L58: `public void slowReverse()`
-- L63: `public void off()`
-- L68: `public IntakeState getState()`
-- L72: `public boolean atState(IntakeState state)`
-- L76: `public boolean hasTransferMotor()`
+- L36: `public Intake(HardwareMap hw)`
+- L47: `private void setPower(double power)`
+- L52: `public void on()`
+- L58: `public void shoot()`
+- L63: `public void reverse()`
+- L68: `public void slowReverse()`
+- L73: `public void off()`
+- L78: `public IntakeState getState()`
+- L82: `public boolean atState(IntakeState state)`
+- L86: `public boolean hasTransferMotor()`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/hardware/CachedMotor.java`
 
@@ -669,24 +734,27 @@ Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/te
 
 Turret servo hardware, optional four-servo operation and robot-to-turret geometry.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java); 187 lines; SHA-256 `e1a7583c7bef3946450a50f45c48d0a9014f6314f4c1e7b658dc25423a0bc143`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java); 202 lines; SHA-256 `165c9b8957cd12e2a902f04e785f582a8ac524bb670a28c168a42f8f459846a8`.
 
-Types: `Turret` (class, line 17)
+Types: `Turret` (class, line 18)
 
-- L30: `public Turret(HardwareMap hw)`
-- L42: `private static Servo.Direction direction(boolean reversed)`
-- L46: `private boolean applyDirection(ServoImplEx servo, int i, boolean reversed)`
-- L53: `public static Pose getTurretPose(Pose robotPose)`
-- L64: `public static Vector2D getTurretToGoalVector(Pose turretPose, Pose goal)`
-- L70: `public boolean isConnected()`
-- L71: `public List<String> missing()`
-- L73: `public void setPosition(double pos)`
-- L101: `public Turret(HardwareMap hw, boolean fourServos)`
-- L117: `private ServoImplEx extraServo(HardwareMap hw, String name, boolean reversed)`
-- L130: `public int servoCount()`
-- L149: `public void setPositionAll(double pos)`
-- L170: `public void setExtraServosEnabled(boolean enabled)`
-- L176: `private void setEnabled(ServoImplEx servo, boolean enabled)`
+- L33: `public Turret(HardwareMap hw)`
+- L46: `private static Servo.Direction direction(boolean reversed)`
+- L50: `private boolean applyDirection(ServoImplEx servo, int i, boolean reversed)`
+- L57: `public static Pose getTurretPose(Pose robotPose)`
+- L68: `public static Vector2D getTurretToGoalVector(Pose turretPose, Pose goal)`
+- L74: `public boolean isConnected()`
+- L77: `public boolean hasFeedback()`
+- L82: `public double feedbackVolts()`
+- L85: `public double lastPosition()`
+- L86: `public List<String> missing()`
+- L88: `public void setPosition(double pos)`
+- L116: `public Turret(HardwareMap hw, boolean fourServos)`
+- L132: `private ServoImplEx extraServo(HardwareMap hw, String name, boolean reversed)`
+- L145: `public int servoCount()`
+- L164: `public void setPositionAll(double pos)`
+- L185: `public void setExtraServosEnabled(boolean enabled)`
+- L191: `private void setEnabled(ServoImplEx servo, boolean enabled)`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java`
 
@@ -694,24 +762,33 @@ Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/te
 
 Project support file.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/drive/DriveModel.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/drive/DriveModel.java); 255 lines; SHA-256 `a7f7eea7dc9842fe5cd8ff133db9291e1831187f73f31773973913ac504e688f`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/drive/DriveModel.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/drive/DriveModel.java); 396 lines; SHA-256 `58a429158f7cfc8209550b4422ede52892a3b3579cc19338c114dd13e724cc8d`.
 
 Types: `DriveModel` (class, line 29)
 
-- L92: `public void setCommand(double forward, double left, double turn, boolean fieldCentric)`
-- L102: `public void clearCommand()`
-- L107: `public boolean hasCommand()`
-- L118: `public void predict(double heading, double vx, double vy, double omega, double leadSec)`
-- L196: `public void trackSteady(double dtSec, double heading, double vx, double vy)`
-- L236: `public boolean steady(double slack)`
-- L241: `public double steadySec()`
-- L243: `public double speedChange()`
-- L246: `public double vx()`
-- L247: `public double vy()`
-- L249: `public double speed()`
-- L251: `public double dx()`
-- L252: `public double dy()`
-- L254: `public double dHeading()`
+- L120: `public void setCommand(double forward, double left, double turn, boolean fieldCentric)`
+- L130: `public void clearCommand()`
+- L135: `public boolean hasCommand()`
+- L146: `public void predict(double heading, double vx, double vy, double omega, double leadSec)`
+- L151: `private void simulate(double heading, double vx, double vy, double omega, double leadSec)`
+- L170: `public double predictForShot(double heading, double vx, double vy, double omega, double leadSec, double slowTo, double gateLookSec, double brakeStick)`
+- L197: `private double slowAfter(double heading, double vx, double vy, double omega, double stick, double slowTo)`
+- L215: `private boolean begin(double heading, double vx, double vy, double omega, double stick)`
+- L247: `private void advance(double sec)`
+- L254: `private void step(double dt)`
+- L292: `private void finish(double heading)`
+- L306: `public void track(double dtSec, double heading, double vx, double vy, double omega)`
+- L373: `public boolean steady(double slack)`
+- L378: `public boolean notResponding()`
+- L380: `public boolean braking()`
+- L382: `public double steadySec()`
+- L384: `public double speedChange()`
+- L387: `public double vx()`
+- L388: `public double vy()`
+- L390: `public double speed()`
+- L392: `public double dx()`
+- L393: `public double dy()`
+- L395: `public double dHeading()`
 
 Internal dependency candidates: none detected
 
@@ -792,13 +869,13 @@ Internal dependency candidates: none detected
 
 Committed calibrated shot points.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotPoints.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotPoints.java); 125 lines; SHA-256 `041813892e82430e675265455824e2dc6970129f7252ba7838d4542a0a42c30a`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotPoints.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotPoints.java); 166 lines; SHA-256 `659f4c70d823d5e05b429a5c71babe55555b047ea5166647aee1495f30238572`.
 
 Types: `TunedShotPoints` (class, line 21)
 
 - L22: `private TunedShotPoints()`
-- L118: `private static TunedShotTable.Point p(HiveCell cell, double x, double y, double rpm, double hood)`
-- L122: `private static TunedShotTable.Point p(HiveCell cell, double x, double y, double rpm, double hood, double flightSec)`
+- L159: `private static TunedShotTable.Point p(HiveCell cell, double x, double y, double rpm, double hood)`
+- L163: `private static TunedShotTable.Point p(HiveCell cell, double x, double y, double rpm, double hood, double flightSec)`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/HiveCell.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotTable.java`
 
@@ -840,52 +917,99 @@ Types: `TunedShotTable` (class, line 52), `Point` (class, line 83), `Shot` (clas
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterConstants.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/HiveCell.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/table/TunedShotPoints.java`
 
+### subsystem/aim/turret/DelayLine.java
+
+Project support file.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java); 61 lines; SHA-256 `583aaeb4aa88ad188ea5f50bc50f25ab2002688add9ac750170a33e54e974c65`.
+
+Types: `DelayLine` (class, line 7)
+
+- L11: `public DelayLine(int size)`
+- L16: `public void clear()`
+- L22: `public void add(double timeSec, double value)`
+- L29: `private int index(int back)`
+- L35: `public double at(double timeSec)`
+- L53: `public double held(double timeSec)`
+
+Internal dependency candidates: none detected
+
 ### subsystem/aim/turret/TurretCalc.java
 
 Turret servo gearing, angular limits, slew, alliance offsets and yaw compensation.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java); 251 lines; SHA-256 `7017807c993279dd9dcd5322d75e028d1089e93e7fac1b7a891f0204f094991b`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java); 380 lines; SHA-256 `48828c09af7cffffccf1e09af8c6b8f9201511de346dcb01eb1c49aeecd06105`.
 
 Types: `TurretCalc` (class, line 11)
 
-- L63: `public static double turretDegPerServoDeg()`
-- L68: `public static double servoPositionFor(double turretDeg)`
-- L87: `public static void reset()`
-- L101: `public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, Alliance alliance)`
-- L107: `public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)`
-- L122: `public static double solveWithoutWrap(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)`
-- L135: `private static double targetAngle(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)`
-- L142: `public static double leadSec()`
-- L148: `public static double commandDeg()`
-- L150: `public static boolean outOfRange()`
-- L152: `public static double aimErrorDeg()`
-- L154: `private static double servoPosition(double targetDeg)`
-- L165: `private static double normalizeDegrees(double degrees)`
-- L169: `private static double getClosestValidTurretAngle(double relativeGoalDegrees)`
-- L206: `private static double slewTurret(double target)`
+- L45: `public static void setBraking(boolean on)`
+- L46: `public static boolean braking()`
+- L68: `public static void setTeleOp(boolean on)`
+- L69: `public static boolean teleOp()`
+- L71: `public static boolean shaping()`
+- L73: `private static double shapingDamping()`
+- L75: `private static double shaperGapSec()`
+- L80: `private static double shaperLateShare()`
+- L86: `public static double shaperDelaySec()`
+- L121: `public static double turretDegPerServoDeg()`
+- L126: `public static double servoPositionFor(double turretDeg)`
+- L156: `public static void reset()`
+- L181: `public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, Alliance alliance)`
+- L187: `public static double solve(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)`
+- L202: `public static double solveWithoutWrap(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)`
+- L215: `private static double targetAngle(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg)`
+- L222: `public static double leadSec()`
+- L229: `public static double commandDeg()`
+- L232: `public static double modelDeg()`
+- L235: `public static double realAimErrorDeg()`
+- L238: `public static double swingDeg()`
+- L242: `public static double pendingDeg()`
+- L245: `public static double gateErrorDeg()`
+- L247: `public static boolean outOfRange()`
+- L249: `public static double aimErrorDeg()`
+- L251: `private static double servoPosition(double targetDeg)`
+- L275: `private static void trackRealTurret()`
+- L292: `private static double normalizeDegrees(double degrees)`
+- L296: `private static double getClosestValidTurretAngle(double relativeGoalDegrees)`
+- L333: `private static double slewTurret(double target)`
 
-Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`
+
+### subsystem/aim/turret/TurretModel.java
+
+Project support file.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java); 69 lines; SHA-256 `3e9117266d65285e0ef8aa676c65b63734c95eaf9f83a5e301c4113369bd2572`.
+
+Types: `TurretModel` (class, line 15)
+
+- L22: `public void reset()`
+- L38: `public void update(double dtSec, double sentDeg, double delaySec, double freqHz, double damping)`
+- L66: `public double angleDeg()`
+- L68: `public double rateDegPerSec()`
+
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/DelayLine.java`
 
 ### tele/Tele.java
 
 Two-driver controls, field-centric drive, shooting gates, manual presets and live trims.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/tele/Tele.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/tele/Tele.java); 189 lines; SHA-256 `c602be17d2fda9273c56e9a75c1392405d9995fc5918cd1c6359104f66797684`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/tele/Tele.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/tele/Tele.java); 199 lines; SHA-256 `7a148850a789faf9d4e9ca7a793a1a728df9a6056c27355eaa43b1a79e5f81b2`.
 
 Types: `Tele` (class, line 17)
 
-- L31: `public Tele(Alliance a)`
-- L38: `public void initialize()`
-- L70: `public void initializeLoop()`
-- L81: `public void execute()`
-- L94: `public void end()`
-- L106: `private void driver1()`
-- L134: `private void driver2(double dt)`
-- L168: `private double turretOffset()`
-- L169: `private void setTurretOffset(double deg)`
-- L175: `private boolean usingSavedPose()`
-- L177: `private Pose startPose()`
-- L181: `private String notConnected()`
+- L33: `public Tele(Alliance a)`
+- L40: `public void initialize()`
+- L72: `public void initializeLoop()`
+- L83: `public void execute()`
+- L96: `public void end()`
+- L108: `private void driver1()`
+- L138: `private void driver2(double dt)`
+- L178: `private double turretOffset()`
+- L179: `private void setTurretOffset(double deg)`
+- L185: `private boolean usingSavedPose()`
+- L187: `private Pose startPose()`
+- L191: `private String notConnected()`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/CommandOpMode.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/OpModeStorage.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/TeleTelemetry.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/input/FloatSupplier.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/input/GamepadEx.java`
 
@@ -1018,6 +1142,40 @@ Types: `TurretCenter` (class, line 15)
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/CommandOpMode.java`
 
+### test/TurretFeedbackTest.java
+
+Project support file.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/test/TurretFeedbackTest.java); 548 lines; SHA-256 `60ed0092b519c66cbaca7a76046377ae5da1f207037ba55718f6d1a28dcdc555`.
+
+Types: `TurretFeedbackTest` (class, line 59), `Step` (class, line 95), `Script` (class, line 131)
+
+- L143: `public Script()`
+- L211: `private void move(int phase, double toDeg, double rate)`
+- L218: `private void hold(int phase, double sec)`
+- L223: `private void snap(double toDeg)`
+- L229: `private void tele(double toDeg, boolean braking, boolean resetCalc, boolean teleOp)`
+- L235: `public boolean done()`
+- L237: `public Step step()`
+- L238: `public int index()`
+- L240: `public double stepSec()`
+- L242: `public double cmdDeg()`
+- L245: `public void abort()`
+- L252: `private double teleCmdDeg()`
+- L258: `public double update(double dt)`
+- L311: `private static double clipDeg(double deg)`
+- L315: `private static double clipServo(double pos)`
+- L343: `public void runOpMode()`
+- L461: `private void noteVolts(double volts)`
+- L468: `private void showSummary()`
+- L491: `private double readBattery()`
+- L497: `private static double clipLow()`
+- L498: `private static double clipHigh()`
+- L501: `private File save()`
+- L511: `public void run()`
+
+Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/HardwareNames.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/Turret.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretModel.java`
+
 ### test/TurretTest.java
 
 Turret hardware test OpMode.
@@ -1097,17 +1255,17 @@ Internal dependency candidates: none detected
 
 Project support file.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java); 150 lines; SHA-256 `8d5249370b7ee34988e681fdd987da3ade19b4f1b27738332b24ff25e2c5c946`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java); 166 lines; SHA-256 `e68a5cddaaab1caf7d3f4087cfdb6e4de3691bc3841e20f5c8fd5680db2c860e`.
 
 Types: `DriveLogger` (class, line 26)
 
-- L73: `public double[] row()`
-- L76: `public void commit()`
-- L84: `public int rowCount()`
-- L86: `public boolean full()`
-- L92: `public File save()`
-- L101: `public void run()`
-- L114: `private static File newFile()`
+- L89: `public double[] row()`
+- L92: `public void commit()`
+- L100: `public int rowCount()`
+- L102: `public boolean full()`
+- L108: `public File save()`
+- L117: `public void run()`
+- L130: `private static File newFile()`
 
 Internal dependency candidates: none detected
 
@@ -1140,18 +1298,18 @@ Internal dependency candidates: none detected
 
 Project support file.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java); 151 lines; SHA-256 `62ca5a0f805d5aa464f3897a4abea58e4b0d236a4269f0d6a35d773368606180`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/ShotLogger.java); 155 lines; SHA-256 `ef46724fd2af38bcabd2d4cab3694a493bfb37e113c4ea7953833e17090c4887`.
 
 Types: `ShotLogger` (class, line 24)
 
-- L53: `public double[] row()`
-- L56: `public void commit(boolean shooting)`
-- L74: `private void flushRunUp(double now)`
-- L82: `private void append(double[] from, int offset)`
-- L89: `public int rowCount()`
-- L95: `public File save()`
-- L106: `public void run()`
-- L119: `private static File newFile()`
+- L57: `public double[] row()`
+- L60: `public void commit(boolean shooting)`
+- L78: `private void flushRunUp(double now)`
+- L86: `private void append(double[] from, int offset)`
+- L93: `public int rowCount()`
+- L99: `public File save()`
+- L110: `public void run()`
+- L123: `private static File newFile()`
 
 Internal dependency candidates: none detected
 
@@ -1159,7 +1317,7 @@ Internal dependency candidates: none detected
 
 Driver Station and Panels telemetry presentation.
 
-Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/TeleTelemetry.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/TeleTelemetry.java); 118 lines; SHA-256 `2197129a030de1b74e9dd3c5198e528aefa1cfdee2208f826463ca525007e3fc`.
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/TeleTelemetry.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/TeleTelemetry.java); 122 lines; SHA-256 `d334b372506e0e0b353d7024ee2f3c6ced97cf59a0269b7ecab967cd21e44d9b`.
 
 Types: `TeleTelemetry` (class, line 16)
 
@@ -1169,7 +1327,7 @@ Types: `TeleTelemetry` (class, line 16)
 - L39: `public static String shotSourceText()`
 - L45: `private String driver2Text(double turretOffset)`
 - L54: `private void driverStation(double turretOffset)`
-- L93: `private void panels(double turretOffset)`
+- L94: `private void panels(double turretOffset)`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Robot.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/shot/ShooterCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystem/aim/turret/TurretCalc.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/Alliance.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/DriveLogger.java`
 
@@ -1252,6 +1410,24 @@ Types: `ScalingLowPassFilter` (class, line 7)
 - L85: `public void forceSet(double value)`
 
 Internal dependency candidates: `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/data/TriTuple.java`, `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/Filter.java`
+
+### util/filter/StillFilter.java
+
+Project support file.
+
+Source: [TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/StillFilter.java](../../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/util/filter/StillFilter.java); 75 lines; SHA-256 `1872559d58cc77c2dfe5f8c2ae461afc8739b528ba31acd3f32e6abb2a2e6e4f`.
+
+Types: `StillFilter` (class, line 19)
+
+- L34: `public void update(double vx, double vy, double omegaRadPerSec)`
+- L50: `public double vx()`
+- L51: `public double vy()`
+- L53: `public double omega()`
+- L55: `public boolean still()`
+- L58: `public double hold(double solvedDeg)`
+- L70: `private static double fade(double value, double still, double full)`
+
+Internal dependency candidates: none detected
 
 ### util/hardware/CachedMotor.java
 

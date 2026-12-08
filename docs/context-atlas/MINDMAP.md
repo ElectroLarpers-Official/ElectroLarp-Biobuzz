@@ -10,15 +10,19 @@ mindmap
         HardwareNames
         Robot
       auto
+        ThreeTipClose
         Close
         OneTip
       auto.blue
+        blueThreeTipClose
         blue1tip
         blueClose
       auto.paths
+        ThreeTipClosePaths
         ClosePaths
         OneTipPaths
       auto.red
+        redThreeTipClose
         red1tip
         redClose
       pedro
@@ -54,7 +58,9 @@ mindmap
         TunedShotPoints
         TunedShotTable
       subsystem.aim.turret
+        DelayLine
         TurretCalc
+        TurretModel
       tele
         Tele
         teleBlue
@@ -66,6 +72,7 @@ mindmap
         LatchPositionTuning
         ShotPointTuner
         TurretCenter
+        TurretFeedbackTest
         TurretTest
         TurretTrackingTest
       util
@@ -84,6 +91,7 @@ mindmap
       util.filter
         Filter
         ScalingLowPassFilter
+        StillFilter
       util.hardware
         CachedMotor
       util.input
@@ -113,7 +121,7 @@ mindmap
       com.pedropathing tuning 1.0.1
       com.pedropathing.ivy pedro 1.1.1
       com.pedropathing telemetry 1.0.0
-      org.electrolightsftc pulse-electropathing 2.1.2
+      org.electrolightsftc pulse-electropathing 2.2.0
       org.electrolightsftc pulse-lumen 2.1.0
       dev.frozenmilk.sinister Sloth 0.3.2
       com.bylazar.sloth fullpanels 0.3.2+1.0.13

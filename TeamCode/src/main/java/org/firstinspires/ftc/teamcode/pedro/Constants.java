@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 
+import org.electrolightsftc.pulse.electropathing.LookaheadForesight;
 import org.electrolightsftc.pulse.electropathing.PulseFollower;
 import org.electrolightsftc.pulse.electropathing.ScaledCorrectionAllocator;
 import org.firstinspires.ftc.teamcode.HardwareNames;
@@ -89,7 +90,7 @@ public class Constants {
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_LEFT) != null
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_RIGHT) != null;
                Drivetrain drivetrain = drivetrainConnected ? new Mecanum(h, drivetrainConfig) : new NoDrivetrain();
-        Foresight foresight = new Foresight(foresightConfig);
+        Foresight foresight = new LookaheadForesight(foresightConfig);
         // Shrink small mid-path corrections so drive gets more power. Delete for stock Pedro allocation.
         scaledAllocatorActive = ScaledCorrectionAllocator.install(foresight);
         return new PulseFollower(
