@@ -5,6 +5,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystem.aim.Aiming;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
@@ -131,31 +132,31 @@ public class Tele extends CommandOpMode {
      * Manual mode runs Shooter.MANUAL_RPM and Hood.MANUAL_POS with the turret straight forward.
      */
     private void driver2(double dt) {
-        if (gp2.dpad_up.isRisingEdge()) Robot.LIVE_RPM_TRIM += RPM_TRIM_STEP;
-        if (gp2.dpad_down.isRisingEdge()) Robot.LIVE_RPM_TRIM -= RPM_TRIM_STEP;
-        if (gp2.dpad_right.isRisingEdge()) Robot.LIVE_HOOD_TRIM += HOOD_TRIM_STEP;   // steeper
-        if (gp2.dpad_left.isRisingEdge()) Robot.LIVE_HOOD_TRIM -= HOOD_TRIM_STEP;    // flatter
+        if (gp2.dpad_up.isRisingEdge()) Aiming.LIVE_RPM_TRIM += RPM_TRIM_STEP;
+        if (gp2.dpad_down.isRisingEdge()) Aiming.LIVE_RPM_TRIM -= RPM_TRIM_STEP;
+        if (gp2.dpad_right.isRisingEdge()) Aiming.LIVE_HOOD_TRIM += HOOD_TRIM_STEP;   // steeper
+        if (gp2.dpad_left.isRisingEdge()) Aiming.LIVE_HOOD_TRIM -= HOOD_TRIM_STEP;    // flatter
         if (gp2.left_trigger_button.isRisingEdge()) setTurretOffset(turretOffset() + TURRET_TRIM_STEP_DEG);
         if (gp2.right_trigger_button.isRisingEdge()) setTurretOffset(turretOffset() - TURRET_TRIM_STEP_DEG);
         if (gp2.left_bumper.isRisingEdge()) setTurretOffset(turretOffset() + TURRET_TRIM_BIG_STEP_DEG);
         if (gp2.right_bumper.isRisingEdge()) setTurretOffset(turretOffset() - TURRET_TRIM_BIG_STEP_DEG);
         if (gp2.back.isRisingEdge()) {
-            Robot.LIVE_RPM_TRIM = 0;
-            Robot.LIVE_HOOD_TRIM = 0;
+            Aiming.LIVE_RPM_TRIM = 0;
+            Aiming.LIVE_HOOD_TRIM = 0;
             setTurretOffset(0);
             gamepad2.rumble(200);
         }
         if (gp2.left_stick_button.isRisingEdge()) {   // LEFT STICK CLICK: turret forward <-> tracking
-            robot.setTurretForward(!robot.isTurretForward());
-            gamepad2.rumble(robot.isTurretForward() ? 500 : 200);
+            robot.aiming.setTurretForward(!robot.aiming.isTurretForward());
+            gamepad2.rumble(robot.aiming.isTurretForward() ? 500 : 200);
         }
         if (gp2.right_stick_button.isRisingEdge()) {   // RIGHT STICK CLICK: fixed shot <-> worked-out RPM / hood
-            robot.setFixedShot(!robot.isFixedShot());
-            gamepad2.rumble(robot.isFixedShot() ? 500 : 200);
+            robot.aiming.setFixedShot(!robot.aiming.isFixedShot());
+            gamepad2.rumble(robot.aiming.isFixedShot() ? 500 : 200);
         }
         if (gp2.start.isRisingEdge()) {   // START: manual <-> normal
-            robot.setManual(!robot.isManual());
-            gamepad2.rumble(robot.isManual() ? 500 : 200);
+            robot.aiming.setManual(!robot.aiming.isManual());
+            gamepad2.rumble(robot.aiming.isManual() ? 500 : 200);
         }
     }
 

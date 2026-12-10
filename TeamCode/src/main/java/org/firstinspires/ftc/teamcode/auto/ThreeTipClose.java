@@ -37,7 +37,7 @@ public class ThreeTipClose extends CommandOpMode {
     public void initialize() {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
-        robot.setTurretOffsetOverride(INITIAL_TURRET_OFFSET_DEG);
+        robot.aiming.setTurretOffsetOverride(INITIAL_TURRET_OFFSET_DEG);
         robot.follower.setPose(ThreeTipClosePaths.startPose(a));
         robot.follower.update();
         robot.flower(false);

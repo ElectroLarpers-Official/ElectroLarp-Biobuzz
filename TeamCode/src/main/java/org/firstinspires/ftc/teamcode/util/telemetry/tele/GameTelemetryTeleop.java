@@ -15,7 +15,7 @@ public class GameTelemetryTeleop extends TeleTelemetry {
     public void update(double turretOffset) {
         telemetry.addData("Driver 2", driver2Text(turretOffset));
         telemetry.addData("Shooter", "%.0f / %.0f RPM (%s)", robot.shooter.rpm(), robot.shooter.targetRpm(), shooterState());
-        telemetry.addData("Feed gate", robot.feedGateText());
+        telemetry.addData("Feed gate", robot.aiming.feedGateText(robot.isShooting()));
         if (Double.isNaN(ShooterCalc.lastTunedNearestIn)) telemetry.addData("Shot source", shotSourceText());
         warnings();
         telemetry.addData("Latch", robot.latch.isOpen() ? "open" : "closed");

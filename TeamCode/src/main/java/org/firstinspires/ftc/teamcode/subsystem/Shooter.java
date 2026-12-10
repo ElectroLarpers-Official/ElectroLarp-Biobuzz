@@ -50,7 +50,7 @@ public final class Shooter {
 
     public static double MANUAL_RPM = 6000;
     /** Fixed shot (driver 2 right stick click): RPM and hood start here instead of being worked out, and the
-     *  d-pad trims (Robot.LIVE_RPM_TRIM / Robot.LIVE_HOOD_TRIM) move them. The turret still tracks. */
+     *  d-pad trims (Aiming.LIVE_RPM_TRIM / Aiming.LIVE_HOOD_TRIM) move them. The turret still tracks. */
     public static double FIXED_SHOT_RPM = 6000;
 
     public enum Mode { OFF, PIDF }

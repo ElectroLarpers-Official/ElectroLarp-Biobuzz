@@ -53,7 +53,7 @@ public class Close extends CommandOpMode {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
         SmartPathing.apply();
-        robot.setTurretOffsetOverride(INITIAL_TURRET_OFFSET_DEG);
+        robot.aiming.setTurretOffsetOverride(INITIAL_TURRET_OFFSET_DEG);
         robot.follower.setPose(ClosePaths.startPose(a));
         robot.follower.update();
 
@@ -126,7 +126,7 @@ public class Close extends CommandOpMode {
                 prepLoading,
                 waitMs(200),
                 intakeLoading,
-                instant(() -> robot.setFixedTurretAngle(POST_INTAKE_TURRET_ANGLE_DEG)),
+                instant(() -> robot.aiming.setFixedTurretAngle(POST_INTAKE_TURRET_ANGLE_DEG)),
                 waitMs(1000),
                 // instant(() -> shooterStage = ShooterStage.FLOWER),
                //shootCycle(),

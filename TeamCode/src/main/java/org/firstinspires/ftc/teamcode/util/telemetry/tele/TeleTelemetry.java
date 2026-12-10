@@ -8,6 +8,7 @@ import com.pedropathing.math.Pose;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
+import org.firstinspires.ftc.teamcode.subsystem.aim.Aiming;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.telemetry.logging.DriveLogger;
@@ -57,9 +58,9 @@ public class TeleTelemetry {
         telemetry.addData("Shooter", "%.0f / %.0f motor RPM (%s, %s, power %.2f)",
                 robot.shooter.rpm(), robot.shooter.targetRpm(), shooterState(),
                 robot.shooter.mode(), robot.shooter.power());
-        telemetry.addData("Feed gate", robot.feedGateText());
+        telemetry.addData("Feed gate", robot.aiming.feedGateText(robot.isShooting()));
         warnings();
-        if (DriveLogger.DRIVE_LOG) telemetry.addData("Drive log", "%d rows (written when the OpMode stops)", robot.driveLogRows());
+        if (DriveLogger.DRIVE_LOG) telemetry.addData("Drive log", "%d rows (written when the OpMode stops)", robot.logs.driveLogRows());
         telemetry.addData("Hood", "%.2f", robot.hood.position());
         telemetry.addData("Latch", robot.latch.isOpen() ? "open" : "closed");
         telemetry.addData("Intake", robot.intake.getState());
@@ -71,7 +72,7 @@ public class TeleTelemetry {
         telemetry.addData("Range now / projected / virtual", "%.1f / %.1f / %.1f",
                 ShooterCalc.lastRange, ShooterCalc.lastProjectedRange, ShooterCalc.lastVirtualRange);
         telemetry.addData("Aim", (ShooterCalc.hiveAimFar() ? "HIVE far cell" : "HIVE audience cell")
-                + (robot.underHive() ? " (UNDER HIVE: fixed RPM / hood)" : ""));
+                + (robot.aiming.underHive() ? " (UNDER HIVE: fixed RPM / hood)" : ""));
         telemetry.addData("Shot source", shotSourceText());
         telemetry.addData("Turret heading angle", "%.1f", ShooterCalc.lastHeadingAngle);
         telemetry.addData("Turn rate", "%.0f deg/s", Math.toDegrees(robot.follower.velocity().omega));
@@ -101,25 +102,25 @@ public class TeleTelemetry {
         panels.addData("Turret angle deg", ShooterCalc.lastHeadingAngle);
         panels.addData("Robot speed in/s (proj)", ShooterCalc.lastProjectedSpeed);
         panels.addData("Turn rate deg/s", Math.toDegrees(robot.follower.velocity().omega));
-        panels.addData("Feed gate speed in/s", robot.gateSpeed());
-        panels.addData("Pre-aim sec", robot.preAimSec());
+        panels.addData("Feed gate speed in/s", robot.aiming.prediction.gateSpeed());
+        panels.addData("Pre-aim sec", robot.aiming.prediction.preAimSec());
         panels.addData("Turret aim error deg", TurretCalc.aimErrorDeg());
         panels.addData("Turret real error deg", TurretCalc.realAimErrorDeg());
         panels.addData("Turret gate error deg", TurretCalc.gateErrorDeg());
         panels.addData("Accel in/s^2 (filt)", ShooterCalc.lastAlongTrackAccel);
-        panels.addData("Manual mode", robot.isManual() ? 1 : 0);
-        panels.addData("Live RPM trim", Robot.LIVE_RPM_TRIM);
-        panels.addData("Live hood trim", Robot.LIVE_HOOD_TRIM);
+        panels.addData("Manual mode", robot.aiming.isManual() ? 1 : 0);
+        panels.addData("Live RPM trim", Aiming.LIVE_RPM_TRIM);
+        panels.addData("Live hood trim", Aiming.LIVE_HOOD_TRIM);
         panels.addData("Turret offset deg", turretOffset);
         panels.addData("Loop ms", robot.loopMs());
         panels.update();   // Panels only; the Driver Station lines are sent by telemetry.update()
     }
 
     protected String driver2Text(double turretOffset) {
-        String mode = robot.isManual() ? "MANUAL" : robot.isFixedShot() ? "FIXED SHOT" : "auto";
+        String mode = robot.aiming.isManual() ? "MANUAL" : robot.aiming.isFixedShot() ? "FIXED SHOT" : "auto";
         return String.format("%s%s | trims %+.0f RPM, hood %+.3f, turret %+.0f deg", mode,
-                robot.isTurretForward() ? " | TURRET FORWARD" : "",
-                Robot.LIVE_RPM_TRIM, Robot.LIVE_HOOD_TRIM, turretOffset);
+                robot.aiming.isTurretForward() ? " | TURRET FORWARD" : "",
+                Aiming.LIVE_RPM_TRIM, Aiming.LIVE_HOOD_TRIM, turretOffset);
     }
 
     protected String shooterState() {
@@ -127,7 +128,7 @@ public class TeleTelemetry {
     }
 
     protected void warnings() {
-        if (robot.sticksIgnored()) telemetry.addData("Drive model", "sticks ignored: robot not moving with them (wall / pin)");
+        if (robot.aiming.driveModel.notResponding()) telemetry.addData("Drive model", "sticks ignored: robot not moving with them (wall / pin)");
         if (robot.shooter.voltageLost()) {
             telemetry.addData("HUB NOT ANSWERING", "battery reads %.1f V: check that hub's power and data cables",
                     robot.shooter.rawVoltage());

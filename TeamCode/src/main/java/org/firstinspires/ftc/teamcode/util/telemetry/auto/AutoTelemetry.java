@@ -49,7 +49,7 @@ public class AutoTelemetry {
         telemetry.addData("Vel x", robot.follower.velocity().vx);
         telemetry.addData("Vel y", robot.follower.velocity().vy);
         telemetry.addData("Shooter RPM", "%.0f actual / %.0f target", robot.shooter.rpm(), robot.shooter.targetRpm());
-        Double fixedAngle = robot.fixedTurretAngleDeg();
+        Double fixedAngle = robot.aiming.fixedTurretAngleDeg();
         telemetry.addData("Turret target", fixedAngle == null ? "Tracking (pre-intake)"
                 : String.format("Fixed %.1f deg", fixedAngle));
         telemetry.addData("Turret command", "%.1f deg%s", TurretCalc.commandDeg(),

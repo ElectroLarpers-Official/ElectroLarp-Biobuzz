@@ -7,7 +7,6 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Vector2D;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -22,11 +21,9 @@ import org.firstinspires.ftc.teamcode.subsystem.Intake;
 import org.firstinspires.ftc.teamcode.subsystem.Latch;
 import org.firstinspires.ftc.teamcode.subsystem.Shooter;
 import org.firstinspires.ftc.teamcode.subsystem.Turret;
-import org.firstinspires.ftc.teamcode.subsystem.aim.drive.DriveModel;
-import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;
+import org.firstinspires.ftc.teamcode.subsystem.aim.Aiming;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
-import org.firstinspires.ftc.teamcode.subsystem.aim.shot.AimPrediction;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.subsystem.aim.FeedGate;
 import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
@@ -35,16 +32,14 @@ import java.util.List;
 
 
 /**
- * Owns the follower and all subsystems; update() is the one per-loop call. Helpers it calls live in util/:
- * AimPrediction (still filter + drive model guesses for the aim and the feed gate, PRE_AIM tunables), FeedGate
- * (TeleOp shoot trigger, FEED_* tunables), RobotLogs (shot / drive logs).
+ * Owns the follower and all subsystems; update() is the one per-loop call. Aiming (subsystem/aim/) works out the
+ * turret, RPM and hood each loop and owns AimPrediction, FeedGate and the live trims; RobotLogs writes the shot /
+ * drive logs.
  */
 @Configurable
 public final class Robot {
     public static double SHOOT_DELAY_MS = 250; // TODO: tune
     public static boolean TURRET_ALL_SERVOS = true; // TODO delete (quad turret)
-    public static double LIVE_RPM_TRIM = 10;
-    public static double LIVE_HOOD_TRIM = 0;
     public static double RESET_X = 9, RESET_Y = 9, RESET_HEADING_DEG = 90;
 
     public final Alliance alliance;
@@ -57,20 +52,14 @@ public final class Robot {
     public final Shooter shooter;
     public final Hood hood;
     public final Drivetrain drivetrain;
+    public final Aiming aiming;
+    public final RobotLogs logs = new RobotLogs();
     private boolean teleOpDrive = false;
 
     private final List<LynxModule> hubs;
     private long shootStartNanos = 0;
-    private boolean underHive = false;
     private long lastLoopNanos = 0;
     private double loopMs = 0;
-    private boolean manual = false;
-    private Double turretOffsetOverrideDeg;
-    private Double fixedTurretAngleDeg;
-    private final DriveModel driveModel = new DriveModel();
-    private final AimPrediction aim = new AimPrediction(driveModel);
-    private final FeedGate feedGate;
-    private final RobotLogs logs = new RobotLogs();
     /** Driver 1's gamepad in the TeleOp loop (update(Gamepad)), null otherwise. For the feed gate and drive log. */
     private Gamepad driver;
 
@@ -83,7 +72,6 @@ public final class Robot {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
         flower = new Flower(hardwareMap);
-
         follower = PulseRuntime.follower();
         drivetrain = new Drivetrain(hardwareMap, follower, alliance);
         intake = new Intake(hardwareMap);
@@ -91,11 +79,10 @@ public final class Robot {
         turret = new Turret(hardwareMap, TURRET_ALL_SERVOS);
         shooter = new Shooter(hardwareMap);
         hood = new Hood(hardwareMap);
-        feedGate = new FeedGate(driveModel, shooter);
+        aiming = new Aiming(alliance, turret, shooter, hood);
         ShooterCalc.resetProjectionFilter();
         TurretCalc.reset();
     }
-
 
     /** Autos, and anything that drives the robot itself: pose, then aiming and the shooter. */
     public void update() {
@@ -112,7 +99,7 @@ public final class Robot {
         this.driver = driver;
         updatePose();
         drivetrain.arcadeDrive(driver);
-        driveModel.setCommand(drivetrain.commandForward(), drivetrain.commandLeft(), drivetrain.commandTurn(),
+        aiming.driveModel.setCommand(drivetrain.commandForward(), drivetrain.commandLeft(), drivetrain.commandTurn(),
                 drivetrain.isFieldCentric());
         updateShooting();
     }
@@ -126,159 +113,34 @@ public final class Robot {
     }
 
     private void updateShooting() {
-        updateAiming();
+        aiming.update(follower.pose(), follower.velocity(), shootStartNanos);
         updateFeed();
         shooter.update();
         flower.update();
-        driveModel.clearCommand();
+        aiming.driveModel.clearCommand();
         long now = System.nanoTime();
         if (lastLoopNanos != 0) loopMs = (now - lastLoopNanos) / 1e6;
         lastLoopNanos = now;
-        logs.update(now, loopMs, driver, this, aim, driveModel, feedGate.requested());
+        logs.update(now, loopMs, driver, this, aiming.prediction, aiming.driveModel, aiming.feedGate.requested());
     }
-
-    /** Drive-log rows recorded so far this run (telemetry). */
-    public int driveLogRows() { return logs.driveLogRows(); }
-
-    /** True while the drive model is ignoring the sticks because the robot isn't responding to them (against a
-     *  wall, pinned). Telemetry. */
-    public boolean sticksIgnored() { return driveModel.notResponding(); }
-
-    /** Robot speed the feed gate is looking at (FeedGate.FEED_DELAY_SEC from now), in/s. */
-    public double gateSpeed() { return aim.gateSpeed(); }
-    /** Pre-aim: seconds until the robot is expected to be slow enough to feed (0 = aiming for now). */
-    public double preAimSec() { return aim.preAimSec(); }
-
-    /** The feed gate right now, for telemetry. */
-    public String feedGateText() { return feedGate.text(isShooting(), manual, aim.gateSpeed()); }
 
     public void manualLatch(boolean open) {
         if (open) latch.open(); else latch.close();
-    }
-
-    public void setTurretOffsetOverride(double offsetDeg) {
-        turretOffsetOverrideDeg = offsetDeg;
-    }
-
-    public void setFixedTurretAngle(double angleDeg) {
-        fixedTurretAngleDeg = angleDeg;
-    }
-
-    public Double fixedTurretAngleDeg() { return fixedTurretAngleDeg; }
-
-    private double solveTurret(double angleDeg, double angularVelocity) {
-        if (fixedTurretAngleDeg != null) {
-            return TurretCalc.solveWithoutWrap(fixedTurretAngleDeg, 0.0, 0.0);
-        }
-        return turretOffsetOverrideDeg == null
-                ? TurretCalc.solve(angleDeg, angularVelocity, alliance)
-                : TurretCalc.solve(angleDeg, angularVelocity, turretOffsetOverrideDeg);
-    }
-
-    private void updateAiming() {
-        Pose currPose = follower.pose();
-        aim.update(currPose, follower.velocity(), isShooting(), feedGate.requested(), manual);
-        Vector2D velocity = aim.velocity();
-        double angularVelocity = aim.omega();
-
-        if (manual) {
-            underHive = false;
-            shooter.manual(LIVE_RPM_TRIM);
-            hood.manual(LIVE_HOOD_TRIM);
-            turret.setPositionAll(solveTurret(0.0, 0.0));
-            return;
-        }
-
-        Pose turretPose = Turret.getTurretPose(currPose);
-        Pose goal = ShooterCalc.goal(alliance, currPose.y());
-        Vector2D robotToGoal = Turret.getTurretToGoalVector(turretPose, goal);
-
-        if (ShooterConstants.underHive(currPose.x(), currPose.y())) {
-            underHive = true;
-            if (fixedShot) {
-                applyFixedShot();
-            } else {
-                shooter.underHive();
-                hood.underHive();
-            }
-            double bearingDeg = Math.toDegrees(robotToGoal.theta() - currPose.heading());
-            // TODO delete: -> setPosition
-            turret.setPositionAll(turretForward ? solveTurret(0.0, 0.0)
-                    : solveTurret(aim.hold(ShooterCalc.normalizeDegrees(bearingDeg)), angularVelocity));
-            return;
-        }
-        underHive = false;
-
-        double shootMs = (shootStartNanos == 0) ? 0.0 : (System.nanoTime() - shootStartNanos) / 1e6;
-        ShooterCalc.burstCompActive = shootStartNanos != 0 && shootMs >= ShooterCalc.burstCompDelayMs;
-
-        ShooterCalc.flywheelTps = shooter.velocity() - LIVE_RPM_TRIM * Shooter.TICKS_PER_REV / 60.0;
-
-        // TeleOp: solve from where the drive model puts the robot one turret lead from now, at the velocity it
-        // will have then. The turn lead stays TurretCalc's own (measured turn rate).
-        Vector2D aimToGoal = robotToGoal, aimVelocity = velocity;
-        if (aim.led()) {
-            aimToGoal = Vector2D.cartesian(robotToGoal.x() - aim.dx(), robotToGoal.y() - aim.dy());
-            aimVelocity = Vector2D.cartesian(aim.aimVx(), aim.aimVy());
-        }
-        // TeleOp with the feed gate: no ball leaves above the gate speed, so the RPM is never worked out for more,
-        // except while driving steadily with FEED_STEADY_ANY_SPEED on (then a ball may go at this speed).
-        ShooterCalc.setRpmSpeedCap(driveModel.hasCommand() && FeedGate.FEED_GATE && !aim.steadyNow()
-                ? FeedGate.FEED_MAX_SPEED_IN_S : -1.0);
-
-        double[] result = ShooterCalc.solve(currPose.heading(), aimToGoal, aimVelocity, angularVelocity);
-
-        if (fixedShot) {
-            applyFixedShot();
-        } else {
-            double tps = result[0];
-            if (tps > 0) tps = Math.max(0, tps + LIVE_RPM_TRIM * Shooter.TICKS_PER_REV / 60.0);
-            shooter.solver(tps);
-            if (!Double.isNaN(result[1])) hood.setPosition(result[1] + LIVE_HOOD_TRIM);
-        }
-
-        turret.setPositionAll(turretForward ? solveTurret(0.0, 0.0)
-                : solveTurret(aim.hold(result[2]), angularVelocity)); // TODO delete: -> setPosition
     }
 
     // ---- Feed gate (TeleOp) -----------------------------------------------------------------------------------
     /** TeleOp, every loop: whether driver 1 is holding the shoot trigger. Robot starts and stops the feed from
      *  it (updateFeed). Autos and ShotPointTuner call startShooting() / stopShooting() themselves instead. */
     public void setShootRequested(boolean wanted) {
-        feedGate.setRequested(wanted);
+        aiming.feedGate.setRequested(wanted);
     }
 
     /** Starts / stops the feed as FeedGate says (TeleOp loop only). */
     private void updateFeed() {
         if (driver == null) return;
-        int action = feedGate.update(isShooting(), manual, aim.gateSpeed());
+        int action = aiming.feedAction(isShooting());
         if (action == FeedGate.START) startShooting();
         else if (action == FeedGate.STOP) stopShooting();
-    }
-
-    /** What the feed gate holds against FEED_MAX_AIM_ERROR_DEG, degrees: the real turret (FEED_USE_TURRET_MODEL)
-     *  or the command. */
-    public double gateAimErrorDeg() {
-        return FeedGate.aimErrorDeg();
-    }
-
-    // ---- Manual fallback ---------------------------------------------------------------------------------------
-    public boolean isManual() { return manual; }
-    private boolean turretForward = false;
-    public boolean isTurretForward() { return turretForward; }
-    public void setTurretForward(boolean on) { turretForward = on; }
-
-    public void setManual(boolean on) {
-        manual = on;
-    }
-
-    // ---- Fixed shot: RPM and hood from Shooter.FIXED_SHOT_RPM / Hood.FIXED_SHOT_POS + the live trims, turret still tracks ----
-    private boolean fixedShot = false;
-    public boolean isFixedShot() { return fixedShot; }
-    public void setFixedShot(boolean on) { fixedShot = on; }
-    private void applyFixedShot() {
-        shooter.fixedShot(LIVE_RPM_TRIM);
-        hood.fixedShot(LIVE_HOOD_TRIM);
     }
 
     // ---- Pose reset ------------------------------------------------------------------------------------------
@@ -302,10 +164,6 @@ public final class Robot {
      */
     public boolean headingResetButton(boolean pressed) {
         return drivetrain.headingResetButton(pressed);
-    }
-
-    public boolean underHive() {
-        return underHive;
     }
 
 
@@ -350,7 +208,7 @@ public final class Robot {
     public void stop() {
         logs.save();
         //clearPause();
-        feedGate.clearRequest();
+        aiming.feedGate.clearRequest();
         shootStartNanos = 0;
         intake.off();
         latch.close();
