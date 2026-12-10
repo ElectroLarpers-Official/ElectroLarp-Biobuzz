@@ -46,7 +46,7 @@ public final class ClosePaths {
     public static Path goNearFlower(Alliance a, Command openFlower) {
         Poses p = new Poses(a);
         return follower().pathBuilder()
-                .addPath(curve(p.pollenEndingPose, p.cpFlower, p.endPointFlower)
+                .addPath(curve(p.pollenEndingPose, p.cpFlower, p.approachFlowerEndpoint)
                         .heading(Interpolator.piecewise()
                                 .until(0.169, Interpolator.linear(p.point2Segment1Start, p.point2Segment1End))
                                 .until(1, Interpolator.tangent)))
@@ -56,17 +56,17 @@ public final class ClosePaths {
 
     public static Path approachFlower(Alliance a) {
         Poses p = new Poses(a);
-        return curve(p.endPointFlower, p.flowerApproachCP, p.flowerShot).constant(p.point3);
+        return curve(p.approachFlowerEndpoint, p.flowerApproachCP, p.flowerShot).constant(p.flowerEndPoint);
     }
 
     public static Path finishFlower(Alliance a) {
         Poses p = new Poses(a);
-        return curve(p.flowerShot, p.flowerFinishCP, p.point3).constant(p.point3);
+        return curve(p.flowerShot, p.flowerFinishCP, p.flowerEndPoint).constant(p.flowerEndPoint);
     }
 
     public static Path moveBackForShooting(Alliance a) {
         Poses p = new Poses(a);
-        return line(p.point3, p.flowerShot).constant(p.point3);
+        return line(p.flowerEndPoint, p.flowerShot).constant(p.flowerEndPoint);
     }
 
     public static Path park(Alliance a) {
@@ -118,11 +118,11 @@ public final class ClosePaths {
         final Pose flowerTrigger;
         final Pose point2Segment1Start;
         final Pose point2Segment1End;
-        final Pose endPointFlower;
+        final Pose approachFlowerEndpoint;
         final Pose flowerApproachCP;
         final Pose flowerShot;
         final Pose flowerFinishCP;
-        final Pose point3;
+        final Pose flowerEndPoint;
         final Pose parkCP;
         final Pose point4;
 
@@ -130,28 +130,28 @@ public final class ClosePaths {
             PoseFactory f = poses(a);
             boolean red = a == Alliance.RED;
 
-            start                = f.of(51.056, 6.558, 90);
-            preloadEnd           = f.of(55, 26, 90);
-            prepLoadingEnd       = f.of(37.668, 7.794, 180);
+            start = f.of(51.056, 6.558, 90);
+            preloadEnd = f.of(55, 26, 90);
+            prepLoadingEnd = f.of(37.668, 7.794, 180);
 
-            path1Control1        = f.of(25.475, 11.001, 0);
+            path1Control1 = f.of(25.475, 11.001, 0);
             path1Segment1Heading = f.of(9.863, 8.4, 180);
             path1Segment2Heading = f.of(9.863, 8.4, 192);
-            pollenEndingPose     = f.of(10, 7.8, -157);
+            pollenEndingPose = f.of(10, 7.8, -157);
 
-            cpFlower             = f.of(26.669, 63.558, 0);
-            flowerTrigger        = f.of(32.633, 94.595, 78);
-            point2Segment1Start  = f.of(34.544, 104.06, 180);
-            point2Segment1End    = f.of(34.544, 104.06, 90);
-            endPointFlower       = f.of(31.544, 98, 78.96);
+            cpFlower = f.of(26.669, 63.558, 0);
+            flowerTrigger = f.of(32.633, 94.595, 78);
+            point2Segment1Start = f.of(34.544, 104.06, 180);
+            point2Segment1End = f.of(34.544, 104.06, 90);
+            approachFlowerEndpoint = f.of(31.544, 104, 78.96);
 
-            flowerApproachCP     = red ? f.of(43.406, 103.009, 0)  : f.of(41.018, 102.0, 0);
-            flowerShot           = red ? f.of(44.188, 119.661, 90) : f.of(43.424, 113.427, 90);
-            flowerFinishCP       = red ? f.of(44.359, 123.302, 0)  : f.of(44.689, 119.436, 0);
-            point3               = f.of(44, 127.5, 90);
+            flowerApproachCP = red ? f.of(43.406, 103.009, 0) : f.of(41.018, 102.0, 0);
+            flowerShot = red ? f.of(44.188, 119.661, 90) : f.of(43.424, 113.427, 90);
+            flowerFinishCP = red ? f.of(44.359, 123.302, 0) : f.of(44.689, 119.436, 0);
+            flowerEndPoint = f.of(44, 127.5, 90);
 
-            parkCP               = f.of(48.119, 104.606, 90);
-            point4               = f.of(7.917, 122.961, 90);
+            parkCP = f.of(48.119, 104.606, 90);
+            point4 = f.of(7.917, 122.961, 90);
         }
     }
 }
