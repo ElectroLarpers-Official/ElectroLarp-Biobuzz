@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 import org.firstinspires.ftc.teamcode.HardwareNames;
+import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;
 import org.firstinspires.ftc.teamcode.util.control.PIDController;
 
 import java.util.List;
@@ -17,7 +18,6 @@ import java.util.List;
 
 @Configurable
 public final class Shooter {
-    public static double PARTY_MODE_VELOCITY = 1800;
     public static boolean MOTORS_REVERSED = true;
     public static boolean ENCODER_REVERSED = false;
     public static double TICKS_PER_REV = 28;
@@ -41,14 +41,20 @@ public final class Shooter {
     public static double MIN_POWER = 0.0;
 
 
-    public static double VELOCITY_TOLERANCE = 100; // TODO: tune
+    public static double VELOCITY_TOLERANCE = 100;
     public static double SPINUP_RAMP_PER_SEC = 1.5;
 
     public static double SPINUP_START_RPM = 500;
 
     public static double SPINUP_DONE_FRACTION = 0.9;
 
+    public static double MANUAL_RPM = 6000;
+    /** Fixed shot (driver 2 right stick click): RPM and hood start here instead of being worked out, and the
+     *  d-pad trims (Robot.LIVE_RPM_TRIM / Robot.LIVE_HOOD_TRIM) move them. The turret still tracks. */
+    public static double FIXED_SHOT_RPM = 6000;
+
     public enum Mode { OFF, PIDF }
+    public enum Shot { SOLVER, MANUAL, FIXED_SHOT, UNDER_HIVE }
 
     private final DcMotorEx motor1, motor2;
     private final List<LynxModule> hubs;
@@ -59,6 +65,7 @@ public final class Shooter {
     private double targetVelocity = 0;
     private boolean shooting = false;
     private Mode mode = Mode.OFF;
+    private Shot shot = Shot.SOLVER;
     private double rpm = 0, power = 0, voltage = 12.0;
     private double rawVoltage = 12.0;
     private boolean powerFloor = false;
@@ -140,10 +147,31 @@ public final class Shooter {
     public void setTargetVelocity(double ticksPerSecond) { targetVelocity = Math.max(0, ticksPerSecond); }
     public void setTargetRpm(double motorRpm) { setTargetVelocity(motorRpm * TICKS_PER_REV / 60.0); }
 
+    public void solver(double ticksPerSecond) {
+        shot = Shot.SOLVER;
+        setTargetVelocity(ticksPerSecond);
+    }
+
+    public void manual(double rpmTrim) {
+        shot = Shot.MANUAL;
+        setTargetRpm(MANUAL_RPM + rpmTrim);
+    }
+
+    public void fixedShot(double rpmTrim) {
+        shot = Shot.FIXED_SHOT;
+        setTargetRpm(FIXED_SHOT_RPM + rpmTrim);
+    }
+
+    public void underHive() {
+        shot = Shot.UNDER_HIVE;
+        setTargetRpm(ShooterConstants.UNDER_HIVE_RPM);
+    }
+
+    public Shot shot() { return shot; }
+
     public void setShooting(boolean shooting) { this.shooting = shooting; }
-    /** On = the motor power never goes below MIN_POWER. Robot.startTeleOpDrive() turns it on. */
     public void setPowerFloor(boolean on) { powerFloor = on; }
-    public void partyMode() { setTargetVelocity(PARTY_MODE_VELOCITY); }
+
     public void stop() {
         targetVelocity = 0;
         mode = Mode.OFF;

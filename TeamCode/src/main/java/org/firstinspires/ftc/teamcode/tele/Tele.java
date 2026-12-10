@@ -126,9 +126,9 @@ public class Tele extends CommandOpMode {
      * LT / RT = turret offset for this alliance, 1 deg a press (LT = counter-clockwise); LB / RB = the same, 3 deg a
      * press (LB = counter-clockwise); BACK = all trims to 0;
      * LEFT STICK CLICK = turret straight forward on / off; START = manual mode on / off;
-     * RIGHT STICK CLICK = fixed shot on / off (RPM / hood from Robot.FIXED_SHOT_RPM / HOOD + the d-pad trims, turret
+     * RIGHT STICK CLICK = fixed shot on / off (RPM / hood from Shooter.FIXED_SHOT_RPM / Hood.FIXED_SHOT_POS + the d-pad trims, turret
      * still tracks). A / B / X / Y are free.
-     * Manual mode runs Robot.MANUAL_RPM and Robot.MANUAL_HOOD with the turret straight forward.
+     * Manual mode runs Shooter.MANUAL_RPM and Hood.MANUAL_POS with the turret straight forward.
      */
     private void driver2(double dt) {
         if (gp2.dpad_up.isRisingEdge()) Robot.LIVE_RPM_TRIM += RPM_TRIM_STEP;

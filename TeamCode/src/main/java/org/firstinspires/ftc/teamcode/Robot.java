@@ -45,10 +45,6 @@ public final class Robot {
     public static boolean TURRET_ALL_SERVOS = true; // TODO delete (quad turret)
     public static double LIVE_RPM_TRIM = 10;
     public static double LIVE_HOOD_TRIM = 0;
-    public static double MANUAL_RPM = 6000, MANUAL_HOOD = 0.435;
-    /** Fixed shot (driver 2 right stick click): RPM and hood start here instead of being worked out, and the
-     *  d-pad trims (LIVE_RPM_TRIM / LIVE_HOOD_TRIM) move them. The turret still tracks. */
-    public static double FIXED_SHOT_RPM = 6000, FIXED_SHOT_HOOD = 0.435;
     public static double RESET_X = 9, RESET_Y = 9, RESET_HEADING_DEG = 90;
 
     public final Alliance alliance;
@@ -187,8 +183,8 @@ public final class Robot {
 
         if (manual) {
             underHive = false;
-            shooter.setTargetRpm(MANUAL_RPM + LIVE_RPM_TRIM);
-            hood.setPosition(MANUAL_HOOD + LIVE_HOOD_TRIM);
+            shooter.manual(LIVE_RPM_TRIM);
+            hood.manual(LIVE_HOOD_TRIM);
             turret.setPositionAll(solveTurret(0.0, 0.0));
             return;
         }
@@ -202,8 +198,8 @@ public final class Robot {
             if (fixedShot) {
                 applyFixedShot();
             } else {
-                shooter.setTargetRpm(ShooterConstants.UNDER_HIVE_RPM);
-                hood.setLaunchAngle(ShooterConstants.UNDER_HIVE_LAUNCH_DEG);
+                shooter.underHive();
+                hood.underHive();
             }
             double bearingDeg = Math.toDegrees(robotToGoal.theta() - currPose.heading());
             // TODO delete: -> setPosition
@@ -237,7 +233,7 @@ public final class Robot {
         } else {
             double tps = result[0];
             if (tps > 0) tps = Math.max(0, tps + LIVE_RPM_TRIM * Shooter.TICKS_PER_REV / 60.0);
-            shooter.setTargetVelocity(tps);
+            shooter.solver(tps);
             if (!Double.isNaN(result[1])) hood.setPosition(result[1] + LIVE_HOOD_TRIM);
         }
 
@@ -276,13 +272,13 @@ public final class Robot {
         manual = on;
     }
 
-    // ---- Fixed shot: RPM and hood from FIXED_SHOT_RPM / FIXED_SHOT_HOOD + the live trims, turret still tracks ----
+    // ---- Fixed shot: RPM and hood from Shooter.FIXED_SHOT_RPM / Hood.FIXED_SHOT_POS + the live trims, turret still tracks ----
     private boolean fixedShot = false;
     public boolean isFixedShot() { return fixedShot; }
     public void setFixedShot(boolean on) { fixedShot = on; }
     private void applyFixedShot() {
-        shooter.setTargetRpm(FIXED_SHOT_RPM + LIVE_RPM_TRIM);
-        hood.setPosition(FIXED_SHOT_HOOD + LIVE_HOOD_TRIM);
+        shooter.fixedShot(LIVE_RPM_TRIM);
+        hood.fixedShot(LIVE_HOOD_TRIM);
     }
 
     // ---- Pose reset ------------------------------------------------------------------------------------------

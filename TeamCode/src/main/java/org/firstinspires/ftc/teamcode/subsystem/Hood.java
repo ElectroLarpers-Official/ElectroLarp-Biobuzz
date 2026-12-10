@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.teamcode.HardwareNames;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
+import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;
 
 @Configurable
 public final class Hood {
@@ -22,6 +23,8 @@ public final class Hood {
     /** Only send a new hood position when it moved more than this (servo units; 0.0005 is about one 1 us pulse
      *  step). Skips a hub write on most loops. */
     public static double WRITE_THRESHOLD = 0.0005;
+    public static double MANUAL_POS = 0.435;
+    public static double FIXED_SHOT_POS = 0.435;
     /** Null when HardwareNames.HOOD isn't in the robot config (the undershooter has no hood). */
     private final Servo hood;
     private double hoodPos;
@@ -50,5 +53,8 @@ public final class Hood {
             lastWritten = hoodPos;
         }
     }
+    public void manual(double trim) { setPosition(MANUAL_POS + trim); }
+    public void fixedShot(double trim) { setPosition(FIXED_SHOT_POS + trim); }
+    public void underHive() { setLaunchAngle(ShooterConstants.UNDER_HIVE_LAUNCH_DEG); }
     public double position() { return hoodPos; }
 }
