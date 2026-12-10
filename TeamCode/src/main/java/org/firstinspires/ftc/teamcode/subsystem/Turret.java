@@ -5,18 +5,16 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PwmControl;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.teamcode.HardwareNames;
+import org.firstinspires.ftc.teamcode.util.hardware.HwServo;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Configurable
 public final class Turret {
-    private final ServoImplEx turret;
+    private final HwServo turret;
     /** One Axon's position feedback wire (HardwareNames.TURRET_FEEDBACK), null if it isn't in the config. */
     private final AnalogInput feedback;
     private final List<String> missing = new ArrayList<>();
@@ -28,30 +26,16 @@ public final class Turret {
     public static boolean REVERSE_SERVO_1 = true;
     // turretServo1 direction, true = REVERSE.
 
-    private final Boolean[] appliedReverse = new Boolean[4];
-
     public Turret(HardwareMap hw) {
         feedback = hw.tryGet(AnalogInput.class, HardwareNames.TURRET_FEEDBACK); // optional: not in missing()
-        turret = hw.tryGet(ServoImplEx.class, HardwareNames.TURRET);
-        if (turret != null) {
-            turret.setPwmRange(new PwmControl.PwmRange(500, 2500));
-            turret.setDirection(direction(REVERSE_SERVO_1));
-            appliedReverse[0] = REVERSE_SERVO_1;
-            turret.setPosition(CENTER);
+        turret = HwServo.get(hw, HardwareNames.TURRET);
+        if (turret.isConnected()) {
+            turret.setPwmRange(500, 2500);
+            turret.setReversed(REVERSE_SERVO_1);
+            turret.writePosition(CENTER);
         } else {
             missing.add(HardwareNames.TURRET);
         }
-    }
-
-    private static Servo.Direction direction(boolean reversed) {
-        return reversed ? Servo.Direction.REVERSE : Servo.Direction.FORWARD;
-    }
-
-    private boolean applyDirection(ServoImplEx servo, int i, boolean reversed) {
-        if (servo == null || (appliedReverse[i] != null && appliedReverse[i] == reversed)) return false;
-        servo.setDirection(direction(reversed));
-        appliedReverse[i] = reversed;
-        return true;
     }
 
     public static Pose getTurretPose(Pose robotPose) {
@@ -71,7 +55,7 @@ public final class Turret {
         return Vector2D.polar(Math.hypot(dx, dy), Math.atan2(dy, dx));
     }
 
-    public boolean isConnected() { return turret != null; }
+    public boolean isConnected() { return turret.isConnected(); }
 
     /** True if the feedback wire (HardwareNames.TURRET_FEEDBACK) is in the config. */
     public boolean hasFeedback() { return feedback != null; }
@@ -86,10 +70,10 @@ public final class Turret {
     public List<String> missing() { return missing; }
 
     public void setPosition(double pos) {
-        if (turret == null) return;
-        boolean changed = applyDirection(turret, 0, REVERSE_SERVO_1);
+        if (!turret.isConnected()) return;
+        boolean changed = turret.setReversed(REVERSE_SERVO_1);
         if (changed || LAST_POSITION < 0 || Math.abs(pos - LAST_POSITION) > SERVO_THRESHOLD) {
-            turret.setPosition(pos);
+            turret.writePosition(pos);
             LAST_POSITION = pos;
         }
     }
@@ -105,11 +89,11 @@ public final class Turret {
     /** TEMPORARY: false = turretServo4 is not driven (PWM off, goes limp), one less write per loop. Read when Robot is
      *  built, so change it before INIT. */
     public static boolean USE_SERVO_4 = false;
-    // Only with Turret(hw, true) and only the ones in the config (null otherwise). Written by setPositionAll, never by
+    // Only with Turret(hw, true) and only the ones in the config (HwServo.none() otherwise). Written by setPositionAll, never by
     // setPosition. Separate fields, not a list, so setPositionAll writes them one after another without a loop.
-    private ServoImplEx turret2;
-    private ServoImplEx turret3;
-    private ServoImplEx turret4;
+    private HwServo turret2 = HwServo.none();
+    private HwServo turret3 = HwServo.none();
+    private HwServo turret4 = HwServo.none();
 
     /** With {@code fourServos}, also gets turretServo2-4 (each one in the config, the others go in missing()) and
      *  centers them. Drive all of them with setPositionAll; setPosition still only writes turretServo1. */
@@ -119,31 +103,28 @@ public final class Turret {
         turret2 = extraServo(hw, HardwareNames.TURRET_2, REVERSE_SERVO_2);
         turret3 = extraServo(hw, HardwareNames.TURRET_3, REVERSE_SERVO_3);
         turret4 = extraServo(hw, HardwareNames.TURRET_4, REVERSE_SERVO_4);
-        if (!USE_SERVO_4 && turret4 != null) {
-            turret4.setPwmDisable(); // limp, so it doesn't hold an old position against the others
-            turret4 = null;
+        if (!USE_SERVO_4 && turret4.isConnected()) {
+            turret4.setPwmEnabled(false); // limp, so it doesn't hold an old position against the others
+            turret4 = HwServo.none();
         }
-        if (turret2 != null) appliedReverse[1] = REVERSE_SERVO_2;
-        if (turret3 != null) appliedReverse[2] = REVERSE_SERVO_3;
-        if (turret4 != null) appliedReverse[3] = REVERSE_SERVO_4;
     }
 
-    /** Gets and centers one of turretServo2-4, or returns null (and records it as missing) if it isn't in the config. */
-    private ServoImplEx extraServo(HardwareMap hw, String name, boolean reversed) {
-        ServoImplEx servo = hw.tryGet(ServoImplEx.class, name);
-        if (servo == null) {
+    /** Gets and centers one of turretServo2-4, or returns HwServo.none() (and records it as missing) if it isn't in the config. */
+    private HwServo extraServo(HardwareMap hw, String name, boolean reversed) {
+        HwServo servo = HwServo.get(hw, name);
+        if (!servo.isConnected()) {
             missing.add(name);
-            return null;
+            return servo;
         }
-        servo.setPwmRange(new PwmControl.PwmRange(500, 2500)); // Axon MAX: full 355 deg travel over 500-2500 us
-        servo.setDirection(direction(reversed));
-        servo.setPosition(CENTER);
+        servo.setPwmRange(500, 2500); // Axon MAX: full 355 deg travel over 500-2500 us
+        servo.setReversed(reversed);
+        servo.writePosition(CENTER);
         return servo;
     }
 
     /** Turret servos found: turretServo1 plus any of turretServo2-4 from Turret(hw, true). */
     public int servoCount() {
-        return (turret != null ? 1 : 0) + (turret2 != null ? 1 : 0) + (turret3 != null ? 1 : 0) + (turret4 != null ? 1 : 0);
+        return (turret.isConnected() ? 1 : 0) + (turret2.isConnected() ? 1 : 0) + (turret3.isConnected() ? 1 : 0) + (turret4.isConnected() ? 1 : 0);
     }
 
     /** Backlash preload, servo units: the two 15T pinions are commanded this far apart in opposite directions, so
@@ -162,19 +143,19 @@ public final class Turret {
     /** Writes turretServo1 and turretServo2-4 (from Turret(hw, true)) with the same position. With Turret(hw) or
      *  Turret(hw, false) this is the same as setPosition. */
     public void setPositionAll(double pos) {
-        boolean changed = applyDirection(turret, 0, REVERSE_SERVO_1);
-        changed |= applyDirection(turret2, 1, REVERSE_SERVO_2);
-        changed |= applyDirection(turret3, 2, REVERSE_SERVO_3);
-        changed |= applyDirection(turret4, 3, REVERSE_SERVO_4);
+        boolean changed = turret.setReversed(REVERSE_SERVO_1);
+        changed |= turret2.setReversed(REVERSE_SERVO_2);
+        changed |= turret3.setReversed(REVERSE_SERVO_3);
+        changed |= turret4.setReversed(REVERSE_SERVO_4);
         // A Panels change to the preload is written straight away, not at the next turret move.
         changed |= turretFighting != appliedFighting || SERVO_3_PARTNER != appliedPartner;
         if (changed || LAST_POSITION < 0 || Math.abs(pos - LAST_POSITION) > SERVO_THRESHOLD) {
             // Servos on the same pinion get the same offset; the two pinions get opposite ones.
             double offset3 = SERVO_3_PARTNER == 1 ? turretFighting : SERVO_3_PARTNER == 2 ? -turretFighting : 0.0;
-            if (turret != null) turret.setPosition(pos + turretFighting);
-            if (turret2 != null) turret2.setPosition(pos - turretFighting);
-            if (turret3 != null) turret3.setPosition(pos + offset3);
-            if (turret4 != null) turret4.setPosition(pos - offset3);
+            turret.writePosition(pos + turretFighting);
+            turret2.writePosition(pos - turretFighting);
+            turret3.writePosition(pos + offset3);
+            turret4.writePosition(pos - offset3);
             LAST_POSITION = pos;
             appliedFighting = turretFighting;
             appliedPartner = SERVO_3_PARTNER;
@@ -188,14 +169,9 @@ public final class Turret {
         setEnabled(turret4, enabled);
     }
 
-    private void setEnabled(ServoImplEx servo, boolean enabled) {
-        if (servo == null) return;
-        if (enabled) {
-            servo.setPwmEnable();
-            if (LAST_POSITION >= 0) servo.setPosition(LAST_POSITION);
-        } else {
-            servo.setPwmDisable();
-        }
+    private void setEnabled(HwServo servo, boolean enabled) {
+        servo.setPwmEnabled(enabled);
+        if (enabled && LAST_POSITION >= 0) servo.writePosition(LAST_POSITION);
     }
     // ==== TODO delete: end quad turret ========================================================================
 

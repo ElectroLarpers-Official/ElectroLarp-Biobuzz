@@ -2,13 +2,11 @@ package org.firstinspires.ftc.teamcode.subsystem;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PwmControl;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.teamcode.HardwareNames;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;
+import org.firstinspires.ftc.teamcode.util.hardware.HwServo;
 
 @Configurable
 public final class Hood {
@@ -26,16 +24,15 @@ public final class Hood {
     public static double MANUAL_POS = 0.435;
     public static double FIXED_SHOT_POS = 0.435;
     /** Null when HardwareNames.HOOD isn't in the robot config (the undershooter has no hood). */
-    private final Servo hood;
+    private final HwServo hood;
     private double hoodPos;
-    private double lastWritten = Double.NaN;
 
     public Hood(HardwareMap hw) {
-        hood = hw.tryGet(Servo.class, HardwareNames.HOOD);
+        hood = HwServo.get(hw, HardwareNames.HOOD);
         // goBILDA servos cover 300 deg over 500-2500 us; the SDK default (600-2400 us) would give only 270 deg.
-        if (hood == null) return;
-        if (hood instanceof ServoImplEx) ((ServoImplEx) hood).setPwmRange(new PwmControl.PwmRange(500, 2500));
-        hood.setDirection(Servo.Direction.REVERSE);
+        if (!hood.isConnected()) return;
+        hood.setPwmRange(500, 2500);
+        hood.setReversed(true);
         setPosition(START_POS);
     }
 
@@ -47,11 +44,8 @@ public final class Hood {
     public void setPosition(double position) {
         hoodPos = Math.max(HOOD_MIN_POS, Math.min(HOOD_MAX_POS, position));
         // Fixed launch angle (no adjustable hood) or no hood servo configured: never move it.
-        if (hood == null || ShooterCalc.FIXED_LAUNCH) return;
-        if (Double.isNaN(lastWritten) || Math.abs(hoodPos - lastWritten) > WRITE_THRESHOLD) {
-            hood.setPosition(hoodPos);
-            lastWritten = hoodPos;
-        }
+        if (ShooterCalc.FIXED_LAUNCH) return;
+        hood.setPosition(hoodPos, WRITE_THRESHOLD);
     }
     public void manual(double trim) { setPosition(MANUAL_POS + trim); }
     public void fixedShot(double trim) { setPosition(FIXED_SHOT_POS + trim); }

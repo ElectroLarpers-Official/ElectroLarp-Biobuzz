@@ -1,12 +1,10 @@
 package org.firstinspires.ftc.teamcode.subsystem;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.HardwareNames;
-import org.firstinspires.ftc.teamcode.util.hardware.CachedMotor;
+import org.firstinspires.ftc.teamcode.util.hardware.HwMotor;
 
 
 @Configurable
@@ -29,24 +27,20 @@ public final class Intake {
         OFF
     }
 
-    private final CachedMotor motor;
-    private final CachedMotor transferMotor;
+    private final HwMotor motor;
+    private final HwMotor transferMotor;
     private IntakeState state = IntakeState.OFF;
 
     public Intake(HardwareMap hw) {
-        motor = new CachedMotor(hw, HardwareNames.INTAKE);
-        motor.setDirection(REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
-        if (hw.tryGet(DcMotorEx.class, HardwareNames.TRANSFER) != null) {
-            transferMotor = new CachedMotor(hw, HardwareNames.TRANSFER);
-            transferMotor.setDirection(TRANSFER_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
-        } else {
-            transferMotor = null;
-        }
+        motor = HwMotor.get(hw, HardwareNames.INTAKE);
+        motor.setReversed(REVERSED);
+        transferMotor = HwMotor.get(hw, HardwareNames.TRANSFER);
+        transferMotor.setReversed(TRANSFER_REVERSED);
     }
 
     private void setPower(double power) {
         motor.setPower(power);
-        if (transferMotor != null) transferMotor.setPower(power);
+        transferMotor.setPower(power);
     }
 
     public void on() {
@@ -84,6 +78,6 @@ public final class Intake {
     }
 
     public boolean hasTransferMotor() {
-        return transferMotor != null;
+        return transferMotor.isConnected();
     }
 }
