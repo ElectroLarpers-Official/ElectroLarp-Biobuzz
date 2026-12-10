@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
-import org.firstinspires.ftc.teamcode.util.TeleTelemetry;
+import org.firstinspires.ftc.teamcode.util.telemetry.tele.TeleTelemetry;
 import org.firstinspires.ftc.teamcode.util.input.FloatSupplier;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
@@ -20,7 +20,6 @@ public class Tele extends CommandOpMode {
     public static double RPM_TRIM_STEP = 25, HOOD_TRIM_STEP = 0.005, TURRET_TRIM_STEP_DEG = 1;
     /** Driver 2's bumpers move the turret offset by this much per press, degrees (the triggers: TURRET_TRIM_STEP_DEG). */
     public static double TURRET_TRIM_BIG_STEP_DEG = 3;
-    public static double MANUAL_STICK_DEADBAND = 0.05;
     public static double TELEMETRY_PERIOD_MS = 100;
 
     private final Alliance a;
@@ -56,14 +55,14 @@ public class Tele extends CommandOpMode {
         gp2.right_trigger_button(FloatSupplier::isPress);
 
 
-        tele = new TeleTelemetry(telemetry, robot, a);
+        tele = TeleTelemetry.create(telemetry, robot, a);
         schedule(infinite(() -> {
             // Pose, then the RevAmped arcade drive (writes the motors), then aiming and the shooter.
             robot.update(gamepad1);
             long now = System.nanoTime();
             if ((now - lastTelemetryNanos) / 1e6 >= TELEMETRY_PERIOD_MS) {
                 lastTelemetryNanos = now;
-                tele.update(turretOffset()); //TODO turn off later
+                tele.update(turretOffset());
             }
         }));
     }
@@ -71,12 +70,7 @@ public class Tele extends CommandOpMode {
     @Override
     public void initializeLoop() {
         gp1.update();
-        telemetry.addData("Alliance", a);
-        telemetry.addData("Pose", TeleTelemetry.poseText(robot.follower.pose()));
-        telemetry.addData("Pose source", poseFromAuto ? "last auto" : "START_X/Y");
-        telemetry.addData("Not connected (skipped)", notConnected());
-        telemetry.addLine("Ready");
-        telemetry.update();
+        tele.init(poseFromAuto, notConnected());
     }
 
     @Override
@@ -115,7 +109,7 @@ public class Tele extends CommandOpMode {
         if (gp1.left_trigger_button.isRisingEdge()) robot.intake.on();
         if (gp1.left_trigger_button.isFallingEdge()) robot.intake.off();
 
-        // Right trigger held = shoot. Robot starts the feed when its feed gate is open (Robot.FEED_GATE: the robot
+        // Right trigger held = shoot. Robot starts the feed when its feed gate is open (FeedGate.FEED_GATE: the robot
         // slow enough and the turret caught up), so the trigger can be held on the way in.
         robot.setShootRequested(gp1.right_trigger_button.isTrue());
 
@@ -131,9 +125,10 @@ public class Tele extends CommandOpMode {
      * Driver 2: d-pad up / down = RPM trim; d-pad right / left = hood trim (right = steeper);
      * LT / RT = turret offset for this alliance, 1 deg a press (LT = counter-clockwise); LB / RB = the same, 3 deg a
      * press (LB = counter-clockwise); BACK = all trims to 0;
-     * LEFT STICK CLICK (or A outside manual) = turret straight forward on / off; X = manual mode on / off;
-     * Y = pose reset to the second spot (Robot.RESET_2_X / Y / HEADING_DEG, the same spot on both alliances).
-     * Manual mode runs Robot.MANUAL_RPM and Robot.MANUAL_HOOD, and right stick X turns the turret.
+     * LEFT STICK CLICK = turret straight forward on / off; START = manual mode on / off;
+     * RIGHT STICK CLICK = fixed shot on / off (RPM / hood from Robot.FIXED_SHOT_RPM / HOOD + the d-pad trims, turret
+     * still tracks). A / B / X / Y are free.
+     * Manual mode runs Robot.MANUAL_RPM and Robot.MANUAL_HOOD with the turret straight forward.
      */
     private void driver2(double dt) {
         if (gp2.dpad_up.isRisingEdge()) Robot.LIVE_RPM_TRIM += RPM_TRIM_STEP;
@@ -150,26 +145,17 @@ public class Tele extends CommandOpMode {
             setTurretOffset(0);
             gamepad2.rumble(200);
         }
-        boolean forwardToggle = gp2.left_stick_button.isRisingEdge()
-                || (!robot.isManual() && gp2.a.isRisingEdge());   // A = easy turret forward / tracking toggle
-        if (forwardToggle) {
+        if (gp2.left_stick_button.isRisingEdge()) {   // LEFT STICK CLICK: turret forward <-> tracking
             robot.setTurretForward(!robot.isTurretForward());
             gamepad2.rumble(robot.isTurretForward() ? 500 : 200);
         }
-        if (gp2.y.isRisingEdge()) {   // Y: pose reset to the second spot (Robot.RESET_2_X / Y / HEADING_DEG)
-            robot.resetPose2();
-            gamepad2.rumble(200);
+        if (gp2.right_stick_button.isRisingEdge()) {   // RIGHT STICK CLICK: fixed shot <-> worked-out RPM / hood
+            robot.setFixedShot(!robot.isFixedShot());
+            gamepad2.rumble(robot.isFixedShot() ? 500 : 200);
         }
-        if (gp2.x.isRisingEdge()) {   // X: manual <-> normal
+        if (gp2.start.isRisingEdge()) {   // START: manual <-> normal
             robot.setManual(!robot.isManual());
             gamepad2.rumble(robot.isManual() ? 500 : 200);
-        }
-
-        if (!robot.isManual()) return;
-        double stick = gp2.right_stick_x.getVal();
-        if (Math.abs(stick) > MANUAL_STICK_DEADBAND) {
-            // stick right = turret clockwise (negative angle)
-            robot.nudgeManualTurret(-stick * Robot.MANUAL_TURRET_RATE_DEG_S * dt);
         }
     }
 

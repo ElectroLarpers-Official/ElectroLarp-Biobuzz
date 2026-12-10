@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.auto.paths.OneTipPaths;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
+import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 
 @Configurable
 public class OneTip extends CommandOpMode {
@@ -23,6 +24,7 @@ public class OneTip extends CommandOpMode {
     Robot robot;
     boolean started = false;
     private Command autoRoutine;
+    private AutoTelemetry autoTelemetry;
 
     public OneTip(Alliance a) {
         this.a = a;
@@ -32,20 +34,21 @@ public class OneTip extends CommandOpMode {
     public void initialize() {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
+        SmartPathing.apply();
         robot.follower.setPose(OneTipPaths.startPose(a));
         robot.follower.update();
+        autoTelemetry = AutoTelemetry.create(telemetry, robot, a, null, true);
     }
 
     @Override
     public void initializeLoop() {
-        telemetry.addData("Alliance", a);
-        telemetry.addData("Pose", robot.follower.pose());
-        telemetry.update();
+        autoTelemetry.init();
     }
 
     @Override
     public void onStart() {
         started = true;
+        SmartPathing.startAutoClock(robot.follower);
         autoRoutine = routine();
         Scheduler.schedule(infinite(robot::update), infinite(this::holdRpm), autoRoutine);
     }
@@ -57,6 +60,7 @@ public class OneTip extends CommandOpMode {
     @Override
     public void execute() {
         Scheduler.execute();
+        autoTelemetry.update();
     }
 
     @Override

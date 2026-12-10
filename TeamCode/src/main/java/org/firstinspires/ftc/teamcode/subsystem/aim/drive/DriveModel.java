@@ -6,7 +6,7 @@ import com.bylazar.configurables.annotations.Configurable;
  * Drive model (TeleOp only): works out where the robot will be, and how fast it will be going, a short time from
  * now, from its measured velocity and the command the drivetrain just sent to the wheels. Robot uses it so the
  * turret aims for the velocity the robot will have when the ball leaves, and so the feed starts at the right
- * moment (Robot.FEED_GATE). It replaced the stick blend (StickLead) on 2026-11-29.
+ * moment (FeedGate.FEED_GATE). It replaced the stick blend (StickLead) on 2026-11-29.
  *
  * <p>The model, per axis in the robot's own frame (forward, strafe):
  * <pre>

@@ -16,10 +16,11 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.table.HiveCell;
 import org.firstinspires.ftc.teamcode.subsystem.aim.table.TunedShotTable;
 import org.firstinspires.ftc.teamcode.tele.Tele;
-import org.firstinspires.ftc.teamcode.util.TeleTelemetry;
+import org.firstinspires.ftc.teamcode.util.telemetry.tele.TeleTelemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
+import org.firstinspires.ftc.teamcode.subsystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.util.input.FloatSupplier;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
@@ -169,7 +170,7 @@ public class    ShotPointTuner extends CommandOpMode {
         // Y held 0.5 s: heading reset (robot facing up the field, +y). x and y are kept.
         if (robot.headingResetButton(gp1.y.isTrue())) {
             gamepad1.rumble(200);
-            message = String.format(Locale.US, "Heading reset to %.0f deg", Robot.HEADING_RESET_DEG);
+            message = String.format(Locale.US, "Heading reset to %.0f deg", Drivetrain.HEADING_RESET_DEG);
         }
 
         if (gp1.a.isRisingEdge()) save();

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.util;
+package org.firstinspires.ftc.teamcode.util.telemetry.logging;
 
 import com.bylazar.configurables.annotations.Configurable;
 

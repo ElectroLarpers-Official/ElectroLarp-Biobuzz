@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.auto.paths.ThreeTipClosePaths;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
+import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 
 @Configurable
 public class ThreeTipClose extends CommandOpMode {
@@ -26,6 +27,7 @@ public class ThreeTipClose extends CommandOpMode {
     Robot robot;
     boolean started = false;
     private Command autoRoutine;
+    private AutoTelemetry autoTelemetry;
 
     public ThreeTipClose(Alliance a) {
         this.a = a;
@@ -39,13 +41,12 @@ public class ThreeTipClose extends CommandOpMode {
         robot.follower.setPose(ThreeTipClosePaths.startPose(a));
         robot.follower.update();
         robot.flower(false);
+        autoTelemetry = AutoTelemetry.create(telemetry, robot, a, null, false);
     }
 
     @Override
     public void initializeLoop() {
-        telemetry.addData("Alliance", a);
-        telemetry.addData("Pose", robot.follower.pose());
-        telemetry.update();
+        autoTelemetry.init();
         robot.flower.update();
     }
 
@@ -60,12 +61,7 @@ public class ThreeTipClose extends CommandOpMode {
     public void execute() {
         robot.update();
         Scheduler.execute();
-        telemetry.addData("Pose x", robot.follower.pose().x());
-        telemetry.addData("Pose y", robot.follower.pose().y());
-        telemetry.addData("Heading deg", Math.toDegrees(robot.follower.pose().heading()));
-        telemetry.addData("Busy", robot.follower.isBusy());
-        telemetry.addData("Shooter RPM", "%.0f actual / %.0f target", robot.shooter.rpm(), robot.shooter.targetRpm());
-        telemetry.update();
+        autoTelemetry.update();
     }
 
     @Override

@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
+import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 
 @Configurable
 public class Close extends CommandOpMode {
@@ -40,6 +41,8 @@ public class Close extends CommandOpMode {
     // private enum ShooterStage { OPENING, FLOWER, FINAL }
     // private ShooterStage shooterStage = ShooterStage.OPENING;
     private Command autoRoutine;
+    private AutoChoices choices;
+    private AutoTelemetry autoTelemetry;
 
     public Close(Alliance a) {this.a = a;
 
@@ -49,18 +52,20 @@ public class Close extends CommandOpMode {
     public void initialize() {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
+        SmartPathing.apply();
         robot.setTurretOffsetOverride(INITIAL_TURRET_OFFSET_DEG);
         robot.follower.setPose(ClosePaths.startPose(a));
         robot.follower.update();
 
         robot.flower(false);
+        choices = new AutoChoices(gamepad1);
+        autoTelemetry = AutoTelemetry.create(telemetry, robot, a, choices, true);
     }
 
     @Override
     public void initializeLoop() {
-        telemetry.addData("Alliance", a);
-        telemetry.addData("Pose", robot.follower.pose());
-        telemetry.update();
+        choices.update();
+        autoTelemetry.init();
         robot.flower.update();
     }
 
@@ -68,31 +73,19 @@ public class Close extends CommandOpMode {
     public void onStart() {
         // shooterStage = ShooterStage.OPENING;
         started = true;
+        SmartPathing.startAutoClock(robot.follower);
         autoRoutine = routine();
         Scheduler.schedule(autoRoutine);
     }
 
     @Override
     public void execute() {
+        SmartPathing.apply();
         robot.update();
         // robot.shooter.setTargetRpm(targetRpm());
         // robot.shooter.update();
         Scheduler.execute();
-        telemetry.addData("Pose x", robot.follower.pose().x());
-        telemetry.addData("Pose y", robot.follower.pose().y());
-        telemetry.addData("Heading deg", Math.toDegrees(robot.follower.pose().heading()));
-        telemetry.addData("Following", robot.follower.following());
-        telemetry.addData("Busy", robot.follower.isBusy());
-        telemetry.addData("Vel x", robot.follower.velocity().vx);
-        telemetry.addData("Vel y", robot.follower.velocity().vy);
-        telemetry.addData("Shooter RPM", "%.0f actual / %.0f target", robot.shooter.rpm(), robot.shooter.targetRpm());
-        Double fixedAngle = robot.fixedTurretAngleDeg();
-        telemetry.addData("Turret target", fixedAngle == null ? "Tracking (pre-intake)"
-                : String.format("Fixed %.1f deg", fixedAngle));
-        telemetry.addData("Turret command", "%.1f deg%s", TurretCalc.commandDeg(),
-                TurretCalc.outOfRange() ? " (at travel limit)" : "");
-        telemetry.addData("Turret servos", robot.turret.servoCount());
-        telemetry.update();
+        autoTelemetry.update();
     }
 
     // private double targetRpm() {
@@ -114,6 +107,14 @@ public class Close extends CommandOpMode {
     }
 
     private Command routine() {
+        // Partner-agreed route (INIT toggles). Skipping the corner drops only its two paths; every wait stays.
+        boolean skipCorner = choices.skipCorner();
+        boolean laneB = choices.laneB();
+        Command prepLoading = skipCorner ? instant(() -> {}) : follow(robot.follower,ClosePaths.prepLoading(a),true,1.0);
+        Command intakeLoading = skipCorner ? instant(() -> {}) : follow(robot.follower, ClosePaths.intakeLoading(a), false,0.8);
+        Command goNearFlower = skipCorner || laneB
+                ? follow(robot.follower, ClosePaths.goNearFlower(a, skipCorner, laneB), false)
+                : follow(robot.follower, ClosePaths.goNearFlower(a, instant(() -> robot.flower.setDown(true))), false);
         return sequential(
                 instant(()->robot.flower(false)),
                 follow(robot.follower,ClosePaths.preload(a),true,1.0),
@@ -122,16 +123,16 @@ public class Close extends CommandOpMode {
                 waitMs(500),
                 instant(()->robot.latch.close()),
                 sequential(robot.intake::on),
-                follow(robot.follower,ClosePaths.prepLoading(a),true,1.0),
+                prepLoading,
                 waitMs(200),
-                follow(robot.follower, ClosePaths.intakeLoading(a), false,0.8),
+                intakeLoading,
                 instant(() -> robot.setFixedTurretAngle(POST_INTAKE_TURRET_ANGLE_DEG)),
                 waitMs(1000),
                 // instant(() -> shooterStage = ShooterStage.FLOWER),
                //shootCycle(),
                 instant(()->robot.latch.close()),                sequential(robot.intake::on),
                 instant(()->robot.flower.setDown(true)),
-                follow(robot.follower, ClosePaths.goNearFlower(a, instant(() -> robot.flower.setDown(true))), false),
+                goNearFlower,
                 //shootCycle(),
                 sequential(robot.intake::on),
                 follow(robot.follower, ClosePaths.approachFlower(a), true, 0.7),

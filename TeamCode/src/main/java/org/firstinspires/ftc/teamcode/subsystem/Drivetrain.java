@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystem;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -31,6 +32,9 @@ public final class Drivetrain {
     public static double RED_FORWARD_OFFSET_DEG = 0;
     public static double BLUE_FORWARD_OFFSET_DEG = 180;
 
+    public static double HEADING_RESET_DEG = 90;
+    public static double HEADING_RESET_HOLD_S = 0.5;
+
     private final PulseFollower follower;
     private final Alliance alliance;
     private final DcMotorEx leftFront;
@@ -43,6 +47,8 @@ public final class Drivetrain {
     private double sentLf, sentLr, sentRf, sentRr;
     private String dbgRobotVel = "", dbgVoltage = "";
     private double dbgS = Double.NaN, dbgAlpha = Double.NaN, dbgG = Double.NaN, dbgLambda = Double.NaN;
+    private long headingResetHoldNanos = 0;
+    private boolean headingResetHoldDone = false;
 
     public Drivetrain(HardwareMap hardwareMap, PulseFollower follower, Alliance alliance) {
         this.follower = follower;
@@ -242,5 +248,24 @@ public final class Drivetrain {
         telemetry.addData("alpha", dbgAlpha);
         telemetry.addData("g", dbgG);
         telemetry.addData("lambda", dbgLambda);
+    }
+
+    public void resetHeading() {
+        Pose pose = follower.pose();
+        follower.setPose(new Pose(pose.x(), pose.y(), Math.toRadians(HEADING_RESET_DEG)));
+    }
+
+    public boolean headingResetButton(boolean pressed) {
+        if (!pressed) {
+            headingResetHoldNanos = 0;
+            headingResetHoldDone = false;
+            return false;
+        }
+        long now = System.nanoTime();
+        if (headingResetHoldNanos == 0) headingResetHoldNanos = now;
+        if (headingResetHoldDone || (now - headingResetHoldNanos) / 1e9 < HEADING_RESET_HOLD_S) return false;
+        headingResetHoldDone = true;
+        resetHeading();
+        return true;
     }
 }
