@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Message filter for .github/workflows/fix-commit-messages.yml (git filter-branch --msg-filter).
 # Reads a commit message on stdin and prints it back. If .githooks/commit-msg refuses it, the
-# subject gets a "D<day> <Regular|Home> Meet:" prefix: the last good commit's day (+1 if this
-# commit is on a later date, same as the hook), and the commit's own Regular/Home if it typed
-# one, else the last commit's. Merge commits are left alone.
+# subject gets a "D<day>:" prefix: the highest day in the history behind it (+1 if this commit is
+# on a later date, same as the hook). Merge commits are left alone.
 #
 # $1 = this commit's parent in the already fixed history
 
@@ -20,7 +19,10 @@ if [ "$(git rev-list --parents -n1 "$GIT_COMMIT" | wc -w)" -gt 2 ] ||
   exit 0
 fi
 
-last_line=$(git log --first-parent --format='%ad %s' --date=short -n 300 "$parent" | grep -Em1 '^[0-9-]+ D[0-9]+ (Regular|Home) Meet: [^ ]')
+last_line=$(git log --format='%ad %s' --date=short -n 300 "$parent" |
+  grep -E '^[0-9-]+ D[0-9]+: [^ ]' |
+  awk '{ d = $2; sub(/^D/, "", d); sub(/:$/, "", d); print (d + 0), $0 }' |
+  sort -k1,1nr -s | head -n1 | cut -d' ' -f2-)
 if [ -z "$last_line" ]; then
   cat "$msg"
   exit 0
@@ -28,22 +30,14 @@ fi
 last_date=${last_line%% *}
 last_subject=${last_line#* }
 day=${last_subject#D}
-day=$((10#${day%% *}))
+day=$((10#${day%%:*}))
 [ "$date" != "$last_date" ] && day=$((day + 1))
 
-last_type=${last_subject#D* }
-last_type=${last_type%% *}
-
 first=$(head -n1 "$msg")
-case "$(printf '%s' "$first" | grep -ioE '^d[0-9]*[[:space:]]*(regular|home)' | grep -ioE 'regular|home' | tr '[:upper:]' '[:lower:]')" in
-  regular) type=Regular ;;
-  home) type=Home ;;
-  *) type=$last_type ;;
-esac
 
-# Drop a wrong/half-typed prefix ("D12 Home Meet:", "d13 meet") so it isn't doubled up
-subject=$(printf '%s\n' "$first" | sed -E 's/^[Dd][0-9]+[[:space:]]*([A-Za-z]+[[:space:]]+)?[Mm]eet[[:space:]]*:?[[:space:]]*//')
+# Drop a wrong/half-typed prefix ("D12:", "d13", "D12 Home Meet:") so it isn't doubled up
+subject=$(printf '%s\n' "$first" | sed -E 's/^[Dd][0-9]+[[:space:]]*(([A-Za-z]+[[:space:]]+)?[Mm]eet)?[[:space:]]*:?[[:space:]]*//')
 [ -z "$subject" ] && subject=$first
 
-printf 'D%s %s Meet: %s\n' "$day" "$type" "$subject"
+printf 'D%02d: %s\n' "$day" "$subject"
 tail -n +2 "$msg"

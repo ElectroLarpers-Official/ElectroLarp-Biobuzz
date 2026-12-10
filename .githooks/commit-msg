@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Commit message check: D<day> <Regular|Home> Meet: <what changed>
+# Commit message check: D<day>: <what changed>
 #   - day goes up by 1 when the date changed since the last D commit (past 12 am), else stays the same
+#   - the last D commit is the highest day in the history behind this commit, so merges that put an
+#     older local branch first can't send the counter backwards
 #   - merges are allowed (including plain `git pull` merges)
 #
 # Setup, once per clone:  git config core.hooksPath .githooks
@@ -27,8 +29,8 @@ fail() {
   echo "" >&2
   echo "Bad commit message: $1" >&2
   echo "  Message: $subject" >&2
-  echo "  Format:  D<day> <Regular|Home> Meet: <what changed>" >&2
-  echo "  Example: D10 Regular Meet: fix mirroring" >&2
+  echo "  Format:  D<day>: <what changed>" >&2
+  echo "  Example: D38: fix mirroring" >&2
   [ -n "$2" ] && echo "$2" >&2
   echo "" >&2
   exit 1
@@ -38,19 +40,22 @@ if [ "$is_merge" = 1 ]; then
   exit 0
 fi
 
-if ! printf '%s\n' "$subject" | grep -Eq '^D[0-9]+ (Regular|Home) Meet: [^ ]'; then
+if ! printf '%s\n' "$subject" | grep -Eq '^D[0-9]+: [^ ]'; then
   fail "doesn't match the team format."
 fi
 
 day=${subject#D}
-day=${day%% *}
+day=${day%%:*}
 
-last_line=$(git log --first-parent --format='%ad %s' --date=short -n 300 "$base" 2>/dev/null | grep -Em1 '^[0-9-]+ D[0-9]+ ')
+last_line=$(git log --format='%ad %s' --date=short -n 300 "$base" 2>/dev/null |
+  grep -E '^[0-9-]+ D[0-9]+: ' |
+  awk '{ d = $2; sub(/^D/, "", d); sub(/:$/, "", d); print (d + 0), $0 }' |
+  sort -k1,1nr -s | head -n1 | cut -d' ' -f2-)
 if [ -n "$last_line" ]; then
   last_date=${last_line%% *}
   last_subject=${last_line#* }
   last=${last_subject#D}
-  last=${last%% *}
+  last=${last%%:*}
   if [ "$today" = "$last_date" ]; then
     want=$((10#$last))
     why="same date as the last D commit ($last_date), so same day"

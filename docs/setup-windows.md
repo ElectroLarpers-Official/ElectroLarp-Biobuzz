@@ -3,7 +3,7 @@
 We now check commit messages automatically. Every commit has to look like this:
 
 ```
-D11 Regular Meet: what you changed
+D38: what you changed
 ```
 
 Bad messages get refused when you commit, and bad pushes get a red X on GitHub (and you get an email). Do the setup below **once** on your Windows laptop.
@@ -76,29 +76,28 @@ Done. You never have to do this again on this laptop.
 
 ## Commit message format
 
-`D[day] [Regular or Home] Meet: [what changed]`
+`D[day]: [what changed]`
 
 - **Day**: look at the last commit's number (`git log --oneline -5`)
-  - same date as the last commit → **same number** (last was D11 → D11)
-  - later date (its past 12 am since the last commit) → **last number + 1** (last was D11 → D12)
+  - same date as the last commit → **same number** (last was D38 → D38)
+  - later date (its past 12 am since the last commit) → **last number + 1** (last was D38 → D39)
   - anything else gets refused
-- **Regular** = normal team meeting, **Home** = working from home
 
 Examples:
 ```
-D11 Regular Meet: fix turret offset
-D12 Home Meet: add close paths
+D38: fix turret offset
+D39: add close paths
 ```
 
 ## If your commit gets refused
 Nothing was committed, just commit again with a fixed message:
 ```powershell
-git commit -m "D11 Regular Meet: what you changed"
+git commit -m "D38: what you changed"
 ```
 
 Already committed with a bad message but didnt push yet:
 ```powershell
-git commit --amend -m "D11 Regular Meet: what you changed"
+git commit --amend -m "D38: what you changed"
 ```
 
 ## Android Studio rules

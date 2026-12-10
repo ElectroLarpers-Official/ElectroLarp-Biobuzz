@@ -42,45 +42,41 @@ In Android Studio's **Git → Update Project** dialog, either **Rebase** or **Me
 
 ## Commit Message Format
 
-Format: `D[day] [Regular or Home] Meet: [what changed]`
+Format: `D[day]: [what changed]`
 
-Example: `D10 Regular Meet: fix mirroring`
+Example: `D38: fix mirroring`
 
 ### Day
-Day counter, allows to easily navigate changes and roll back if needed. It goes by date, look at the last commit's number:
-- same date as the last commit → **same number** (last was D10 today → D10)
-- later date, its past 12 am since the last commit → **last number + 1** (last was D10 yesterday → D11)
+Day counter, allows to easily navigate changes and roll back if needed. It goes by date, look at the highest number in the history:
+- same date as the last commit → **same number** (last was D38 today → D38)
+- later date, its past 12 am since the last commit → **last number + 1** (last was D38 yesterday → D39)
 
-So working past midnight means the next commit goes up a day. Anything else (skipping, going backwards, going up twice on the same date) gets refused. Check the last number with:
+So working past midnight means the next commit goes up a day. Anything else (skipping, going backwards, going up twice on the same date) gets refused. After a merge pull the check uses the highest day from either side, so an old local branch can't drag the counter back. Check the last number with:
 ```bash
 git log --oneline -5
 ```
 
-### Type of Meet
-- **Regular** - normal team meeting
-- **Home** - working from home
-
 ### Examples
 ```
-D10 Regular Meet: fix mirroring
-D10 Regular Meet: add 3D interpolator with tuned shot points
-D11 Home Meet: add panels logging
+D38: fix mirroring
+D38: add 3D interpolator with tuned shot points
+D39: add panels logging
 ```
 
 ### What gets checked
-The hook (`.githooks/commit-msg`) checks every commit you make, and GitHub Actions (`.github/workflows/commit-messages.yml`) checks every push to `Biobuzz` with the same script. GitHub cant actually block a push on our plan, so a bad push still goes through but gets a red X and the person who pushed gets an email. Then `.github/workflows/fix-commit-messages.yml` fixes it: bad messages get the last good commit's `D<day> <Regular|Home> Meet:` in front and `Biobuzz` gets force-pushed (same code, only messages change). The commit ids change when that happens. Pulling with rebase (`git pull --rebase`) handles it cleanly. A merge pull brings the old bad commit back for a moment, but the workflow fixes it again on your push. Dont skip the hook with `--no-verify`.
+The hook (`.githooks/commit-msg`) checks every commit you make, and GitHub Actions (`.github/workflows/commit-messages.yml`) checks every push to `Biobuzz` with the same script. GitHub cant actually block a push on our plan, so a bad push still goes through but gets a red X and the person who pushed gets an email. Then `.github/workflows/fix-commit-messages.yml` fixes it: bad messages get the right `D<day>:` in front and `Biobuzz` gets force-pushed (same code, only messages change). The commit ids change when that happens. Pulling with rebase (`git pull --rebase`) handles it cleanly. A merge pull brings the old bad commit back for a moment, but the workflow fixes it again on your push. Dont skip the hook with `--no-verify`.
 
 Merges are fine (plain `git pull` merges, Pedro updates, merge conflict commits), they dont need the format.
 
 ### If your commit gets refused
 Bad message, the commit wasnt made, just run it again with a fixed message:
 ```bash
-git commit -m "D11 Regular Meet: what you changed"
+git commit -m "D38: what you changed"
 ```
 
 Already committed with a bad message and havent pushed yet, fix the last commit's message:
 ```bash
-git commit --amend -m "D11 Regular Meet: what you changed"
+git commit --amend -m "D38: what you changed"
 ```
 
 ---
@@ -185,7 +181,7 @@ git add filename
 
 Actually commit, the message goes in quotes after -m (see Commit Message Format above):
 ```bash
-git commit -m "D11 Regular Meet: x was fixed"
+git commit -m "D38: x was fixed"
 ```
 
 Push to remote, sends your commits up to github:
