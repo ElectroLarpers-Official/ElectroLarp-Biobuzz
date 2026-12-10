@@ -128,7 +128,6 @@ public final class ClosePaths {
 
         Poses(Alliance a) {
             PoseFactory f = poses(a);
-            boolean red = a == Alliance.RED;
 
             start = f.of(51.056, 6.558, 90);
             preloadEnd = f.of(55, 26, 90);
@@ -137,7 +136,7 @@ public final class ClosePaths {
             path1Control1 = f.of(25.475, 11.001, 0);
             path1Segment1Heading = f.of(9.863, 8.4, 180);
             path1Segment2Heading = f.of(9.863, 8.4, 192);
-            pollenEndingPose = f.of(10, 7.8, -157);
+            pollenEndingPose = f.of(9, 7.8, -157);
 
             cpFlower = f.of(26.669, 63.558, 0);
             flowerTrigger = f.of(32.633, 94.595, 78);
@@ -145,9 +144,9 @@ public final class ClosePaths {
             point2Segment1End = f.of(34.544, 104.06, 90);
             approachFlowerEndpoint = f.of(31.544, 104, 78.96);
 
-            flowerApproachCP = red ? f.of(43.406, 103.009, 0) : f.of(41.018, 102.0, 0);
-            flowerShot = red ? f.of(44.188, 119.661, 90) : f.of(43.424, 113.427, 90);
-            flowerFinishCP = red ? f.of(44.359, 123.302, 0) : f.of(44.689, 119.436, 0);
+            flowerApproachCP = f.of(41.224, 104.089, 0);
+            flowerShot = f.of(43.526, 114.591, 90);
+            flowerFinishCP = f.of(44.661, 119.771, 0);
             flowerEndPoint = f.of(44, 127.5, 90);
 
             parkCP = f.of(48.119, 104.606, 90);
