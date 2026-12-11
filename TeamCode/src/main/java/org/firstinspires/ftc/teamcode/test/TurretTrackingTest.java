@@ -20,24 +20,9 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
-/**
- * Turret tracking on a partial robot: needs only the Pinpoint + odo pods and the turret servo.
- * No Robot, Follower, drivetrain, Shooter, Hood, Intake, Transfer or Latch is constructed, so no drive motors
- * have to be in the config or connected. The localizer is built from the same {@code Constants.localizerConfig}
- * the Follower uses, so paste the Pinpoint tuner's block there first.
- *
- * <p>Push or spin the robot by hand; the turret should keep pointing at the chosen HIVE cell. If the Pinpoint or
- * turret servo is missing from the active config, or the localizer config is incomplete, the OpMode shows what
- * is wrong on telemetry instead of throwing.
- *
- * <p>Init and run: dpad left = BLUE HIVE, dpad right = RED HIVE.
- * Run: A = reset pose to the start pose below, Y = toggle tracking (off holds the turret centered),
- * B = cycle which cell (up / down) of that HIVE it tracks: AUTO (picks by robot y, like Tele) / TOP / BOTTOM.
- */
 @Configurable
 @TeleOp(group = "Turret Test")
 public class TurretTrackingTest extends CommandOpMode {
-    /** Pose the robot is reset to at init and on A. Pedro inches / degrees. */
     public static double START_X = 72, START_Y = 72, START_HEADING_DEG = 0;
 
     enum Aim { AUTO, TOP, BOTTOM }
@@ -141,7 +126,6 @@ public class TurretTrackingTest extends CommandOpMode {
         double dy = goal.y() - turretPose.y();
         goalDistance = Math.hypot(dx, dy);
 
-        // Same angle Robot gets from ShooterCalc.solve(): goal bearing relative to the robot heading, degrees.
         commandedDeg = Math.IEEEremainder(Math.toDegrees(Math.atan2(dy, dx) - pose.heading()), 360.0);
 
         if (tracking) {

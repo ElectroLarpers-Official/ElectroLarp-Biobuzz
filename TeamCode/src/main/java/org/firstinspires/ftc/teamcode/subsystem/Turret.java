@@ -15,7 +15,6 @@ import java.util.List;
 @Configurable
 public final class Turret {
     private final HwServo turret;
-    /** One Axon's position feedback wire (HardwareNames.TURRET_FEEDBACK), null if it isn't in the config. */
     private final AnalogInput feedback;
     private final List<String> missing = new ArrayList<>();
     private double LAST_POSITION = -1;
@@ -24,7 +23,6 @@ public final class Turret {
     public static double TURRET_STRAFE_OFFSET = 0;
     public static final double CENTER = 0.5;
     public static boolean REVERSE_SERVO_1 = true;
-    // turretServo1 direction, true = REVERSE.
 
     public Turret(HardwareMap hw) {
         feedback = hw.tryGet(AnalogInput.class, HardwareNames.TURRET_FEEDBACK); // optional: not in missing()
@@ -57,15 +55,8 @@ public final class Turret {
 
     public boolean isConnected() { return turret.isConnected(); }
 
-    /** True if the feedback wire (HardwareNames.TURRET_FEEDBACK) is in the config. */
     public boolean hasFeedback() { return feedback != null; }
-    /** Where that Axon's output shaft really is, as the voltage on its feedback wire: 0 to 3.3 V over one full turn
-     *  of the SERVO (not of the turret; the gears after the servo and their slop aren't seen). -1 if the wire isn't
-     *  in the config. Not turned into degrees here: that needs the numbers from TurretFeedbackTest. With the hubs'
-     *  bulk caching on (Robot: MANUAL) this comes out of the loop's bulk read and costs no extra hub command. */
     public double feedbackVolts() { return feedback == null ? -1.0 : feedback.getVoltage(); }
-    /** The servo position last written by setPosition / setPositionAll (before the turretFighting preload),
-     *  -1 before the first write. */
     public double lastPosition() { return LAST_POSITION; }
     public List<String> missing() { return missing; }
 
@@ -79,24 +70,14 @@ public final class Turret {
     }
 
     // ==== TODO delete: quad turret, from here to "end quad turret" ============================================
-    // turretServo2-4 on their own ports (no Y-split). Switch with Robot.TURRET_ALL_SERVOS. To go back to one servo
-    // for good: delete this block, then fix every other "TODO delete" (setPositionAll -> setPosition, Turret(hw, x)
-    // -> Turret(hw)).
-    // turretServo2-4 directions, true = REVERSE: live like REVERSE_SERVO_1 (change them with the turret at center).
     public static boolean REVERSE_SERVO_2 = true;
     public static boolean REVERSE_SERVO_3 = true;
     public static boolean REVERSE_SERVO_4 = true;
-    /** TEMPORARY: false = turretServo4 is not driven (PWM off, goes limp), one less write per loop. Read when Robot is
-     *  built, so change it before INIT. */
     public static boolean USE_SERVO_4 = false;
-    // Only with Turret(hw, true) and only the ones in the config (HwServo.none() otherwise). Written by setPositionAll, never by
-    // setPosition. Separate fields, not a list, so setPositionAll writes them one after another without a loop.
     private HwServo turret2 = HwServo.none();
     private HwServo turret3 = HwServo.none();
     private HwServo turret4 = HwServo.none();
 
-    /** With {@code fourServos}, also gets turretServo2-4 (each one in the config, the others go in missing()) and
-     *  centers them. Drive all of them with setPositionAll; setPosition still only writes turretServo1. */
     public Turret(HardwareMap hw, boolean fourServos) {
         this(hw);
         if (!fourServos) return;
@@ -104,12 +85,11 @@ public final class Turret {
         turret3 = extraServo(hw, HardwareNames.TURRET_3, REVERSE_SERVO_3);
         turret4 = extraServo(hw, HardwareNames.TURRET_4, REVERSE_SERVO_4);
         if (!USE_SERVO_4 && turret4.isConnected()) {
-            turret4.setPwmEnabled(false); // limp, so it doesn't hold an old position against the others
+            turret4.setPwmEnabled(false);
             turret4 = HwServo.none();
         }
     }
 
-    /** Gets and centers one of turretServo2-4, or returns HwServo.none() (and records it as missing) if it isn't in the config. */
     private HwServo extraServo(HardwareMap hw, String name, boolean reversed) {
         HwServo servo = HwServo.get(hw, name);
         if (!servo.isConnected()) {
@@ -122,35 +102,22 @@ public final class Turret {
         return servo;
     }
 
-    /** Turret servos found: turretServo1 plus any of turretServo2-4 from Turret(hw, true). */
     public int servoCount() {
         return (turret.isConnected() ? 1 : 0) + (turret2.isConnected() ? 1 : 0) + (turret3.isConnected() ? 1 : 0) + (turret4.isConnected() ? 1 : 0);
     }
 
-    /** Backlash preload, servo units: the two 15T pinions are commanded this far apart in opposite directions, so
-     *  they twist against each other and take up the slop in the turret ring. Servos on the SAME pinion must get the
-     *  same command (see SERVO_3_PARTNER). */
     public static double turretFighting = 0.000;
-    /** Which servo shares a 15T pinion with turretServo3. turretServo1 (+turretFighting) and turretServo2
-     *  (-turretFighting) are on different pinions.
-     *  1 = servo 3 is with servo 1 (and servo 4 with servo 2); 2 = servo 3 is with servo 2 (and servo 4 with servo 1).
-     *  0 = not set: servos 3 and 4 get no preload offset (the old behaviour, where servo 3 works against its own
-     *  pinion partner). Live in Panels. */
     public static int SERVO_3_PARTNER = 2;
     private double appliedFighting = Double.NaN;
     private int appliedPartner = -1;
 
-    /** Writes turretServo1 and turretServo2-4 (from Turret(hw, true)) with the same position. With Turret(hw) or
-     *  Turret(hw, false) this is the same as setPosition. */
     public void setPositionAll(double pos) {
         boolean changed = turret.setReversed(REVERSE_SERVO_1);
         changed |= turret2.setReversed(REVERSE_SERVO_2);
         changed |= turret3.setReversed(REVERSE_SERVO_3);
         changed |= turret4.setReversed(REVERSE_SERVO_4);
-        // A Panels change to the preload is written straight away, not at the next turret move.
         changed |= turretFighting != appliedFighting || SERVO_3_PARTNER != appliedPartner;
         if (changed || LAST_POSITION < 0 || Math.abs(pos - LAST_POSITION) > SERVO_THRESHOLD) {
-            // Servos on the same pinion get the same offset; the two pinions get opposite ones.
             double offset3 = SERVO_3_PARTNER == 1 ? turretFighting : SERVO_3_PARTNER == 2 ? -turretFighting : 0.0;
             turret.writePosition(pos + turretFighting);
             turret2.writePosition(pos - turretFighting);
@@ -162,7 +129,6 @@ public final class Turret {
         }
     }
 
-    /** Turns the PWM on turretServo2-4 off (they go limp) or back on at the last position. */
     public void setExtraServosEnabled(boolean enabled) {
         setEnabled(turret2, enabled);
         setEnabled(turret3, enabled);

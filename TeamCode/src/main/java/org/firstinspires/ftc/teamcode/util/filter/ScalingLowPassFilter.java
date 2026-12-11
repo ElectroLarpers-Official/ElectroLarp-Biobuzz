@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.util.filter;
 
-
 import static com.pedropathing.utils.Utils.clamp;
 import org.firstinspires.ftc.teamcode.util.data.TriTuple;
 

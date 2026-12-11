@@ -16,7 +16,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-
 import org.electrolightsftc.pulse.electropathing.LookaheadForesight;
 import org.electrolightsftc.pulse.electropathing.PulseFollower;
 import org.electrolightsftc.pulse.electropathing.ScaledCorrectionAllocator;
@@ -42,11 +41,6 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(
             c -> {
                 c.name.set(HardwareNames.PINPOINT);
-                // Pod offsets from the new robot's CAD (Oct 2026), inches from the centre of rotation, which is
-                // the pose point Pedro tracks. That is the middle of the four wheel axles, and the turret axis
-                // sits on it (see Turret.TURRET_FORWARD_OFFSET). Intake end is front.
-                // xPodOffset: forward pod's sideways offset, left +. It is 3.87 in left of centre.
-                // yPodOffset: strafe pod's forward offset, forward +. It is 5.47 in behind centre.
                 c.xPodOffset.set(3.87);
                 c.yPodOffset.set(-5.47);
                 c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
@@ -56,7 +50,6 @@ public class Constants {
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-
                 Controller primaryTranslationalForward = Controller.proportional(0.25760027892657744);
                 Controller secondaryTranslationalForward = Controller.proportional(0.0951764198571476);
                 Controller primaryTranslationalLateral = Controller.proportional(0.37340514667602215);
@@ -81,7 +74,6 @@ public class Constants {
             }
     );
     public static boolean drivetrainConnected = false;
-    /** True if the follower is using ScaledCorrectionAllocator (more drive power mid-path). Show on telemetry to check. */
     public static boolean scaledAllocatorActive = false;
 
     public static PulseFollower create(HardwareMap h) {
@@ -91,7 +83,6 @@ public class Constants {
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_RIGHT) != null;
                Drivetrain drivetrain = drivetrainConnected ? new Mecanum(h, drivetrainConfig) : new NoDrivetrain();
         Foresight foresight = new LookaheadForesight(foresightConfig);
-        // Shrink small mid-path corrections so drive gets more power. Delete for stock Pedro allocation.
         scaledAllocatorActive = ScaledCorrectionAllocator.install(foresight);
         return new PulseFollower(
                 new PinpointLocalizer(h, localizerConfig),

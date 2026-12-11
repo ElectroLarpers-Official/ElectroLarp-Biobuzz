@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.util.telemetry.logging.DriveLogger;
 
 import java.util.Locale;
 
-/** TeleOp telemetry: Driver Station lines plus Panels graphs. Call {@link #update} once per loop. */
 @Configurable
 public class TeleTelemetry {
     public static boolean GAME_TELEMETRY = false;
@@ -65,7 +64,7 @@ public class TeleTelemetry {
         telemetry.addData("Latch", robot.latch.isOpen() ? "open" : "closed");
         telemetry.addData("Intake", robot.intake.getState());
         telemetry.addData("Loop ms", robot.loopMs());
-        robot.drivetrain.addTelemetry(telemetry);   // tip-correction lines, only while Drivetrain.tipCorrection
+        robot.drivetrain.addTelemetry(telemetry);
     }
 
     private void shotSolver() {
@@ -113,7 +112,7 @@ public class TeleTelemetry {
         panels.addData("Live hood trim", Aiming.LIVE_HOOD_TRIM);
         panels.addData("Turret offset deg", turretOffset);
         panels.addData("Loop ms", robot.loopMs());
-        panels.update();   // Panels only; the Driver Station lines are sent by telemetry.update()
+        panels.update();
     }
 
     protected String driver2Text(double turretOffset) {
@@ -135,12 +134,10 @@ public class TeleTelemetry {
         }
     }
 
-    /** A pose for telemetry: (x, y) in inches and the heading in degrees (Pose prints its heading in radians). */
     public static String poseText(Pose pose) {
         return String.format(Locale.US, "(%.1f, %.1f) %.1f deg", pose.x(), pose.y(), Math.toDegrees(pose.heading()));
     }
 
-    /** Which tuned points the RPM / hood came from (TunedShotTable). */
     public static String shotSourceText() {
         if (Double.isNaN(ShooterCalc.lastTunedNearestIn)) return "NO TUNED POINTS for this cell (flywheel off)";
         return String.format("%d point%s, nearest %.1f in", ShooterCalc.lastTunedPointsUsed,

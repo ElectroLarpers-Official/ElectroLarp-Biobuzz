@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.util.hardware;
 
 import static com.pedropathing.utils.Utils.clamp;
 
-
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotorController;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -19,7 +18,7 @@ import org.firstinspires.ftc.teamcode.util.data.TriTuple;
 
 @Configurable
 public class CachedMotor implements DcMotorEx {
-    public static double filterCoefficient = 1; // 0.00000002
+    public static double filterCoefficient = 1;
     public static double filterFactor = 4;
     public static double filterScaleFactor = -0.000005;
 
@@ -51,7 +50,6 @@ public class CachedMotor implements DcMotorEx {
 
         _init();
     }
-
 
     public CachedMotor(HardwareMap hardwareMap, String name) {
         this.motor = hardwareMap.get(DcMotorEx.class, name);

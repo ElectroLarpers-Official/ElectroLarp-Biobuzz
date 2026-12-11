@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.util.control;
 
 import com.qualcomm.robotcore.util.Range;
 
-// THIS IS META INFINITY PID CONTROLLER
 public class PIDController {
     private double kP, kI, kD, kF, integral, lastError, lastTime;
     private boolean isVelocity;
@@ -37,7 +36,6 @@ public class PIDController {
         double error = target - current;
         double absError = Math.abs(error);
 
-        // --- DEADBAND LOGIC ---
         if (!isVelocity && absError < deadband) {
             integral = 0;
             lastError = error;
@@ -58,9 +56,6 @@ public class PIDController {
         if (isVelocity) {
             ff = kF * (target / 5200);
         } else {
-            // --- RAMPED FEEDFORWARD ---
-            // Instead of a hard jump, we ramp kF from 0 to full over 'ffRampRange'
-            // This removes the "kick" that causes micro-oscillations/chatter.
             double ffScale = Math.min(absError / ffRampRange, 1.0);
             ff = Math.signum(error) * kF * ffScale;
         }

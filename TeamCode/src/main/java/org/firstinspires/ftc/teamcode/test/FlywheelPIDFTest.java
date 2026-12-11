@@ -25,31 +25,16 @@ import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
 import java.util.List;
 
-/**
- * Shooter bench test using the robot's real subsystems: Intake (intake + belted transfer), Shooter (Meta PIDF,
- * feeding kP while shooting) and Hood. No Robot, Follower, drivetrain, turret or latch is constructed.
- * Flywheel gains and directions live in Shooter / Intake and are edited in Panels there.
- *
- * <p>Gamepad 1: A = intake on/off, B = shoot (intake on + flywheel on kP_FEEDING), Y = shooter on/off,
- * X = auto speed on/off.
- * Auto speed ON: the robot is assumed to sit at ROBOT_X / ROBOT_Y / ROBOT_HEADING_DEG (Pedro inches); target RPM
- * and hood come from the same solver TeleOp uses. Dpad moves that pose by POSE_STEP (up = +y,
- * right = +x), right bumper switches alliance.
- * Auto speed OFF: dpad up / down = target RPM +/- RPM_STEP, hood stays put.
- */
 @Configurable
 @TeleOp(group = "Shooter Test")
 public class FlywheelPIDFTest extends CommandOpMode {
-    /** Flywheel target in motor RPM when auto speed is off. */
     public static double TARGET_RPM = 3000;
     public static double RPM_STEP = 100;
 
     public static boolean AUTO_SPEED = true;
-    /** Pretend robot pose, Pedro inches / degrees. (72, 72) is the field centre (inside the HIVE: no shot there). */
     public static double ROBOT_X = 72, ROBOT_Y = 72, ROBOT_HEADING_DEG = 0;
     public static double POSE_STEP = 6;
     public static boolean RED_ALLIANCE = true;
-    /** Also drive the hood to the solver's angle (needs hoodServo in the config). */
     public static boolean AUTO_HOOD = true;
 
     Intake intake;
@@ -158,7 +143,6 @@ public class FlywheelPIDFTest extends CommandOpMode {
         panels.update(telemetry); // pushes to Panels and the Driver Station
     }
 
-    /** Same solve TeleOp runs (Robot.updateAiming), for a robot standing still at the configured pose. */
     private void solveForPose() {
         Alliance alliance = RED_ALLIANCE ? Alliance.RED : Alliance.BLUE;
         Pose robotPose = new Pose(ROBOT_X, ROBOT_Y, Math.toRadians(ROBOT_HEADING_DEG));

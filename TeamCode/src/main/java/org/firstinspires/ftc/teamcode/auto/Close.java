@@ -8,7 +8,6 @@ import static org.electrolightsftc.pulse.lumen.groups.Groups.sequential;
 import static org.electrolightsftc.pulse.electropathing.PulseCommands.follow;
 import org.electrolightsftc.pulse.electropathing.*;
 
-
 import com.bylazar.configurables.annotations.Configurable;
 import org.electrolightsftc.pulse.lumen.Command;
 import org.electrolightsftc.pulse.lumen.Scheduler;
@@ -25,7 +24,6 @@ import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 @Configurable
 public class Close extends CommandOpMode {
     public static double FEED_DURATION_MS = 400;
-
 
     private static final double INITIAL_TURRET_OFFSET_DEG = 5;
     private static final double POST_INTAKE_TURRET_ANGLE_DEG = -171; // Clockwise from forward.

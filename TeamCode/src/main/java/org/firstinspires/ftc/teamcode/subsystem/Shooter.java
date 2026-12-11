@@ -15,7 +15,6 @@ import org.firstinspires.ftc.teamcode.util.control.PIDController;
 
 import java.util.List;
 
-
 @Configurable
 public final class Shooter {
     public static boolean MOTORS_REVERSED = true;
@@ -31,15 +30,8 @@ public final class Shooter {
     public static double WRITE_THRESHOLD = 0.005;
     public static double WRITE_MAX_AGE_MS = 20;
     public static double VOLTAGE_PERIOD_MS = 1000;
-    /** A battery reading below this, volts, is not used: a hub that has dropped off the bus reads 0 (2026-11-29
-     *  log: the reading went to 0, the feedforward went to full power and the flywheel ran 500 RPM over target).
-     *  The last good reading is kept instead. */
     public static double MIN_VALID_VOLTAGE = 5.0;
-    /** Lowest motor power while the power floor is on (TeleOp and ShotPointTuner; autos are unchanged). 0 = the
-     *  flywheel is never driven backwards. Before 2026-11-29 the loop went to -1 for the first loop or two of
-     *  every burst (flywheel above target * kP_FEEDING), braking the wheel just as the balls reached it. */
     public static double MIN_POWER = 0.0;
-
 
     public static double VELOCITY_TOLERANCE = 100;
     public static double SPINUP_RAMP_PER_SEC = 1.5;
@@ -49,8 +41,6 @@ public final class Shooter {
     public static double SPINUP_DONE_FRACTION = 0.9;
 
     public static double MANUAL_RPM = 6000;
-    /** Fixed shot (driver 2 right stick click): RPM and hood start here instead of being worked out, and the
-     *  d-pad trims (Aiming.LIVE_RPM_TRIM / Aiming.LIVE_HOOD_TRIM) move them. The turret still tracks. */
     public static double FIXED_SHOT_RPM = 6000;
 
     public enum Mode { OFF, PIDF }
@@ -123,7 +113,7 @@ public final class Shooter {
     }
 
     private void writePower(double p) {
-        if (p == lastWrittenPower) return; // nothing to send
+        if (p == lastWrittenPower) return;
         double threshold = shooting ? 0.0 : WRITE_THRESHOLD;
         boolean bigChange = Double.isNaN(lastWrittenPower) || Math.abs(p - lastWrittenPower) > threshold;
         boolean endpoint = p == 0 || Math.abs(p) >= 1;
@@ -142,7 +132,6 @@ public final class Shooter {
         rawVoltage = hubs.get(0).getInputVoltage(VoltageUnit.VOLTS);
         if (rawVoltage >= MIN_VALID_VOLTAGE) voltage = rawVoltage;
     }
-
 
     public void setTargetVelocity(double ticksPerSecond) { targetVelocity = Math.max(0, ticksPerSecond); }
     public void setTargetRpm(double motorRpm) { setTargetVelocity(motorRpm * TICKS_PER_REV / 60.0); }
@@ -186,11 +175,8 @@ public final class Shooter {
     public double rpm() { return rpm; }
     public double targetRpm() { return targetVelocity * 60.0 / TICKS_PER_REV; }
     public double power() { return power; }
-    /** Battery voltage used for the feedforward: the last good reading. */
     public double voltage() { return voltage; }
-    /** The last battery reading as it came from the hub, good or not (0 = the hub didn't answer). */
     public double rawVoltage() { return rawVoltage; }
-    /** True while the hub the voltage is read from isn't giving a usable reading. */
     public boolean voltageLost() { return rawVoltage < MIN_VALID_VOLTAGE; }
     public Mode mode() { return mode; }
     public boolean isShooting() { return shooting; }

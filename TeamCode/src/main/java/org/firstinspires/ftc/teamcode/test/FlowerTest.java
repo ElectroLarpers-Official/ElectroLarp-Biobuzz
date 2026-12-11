@@ -11,7 +11,6 @@ import org.firstinspires.ftc.teamcode.subsystem.Flower;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
-
 @Configurable
 @TeleOp(name = "FlowerTest", group = "Test")
 public class FlowerTest extends CommandOpMode {

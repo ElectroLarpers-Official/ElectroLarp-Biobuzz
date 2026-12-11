@@ -11,16 +11,10 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.drive.DriveModel;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 
-/**
- * Robot's per-loop logs: the shot log (ShotLogger.SHOT_LOG) and, in TeleOp, the drive log (DriveLogger.DRIVE_LOG).
- * Fills one row of each from the robot and hands it over; save() writes both files when the OpMode stops.
- * Moved out of Robot on 2026-12-09.
- */
 public final class RobotLogs {
     private final ShotLogger shotLog = new ShotLogger();
     private final DriveLogger driveLog = new DriveLogger();
 
-    /** driver = driver 1's gamepad in the TeleOp loop, null otherwise (no drive-log row then). */
     public void update(long nowNanos, double loopMs, Gamepad driver, Robot robot, AimPrediction aim,
                        DriveModel driveModel, boolean feedWanted) {
         if (ShotLogger.SHOT_LOG) logShot(nowNanos, loopMs, robot, aim, driveModel, feedWanted);
@@ -29,7 +23,6 @@ public final class RobotLogs {
         }
     }
 
-    /** Drive-log rows recorded so far this run (telemetry). */
     public int driveLogRows() { return driveLog.rowCount(); }
 
     public void save() {
@@ -37,7 +30,6 @@ public final class RobotLogs {
         driveLog.save();
     }
 
-    /** One drive-log row for this loop (TeleOp only). */
     private void logDrive(long nowNanos, double loopMs, Gamepad driver, Robot robot, AimPrediction aim,
                           DriveModel driveModel, boolean feedWanted) {
         Pose pose = robot.follower.pose();

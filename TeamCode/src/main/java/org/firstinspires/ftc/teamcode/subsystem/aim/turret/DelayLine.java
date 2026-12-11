@@ -1,9 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystem.aim.turret;
 
-/**
- * The recent values of something with the times they were recorded, so the value from a moment ago can be looked
- * up. Fixed size: the oldest sample is dropped when it is full. Pure math, no hardware.
- */
 public final class DelayLine {
     private final double[] times, values;
     private int next = 0, count = 0;
@@ -18,7 +14,6 @@ public final class DelayLine {
         count = 0;
     }
 
-    /** Records a value. Times must not go backwards. */
     public void add(double timeSec, double value) {
         times[next] = timeSec;
         values[next] = value;
@@ -30,8 +25,6 @@ public final class DelayLine {
         return ((next - 1 - back) % times.length + times.length) % times.length;
     }
 
-    /** The value at a time: on the straight line between the samples around it; the oldest sample before the
-     *  first one and the newest after the last. NaN if nothing has been recorded. */
     public double at(double timeSec) {
         if (count == 0) return Double.NaN;
         int newer = index(0);
@@ -48,8 +41,6 @@ public final class DelayLine {
         return values[newer];
     }
 
-    /** The value that was in force at a time: the latest sample at or before it (the oldest sample before the
-     *  first one). NaN if nothing has been recorded. */
     public double held(double timeSec) {
         if (count == 0) return Double.NaN;
         for (int back = 0; back < count; back++) {

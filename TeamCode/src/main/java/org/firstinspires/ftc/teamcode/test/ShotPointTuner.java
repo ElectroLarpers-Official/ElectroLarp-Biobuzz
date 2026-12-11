@@ -28,29 +28,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Tunes shot points (TunedShotTable) on the field. Drive (or push) the robot to a spot, adjust RPM and hood until
- * the shots go in, press A to save. Points go to FIRST/shotpoints.csv on the Hub and are used by TeleOp right away
- * (TeleOp loads the file at init).
- *
- * <p>Pose: Pinpoint, starting from Tele.START_X / START_Y / START_HEADING_DEG. The turret aims at the cell on the
- * robot's side of the field (if plugged in). RPM / hood start at what TeleOp would shoot here (the blended tuned
- * points) and follow it as you drive until you adjust RPM or hood.
- *
- * <p>Gamepad 1 - init: right bumper = alliance. Running:
- * <ul>
- *   <li>sticks: drive (if the drive motors are plugged in)</li>
- *   <li>right trigger: shoot (hold), left trigger: intake (hold); the flywheel runs the whole time</li>
- *   <li>Y held 0.5 s: heading reset to 90 deg (robot facing up the field, +y); x and y are kept</li>
- *   <li>d-pad up / down: RPM +/- RPM_STEP, right / left bumper: RPM +/- RPM_BIG_STEP</li>
- *   <li>d-pad right / left: turn the turret trim clockwise / counterclockwise for the selected alliance</li>
- *   <li>right / left stick click: hood +/- HOOD_STEP (servo position, higher is steeper)</li>
- *   <li>START: back to the predicted RPM / hood (follow mode)</li>
- *   <li>A: save a point here, B: delete the nearest file point, X: reload the file</li>
- *   <li>BACK: print all file points as Java lines (Driver Station + logcat tag ShotPoints);
- *       hold BACK for CLEAR_HOLD_S: delete all file points (do this after pasting them into TunedShotPoints)</li>
- * </ul>
- */
 @Configurable
 @TeleOp(group = "Shooter Test")
 public class    ShotPointTuner extends CommandOpMode {
@@ -59,7 +36,6 @@ public class    ShotPointTuner extends CommandOpMode {
     public static double HOOD_STEP = 0.005;
     public static boolean RED_ALLIANCE = true;
     public static double CLEAR_HOLD_S = 3.0;
-    /** Java lines shown on the Driver Station after BACK, at most. All of them always go to logcat. */
     public static int MAX_PRINT_LINES = 30;
 
     Robot robot;
@@ -68,7 +44,6 @@ public class    ShotPointTuner extends CommandOpMode {
     TelemetryManager panels;
     List<LynxModule> hubs;
 
-    /** True: RPM / hood follow the prediction. False: they hold what the driver set. */
     boolean follow = true;
     double tuneRpm = 0, tuneHood = 0;
     double predRpm = 0, predHood = 0;
@@ -89,7 +64,7 @@ public class    ShotPointTuner extends CommandOpMode {
         robot = new Robot(hardwareMap, alliance);   // also loads the tuned points
         robot.follower.setPose(new Pose(Tele.START_X, Tele.START_Y, Math.toRadians(Tele.START_HEADING_DEG)));
         robot.follower.update();
-        robot.startTeleOpDrive();   // RevAmped arcade drive owns the drive motors from here
+        robot.startTeleOpDrive();
         hubs = hardwareMap.getAll(LynxModule.class);
         if (TunedShotTable.lastError() != null) message = TunedShotTable.lastError();
     }
@@ -109,7 +84,6 @@ public class    ShotPointTuner extends CommandOpMode {
 
     @Override
     public void onStart() {
-        // The alliance may have changed during init: Robot keeps the one it was built with, aiming uses this one.
         alliance = RED_ALLIANCE ? Alliance.RED : Alliance.BLUE;
     }
 
@@ -117,7 +91,7 @@ public class    ShotPointTuner extends CommandOpMode {
     public void execute() {
         for (LynxModule hub : hubs) hub.clearBulkCache();
         gp1.update();
-        FollowerLocalization.update(robot.follower);   // follower minus driving: the drive motors are the arcade drive's
+        FollowerLocalization.update(robot.follower);
 
         robot.drivetrain.arcadeDrive(gamepad1);
 
@@ -133,7 +107,6 @@ public class    ShotPointTuner extends CommandOpMode {
         showTelemetry();
     }
 
-    /** Same solve as TeleOp for the robot standing still here: turret, prediction, cell, release point. */
     private void aim() {
         Pose pose = robot.follower.pose();
         Pose turretPose = Turret.getTurretPose(pose);
@@ -167,7 +140,6 @@ public class    ShotPointTuner extends CommandOpMode {
         if (gp1.right_stick_button.isRisingEdge()) nudge(0, HOOD_STEP);
         if (gp1.left_stick_button.isRisingEdge()) nudge(0, -HOOD_STEP);
         if (gp1.start.isRisingEdge()) { follow = true; message = "Following the prediction"; }
-        // Y held 0.5 s: heading reset (robot facing up the field, +y). x and y are kept.
         if (robot.headingResetButton(gp1.y.isTrue())) {
             gamepad1.rumble(200);
             message = String.format(Locale.US, "Heading reset to %.0f deg", Drivetrain.HEADING_RESET_DEG);
@@ -182,7 +154,6 @@ public class    ShotPointTuner extends CommandOpMode {
                     TunedShotTable.count(true));
         }
 
-        // BACK: print; hold: clear the file.
         if (gp1.back.isRisingEdge()) {
             printed = TunedShotTable.printJava();
             message = printed.size() + " file points printed (logcat tag ShotPoints). Hold BACK "
@@ -222,8 +193,6 @@ public class    ShotPointTuner extends CommandOpMode {
             return;
         }
         try {
-            // Flight time: the prediction for this spot (from the nearby points, or the formula) as a starting value.
-            // Stored without FLIGHT_TIME_FACTOR, which is applied again on lookup. Tune it by editing the number.
             double factor = TunedShotTable.FLIGHT_TIME_FACTOR;
             double flightSec = factor > 0 && ShooterCalc.lastFlightTime > 0 ? ShooterCalc.lastFlightTime / factor
                     : Double.NaN;

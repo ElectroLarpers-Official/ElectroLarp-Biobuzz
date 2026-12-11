@@ -30,12 +30,6 @@ import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
 import org.firstinspires.ftc.teamcode.util.telemetry.logging.RobotLogs;
 import java.util.List;
 
-
-/**
- * Owns the follower and all subsystems; update() is the one per-loop call. Aiming (subsystem/aim/) works out the
- * turret, RPM and hood each loop and owns AimPrediction, FeedGate and the live trims; RobotLogs writes the shot /
- * drive logs.
- */
 @Configurable
 public final class Robot {
     public static double SHOOT_DELAY_MS = 250; // TODO: tune
@@ -60,9 +54,7 @@ public final class Robot {
     private long shootStartNanos = 0;
     private long lastLoopNanos = 0;
     private double loopMs = 0;
-    /** Driver 1's gamepad in the TeleOp loop (update(Gamepad)), null otherwise. For the feed gate and drive log. */
     private Gamepad driver;
-
 
     public Robot(HardwareMap hardwareMap, Alliance alliance) {
         PulseRuntime.attach((PulseFollower) Constants.create(hardwareMap));
@@ -84,17 +76,12 @@ public final class Robot {
         TurretCalc.reset();
     }
 
-    /** Autos, and anything that drives the robot itself: pose, then aiming and the shooter. */
     public void update() {
         driver = null;
         updatePose();
         updateShooting();
     }
 
-    /**
-     * TeleOp loop: pose, then the drive, then aiming and the shooter. The drive runs in the middle so it uses this
-     * loop's pose (field-centric), and the aiming's drive model uses the command the drive just sent.
-     */
     public void update(Gamepad driver) {
         this.driver = driver;
         updatePose();
@@ -128,14 +115,10 @@ public final class Robot {
         if (open) latch.open(); else latch.close();
     }
 
-    // ---- Feed gate (TeleOp) -----------------------------------------------------------------------------------
-    /** TeleOp, every loop: whether driver 1 is holding the shoot trigger. Robot starts and stops the feed from
-     *  it (updateFeed). Autos and ShotPointTuner call startShooting() / stopShooting() themselves instead. */
     public void setShootRequested(boolean wanted) {
         aiming.feedGate.setRequested(wanted);
     }
 
-    /** Starts / stops the feed as FeedGate says (TeleOp loop only). */
     private void updateFeed() {
         if (driver == null) return;
         int action = aiming.feedAction(isShooting());
@@ -143,7 +126,6 @@ public final class Robot {
         else if (action == FeedGate.STOP) stopShooting();
     }
 
-    // ---- Pose reset ------------------------------------------------------------------------------------------
     public static Pose resetPose(Alliance alliance) {
         if (alliance == Alliance.RED) return new Pose(RESET_X, RESET_Y, Math.toRadians(RESET_HEADING_DEG));
         return new Pose(144 - RESET_X, 144 - RESET_Y, Math.toRadians(RESET_HEADING_DEG + 180));
@@ -152,25 +134,18 @@ public final class Robot {
         follower.setPose(resetPose(alliance));
     }
 
-    // ---- Heading reset (Drivetrain) ---------------------------------------------------------------------------
-    /** Tells the localizer the robot faces Drivetrain.HEADING_RESET_DEG now. x and y stay as they are. */
     public void resetHeading() {
         drivetrain.resetHeading();
     }
 
-    /**
-     * Call every loop with the heading reset button's state. Resets the heading once when the button has been held
-     * for Drivetrain.HEADING_RESET_HOLD_S, and returns true on that loop (rumble the gamepad then).
-     */
     public boolean headingResetButton(boolean pressed) {
         return drivetrain.headingResetButton(pressed);
     }
 
-
     public void startTeleOpDrive() {
         teleOpDrive = true;
         drivetrain.startTeleOpDrive();
-        shooter.setPowerFloor(true);   // TeleOp / tuner: the flywheel is never driven backwards (Shooter.MIN_POWER)
+        shooter.setPowerFloor(true);
     }
 
     public void startShooting() {
@@ -187,11 +162,9 @@ public final class Robot {
         shooter.setShooting(false);
     }
 
-
     public boolean isShooting() {
         return shootStartNanos != 0;
     }
-
 
     public Command shootCycle() {
         return sequential(

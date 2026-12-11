@@ -8,16 +8,6 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
-/**
- * Puts the hood at a launch angle so you can check it with a protractor and tune the servo calibration.
- * Starts at servo position 0, the steep end (adjustable undershooter: 7.44 deg from vertical on CAD). Needs only
- * hoodServo. First power-up of a new hood: watch which way it moves and that it stops short of both hard stops.
- *
- * <p>Gamepad 1: dpad up / down = +/- 1 deg, dpad right / left = +/- 0.1 deg, A = flat end, Y = steep end.
- * TARGET_LAUNCH_DEG (the real launch angle, above horizontal) is also editable in Panels. If an end is off, adjust
- * ShooterCalc.HOOD_STEEP_END_DEG_FROM_VERTICAL / HOOD_FLAT_END_DEG_FROM_VERTICAL / HOOD_FLAT_END_POS (and
- * Hood.HOOD_MAX_POS); if it moves the wrong way, flip the servo direction in Hood.
- */
 @Configurable
 @TeleOp(name = "HoodServoPositionTuning", group = "Shooter Test")
 public class HoodServoPositionTuning extends CommandOpMode {
@@ -31,7 +21,7 @@ public class HoodServoPositionTuning extends CommandOpMode {
         gp1 = new GamepadEx(gamepad1);
         hood = new Hood(hardwareMap);
         TARGET_LAUNCH_DEG = ShooterCalc.launchMaxDeg();
-        hood.setLaunchAngle(TARGET_LAUNCH_DEG);   // goes straight to servo position 0 (steep end) at INIT
+        hood.setLaunchAngle(TARGET_LAUNCH_DEG);
     }
 
     @Override

@@ -5,8 +5,6 @@ import com.pedropathing.math.Pose;
 
 @Configurable
 public class ShooterConstants {
-
-    // ---- BIOBUZZ HIVE aim points -------------------------------------------
     public static double HIVE_RED_TOP_X = 59.25, HIVE_RED_TOP_Y = 86.5;
     public static double HIVE_RED_BOTTOM_X = 59.25, HIVE_RED_BOTTOM_Y = 57.5;
     public static double HIVE_BLUE_TOP_X = 84.75, HIVE_BLUE_TOP_Y = 86.5;
@@ -39,7 +37,6 @@ public class ShooterConstants {
     public static double HIVE_SIDE_SPLIT_Y = 72.0;
     public static double HIVE_SIDE_HYSTERESIS = 3.0;
 
-    // ---- Under the HIVE ------------------------------------------------------------
     public static boolean UNDER_HIVE_HOLD = true;
     public static double UNDER_HIVE_X_MIN = 47.27, UNDER_HIVE_X_MAX = 96.73;
     public static double UNDER_HIVE_Y_MIN = 46.7, UNDER_HIVE_Y_MAX = 97.3;

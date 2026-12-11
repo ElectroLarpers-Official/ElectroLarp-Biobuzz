@@ -83,15 +83,11 @@ public final class Aiming {
 
         ShooterCalc.flywheelTps = shooter.velocity() - LIVE_RPM_TRIM * Shooter.TICKS_PER_REV / 60.0;
 
-        // TeleOp: solve from where the drive model puts the robot one turret lead from now, at the velocity it
-        // will have then. The turn lead stays TurretCalc's own (measured turn rate).
         Vector2D aimToGoal = robotToGoal, aimVelocity = velocity;
         if (prediction.led()) {
             aimToGoal = Vector2D.cartesian(robotToGoal.x() - prediction.dx(), robotToGoal.y() - prediction.dy());
             aimVelocity = Vector2D.cartesian(prediction.aimVx(), prediction.aimVy());
         }
-        // TeleOp with the feed gate: no ball leaves above the gate speed, so the RPM is never worked out for more,
-        // except while driving steadily with FEED_STEADY_ANY_SPEED on (then a ball may go at this speed).
         ShooterCalc.setRpmSpeedCap(driveModel.hasCommand() && FeedGate.FEED_GATE && !prediction.steadyNow()
                 ? FeedGate.FEED_MAX_SPEED_IN_S : -1.0);
 

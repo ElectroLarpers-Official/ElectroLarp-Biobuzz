@@ -13,7 +13,6 @@ public final class OneTipPaths {
 
     private static final double MIRROR_LINE = 70.75;
 
-    /** Blue mirrors y about this line too (x about MIRROR_LINE): the blue path is the red one turned 180 deg. */
     private static final double MIRROR_LINE_Y = 72;
 
     public static PoseFactory poses(Alliance a) {
@@ -21,7 +20,6 @@ public final class OneTipPaths {
         return a == Alliance.BLUE ? factory.mirrorX(MIRROR_LINE) : factory;
     }
 
-    /** Red pose (inches, degrees) -> this alliance's pose. Blue: x and y both mirrored, heading + 180. */
     private static Pose of(Alliance a, double x, double y, double headingDeg) {
         if (a != Alliance.BLUE) return new Pose(x, y, Math.toRadians(headingDeg));
         return new Pose(2 * MIRROR_LINE - x, 2 * MIRROR_LINE_Y - y, Math.toRadians(headingDeg + 180));

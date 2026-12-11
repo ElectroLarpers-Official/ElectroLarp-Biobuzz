@@ -43,7 +43,6 @@ public final class Drivetrain {
     private final DcMotorEx rightRear;
     private final boolean connected;
     private boolean prevVelZero;
-    // The wheel powers last sent (setPowers), for the drive model (aim, feed gate) and the drive log. Not used for driving.
     private double sentLf, sentLr, sentRf, sentRr;
     private String dbgRobotVel = "", dbgVoltage = "";
     private double dbgS = Double.NaN, dbgAlpha = Double.NaN, dbgG = Double.NaN, dbgLambda = Double.NaN;
@@ -90,15 +89,6 @@ public final class Drivetrain {
         rightRear.setPower(rr);
     }
 
-    /**
-     * Arcade drive method for controlling the robot using a gamepad.
-     * @param x the x-value from the gamepad
-     * @param y the y-value from the gamepad
-     * @param rx the rotation value from the gamepad
-     * @param DZ deadzone value for joystick input
-     * @param angleZero the angle at which the gamepad is considered to be at zero
-     * @param maxPower the maximum power for the motors
-     */
     public void arcadeDrive(double x, double y, double rx, float DZ, float angleZero, float maxPower) {
         double robotHeading;
 
@@ -179,15 +169,9 @@ public final class Drivetrain {
         }
     }
 
-    // The drive command last sent to the wheels, worked back from the four wheel powers: robot frame, fraction of
-    // full power (-1..1), after the deadzone, stick curve, field-centric rotation and scaling.
-    /** Forward +. */
     public double commandForward() { return (sentLf + sentLr + sentRf + sentRr) / 4.0; }
-    /** Strafe, left +. */
     public double commandLeft() { return -(sentLf - sentLr - sentRf + sentRr) / 4.0; }
-    /** Turn, counter-clockwise +. */
     public double commandTurn() { return -(sentLf + sentLr - sentRf - sentRr) / 4.0; }
-    /** Wheel power last sent: 0 = left front, 1 = left rear, 2 = right front, 3 = right rear. */
     public double wheelPower(int wheel) {
         switch (wheel) {
             case 0: return sentLf;

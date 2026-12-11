@@ -12,21 +12,6 @@ import org.firstinspires.ftc.teamcode.subsystem.Latch;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
-/**
- * Tunes Latch.OPEN_POS / Latch.CLOSED_POS. Needs only the latch servo (HardwareNames.LATCH).
- * Drives the servo directly, so it can go to any position (Latch itself only knows open/closed).
- * Nothing moves until you press a button after START.
- *
- * <p>Gamepad 1:
- * <ul>
- *   <li>A = go to TARGET_POS (type it in Panels, then press A)</li>
- *   <li>dpad up / down = target +/- 0.01, right / left = +/- 0.001 (moves right away)</li>
- *   <li>X = go to Latch.OPEN_POS, B = go to Latch.CLOSED_POS, Y = toggle between them (cycle test)</li>
- *   <li>left bumper = save current position as Latch.OPEN_POS, right bumper = save as Latch.CLOSED_POS</li>
- * </ul>
- * LIVE_FOLLOW = true makes the servo follow TARGET_POS every loop (no A needed).
- * Saved values only live until restart / Sloth reload: copy them into Latch.java.
- */
 @Configurable
 @TeleOp(name = "LatchPositionTuning", group = "Test")
 public class LatchPositionTuning extends CommandOpMode {
@@ -52,7 +37,7 @@ public class LatchPositionTuning extends CommandOpMode {
 
     @Override
     public void initializeLoop() {
-        gp1.update(); // so a button held through START isn't read as a press
+        gp1.update();
         show();
     }
 

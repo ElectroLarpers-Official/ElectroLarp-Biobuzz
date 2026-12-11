@@ -12,8 +12,6 @@ import org.firstinspires.ftc.teamcode.pedro.procedures.MecanumTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.PinpointTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
-/** Tuners shown on the AutoTune page (http://192.168.43.1:10158). Order: Mecanum, Pinpoint, Tests → Localization, Foresight. */
-
 public class Tuning {
     @Tuner
     public static Procedure mecanumTuner() {

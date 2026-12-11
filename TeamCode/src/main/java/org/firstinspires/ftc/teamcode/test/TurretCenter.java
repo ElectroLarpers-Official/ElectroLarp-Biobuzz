@@ -6,11 +6,6 @@ import org.firstinspires.ftc.teamcode.HardwareNames;
 import org.firstinspires.ftc.teamcode.subsystem.Turret;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 
-/**
- * Holds the turret servos at 0.5 (straight ahead), from init on. Use it to mesh the turret gears with the turret
- * pointing straight forward, or to check that 0.5 really is forward. If it's a little off after meshing, trim
- * TurretCalc.servoOffset in Panels rather than moving the center.
- */
 @TeleOp(group = "Turret Test")
 public class TurretCenter extends CommandOpMode {
     Turret turret;

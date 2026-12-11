@@ -12,60 +12,27 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * Drive log (TeleOp): one CSV row for EVERY loop while DRIVE_LOG is on, for fitting how the robot responds to
- * the sticks (top speeds, speed-up and braking rates, turn rate: DriveModel's numbers came from one) and how the
- * flywheel follows its target.
- * Off unless DRIVE_LOG is on. The shot log (ShotLogger) is separate and only records around shooting.
- *
- * <p>Rows are kept in memory (no file work in the loop) and written when the OpMode stops, to a new file each
- * run: FIRST/driveLog_(date)_(time).csv on the Control Hub. Robot fills a row with row() and hands it over with
- * commit().
- */
 @Configurable
 public final class DriveLogger {
-    /** Turn the drive log on. Off = nothing is recorded and no file is written. */
     public static boolean DRIVE_LOG = true;
 
-    /** Column names, in order. Units: seconds, inches, in/s, degrees (heading, turret), rad/s (omega), motor RPM. */
     private static final String[] NAMES = {
-            // time
             "t", "loopMs",
-            // driver 1's sticks, raw from the gamepad (left stick x / y, right stick x; y is negative when pushed forward)
             "stickLx", "stickLy", "stickRx",
-            // the command the drivetrain sent: robot frame, -1..1 (forward +, left +, counter-clockwise +)
             "cmdForward", "cmdLeft", "cmdTurn",
-            // the four wheel powers sent
             "wheelLf", "wheelLr", "wheelRf", "wheelRr",
-            // pose
             "x", "y", "headingDeg",
-            // measured velocity: field frame, robot frame (forward +, left +), speed, turn rate
             "vx", "vy", "vForward", "vLeft", "speed", "omega",
-            // battery as the hub reported it (read about once a second; 0 = the hub didn't answer)
             "batteryV",
-            // flywheel
             "rpmTarget", "rpmActual", "shooterPower", "shooting",
-            // aiming
             "turretCmdDeg", "range", "virtualRange", "flightTime",
-            // drive model: the field velocity the aim used (one turret lead ahead), the speed the feed gate looked
-            // at, how far the turret command (before shaping) is behind its target, 1 = shoot trigger held, 1 = RPM
-            // worked out for
-            // less speed than the robot has, how long the driving has been steady (s)
             "aimVx", "aimVy", "gateSpeed", "aimErrDeg", "feedWanted", "rpmCapped", "steadySec",
-            // 1 = latch commanded open, 1 = drive model ignoring the sticks (robot not responding: wall / pin),
-            // 1 = braking / reversing (turret on its faster acceleration limit)
+            // 1 = latch commanded open; 1 = not responding (wall / pin)
             "latchOpen", "notResponding", "braking",
-            // 1 = field-centric driving
             "fieldCentric",
-            // one turret Axon's feedback wire, volts (Turret.feedbackVolts: where the servo really is; -1 = not in
-            // the config). Compare with turretCmdDeg to see how far the turret is behind its command.
             "turretFbV",
-            // where TurretModel puts the real turret (compare with turretCmdDeg, the command sent), how far off it is,
-            // is about to swing or has still to be sent (TurretCalc.gateErrorDeg, what the feed gate checks), and the
-            // turret lead in use (s)
+            // turretModelDeg: where TurretModel says the real turret is
             "turretModelDeg", "turretGateDeg", "turretLeadSec",
-            // pre-aim: seconds until the robot is expected to be slow enough to feed; the aim is for then (0 = the
-            // aim is for one turret lead from now)
             "preAimSec"
     };
     public static final int COLS = NAMES.length;
@@ -78,17 +45,14 @@ public final class DriveLogger {
             TURRET_FB_V = 41, TURRET_MODEL_DEG = 42, TURRET_GATE_DEG = 43, TURRET_LEAD_SEC = 44,
             PRE_AIM_SEC = 45;
 
-    /** Most rows kept per run (about 6 minutes at 12 ms loops). Rows after that are dropped. */
     private static final int MAX_ROWS = 30000;
 
     private final double[] scratch = new double[COLS];
     private double[] rows;   // made the first time DRIVE_LOG is on
     private int rowCount = 0;
 
-    /** The row to fill for this loop (reused every loop). */
     public double[] row() { return scratch; }
 
-    /** Records the row filled with row(). */
     public void commit() {
         if (!DRIVE_LOG) return;
         if (rows == null) rows = new double[MAX_ROWS * COLS];
@@ -98,13 +62,8 @@ public final class DriveLogger {
     }
 
     public int rowCount() { return rowCount; }
-    /** True once the log is full: later loops aren't recorded. */
     public boolean full() { return rowCount >= MAX_ROWS; }
 
-    /**
-     * OpMode stop: writes the rows to a new file on a background thread (so stop() returns at once) and empties the
-     * log. Returns the file, or null if there was nothing to write.
-     */
     public File save() {
         if (rowCount == 0 || rows == null) return null;
         final double[] data = rows;
@@ -118,7 +77,6 @@ public final class DriveLogger {
                 try {
                     write(file, data, count);
                 } catch (IOException e) {
-                    // Nothing useful to do from here: the log is lost, the robot carries on.
                 }
             }
         }, "DriveLogSave");
@@ -151,7 +109,6 @@ public final class DriveLogger {
                 for (int c = 0; c < COLS; c++) {
                     if (c > 0) line.append(',');
                     double v = data[r * COLS + c];
-                    // 4 decimals for the time, 3 for everything else; whole numbers print without ".0".
                     double scale = c == T ? 1e4 : 1e3;
                     double rounded = Math.round(v * scale) / scale;
                     if (Double.isNaN(v) || Double.isInfinite(v)) line.append(v);
