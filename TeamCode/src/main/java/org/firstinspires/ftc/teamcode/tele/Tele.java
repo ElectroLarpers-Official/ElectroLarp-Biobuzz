@@ -18,6 +18,9 @@ import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 public class Tele extends CommandOpMode {
     public static double START_X = 72, START_Y = 72, START_HEADING_DEG = 0;
     public static boolean USE_SAVED_POSE = true;
+    // After an auto, TeleOp keeps the pose the Pinpoint already has (it tracks on between the two OpModes), unless
+    // that is more than this from where the auto ended, inches: then the auto's saved end pose is used.
+    public static double SAVED_POSE_MAX_JUMP_IN = 24;
     public static double RPM_TRIM_STEP = 25, HOOD_TRIM_STEP = 0.005, TURRET_TRIM_STEP_DEG = 1;
     public static double TURRET_TRIM_BIG_STEP_DEG = 3;
     public static double TELEMETRY_PERIOD_MS = 100;
@@ -37,8 +40,20 @@ public class Tele extends CommandOpMode {
     public void initialize() {
        // setTurretOffset(turretOffset()-3);
         robot = new Robot(hardwareMap, a);
-        poseFromAuto = usingSavedPose();
-        robot.follower.setPose(startPose());
+        Pose live = robot.follower.pose();
+        Pose saved = usingSavedPose() ? OpModeStorage.endPose : null;
+        if (saved == null) {
+            poseSource = "START_X/Y";
+            robot.follower.setPose(new Pose(START_X, START_Y, Math.toRadians(START_HEADING_DEG)));
+        } else {
+            double moved = Math.hypot(live.x() - saved.x(), live.y() - saved.y());
+            if (moved <= SAVED_POSE_MAX_JUMP_IN) {
+                poseSource = String.format("Pinpoint, kept from the last auto (%.1f in from where it ended)", moved);
+            } else {
+                poseSource = String.format("last auto's end pose (the Pinpoint was %.0f in from it)", moved);
+                robot.follower.setPose(saved);
+            }
+        }
         OpModeStorage.endPose = null;
         robot.follower.update();
         robot.startTeleOpDrive();
@@ -64,7 +79,7 @@ public class Tele extends CommandOpMode {
     @Override
     public void initializeLoop() {
         gp1.update();
-        tele.init(poseFromAuto, notConnected());
+        tele.init(poseSource, notConnected());
     }
 
     @Override
@@ -139,13 +154,9 @@ public class Tele extends CommandOpMode {
         if (a == Alliance.RED) TurretCalc.turretOffset = deg; else TurretCalc.turretOffset2 = deg;
     }
 
-    private boolean poseFromAuto;
+    private String poseSource = "";
 
     private boolean usingSavedPose() { return USE_SAVED_POSE && OpModeStorage.endPose != null; }
-
-    private Pose startPose() {
-        return usingSavedPose() ? OpModeStorage.endPose : new Pose(START_X, START_Y, Math.toRadians(START_HEADING_DEG));
-    }
 
     private String notConnected() {
         StringBuilder s = new StringBuilder();

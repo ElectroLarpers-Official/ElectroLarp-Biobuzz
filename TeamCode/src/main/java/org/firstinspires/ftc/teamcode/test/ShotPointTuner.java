@@ -113,7 +113,7 @@ public class    ShotPointTuner extends CommandOpMode {
         Pose goal = ShooterCalc.goal(alliance, pose.y());
         Vector2D turretToGoal = Turret.getTurretToGoalVector(turretPose, goal);
         double[] result = ShooterCalc.solve(pose.heading(), turretToGoal, Vector2D.zero(), 0.0);
-        robot.turret.setPositionAll(TurretCalc.solve(result[2], 0.0, alliance)); // TODO delete: -> setPosition
+        robot.turret.setPosition(TurretCalc.solve(result[2], 0.0, alliance));
 
         cell = HiveCell.of(alliance == Alliance.RED, ShooterCalc.hiveAimFar());
         releasePoint = turretPose;

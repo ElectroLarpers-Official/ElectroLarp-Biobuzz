@@ -39,7 +39,6 @@ public class TurretTest extends CommandOpMode {
     Turret turret;
     final List<ServoImplEx> servos = new ArrayList<>();
     double initStartPosition;
-    boolean singleServo = false; // TODO delete (quad turret)
     double position = Turret.CENTER;
     double target = Turret.CENTER;   // servo position the current mode asks for
     double velocity = 0;             // smoothing speed, servo units / s
@@ -56,7 +55,6 @@ public class TurretTest extends CommandOpMode {
     @Override
     public void initialize() {
         gp1 = new GamepadEx(gamepad1);
-        // TODO delete: keep only TURRET / REVERSE_SERVO_1 in these two
         String[] names = {HardwareNames.TURRET, HardwareNames.TURRET_2, HardwareNames.TURRET_3, HardwareNames.TURRET_4};
         boolean[] reversed = {Turret.REVERSE_SERVO_1, Turret.REVERSE_SERVO_2, Turret.REVERSE_SERVO_3,
                 Turret.REVERSE_SERVO_4};
@@ -138,7 +136,6 @@ public class TurretTest extends CommandOpMode {
 
     private boolean showNoServos() {
         if (!servos.isEmpty()) return false;
-        // TODO delete: drop the "to TURRET_4" part
         telemetry.addLine("CANNOT RUN: no turret servo (\"" + HardwareNames.TURRET + "\" to \""
                 + HardwareNames.TURRET_4 + "\") is in the active robot config.");
         telemetry.update();
@@ -146,19 +143,8 @@ public class TurretTest extends CommandOpMode {
     }
 
     private void commonControls() {
-        if (gp1.x.isRisingEdge()) setSingleServo(!singleServo); // TODO delete (quad turret)
         if (gp1.dpad_left.isRisingEdge() && mode != Mode.SET_POSITION) alliance = Alliance.BLUE;
         if (gp1.dpad_right.isRisingEdge() && mode != Mode.SET_POSITION) alliance = Alliance.RED;
-    }
-
-    // TODO delete (quad turret): activeServoCount and setSingleServo
-    private int activeServoCount() {
-        return singleServo ? 1 : servos.size();
-    }
-
-    private void setSingleServo(boolean single) {
-        singleServo = single;
-        if (turret != null) turret.setExtraServosEnabled(!single);
     }
 
     private void setTurret(double pos) {
@@ -173,14 +159,9 @@ public class TurretTest extends CommandOpMode {
         }
         if (turret == null) {
             for (ServoImplEx servo : servos) servo.setPosition(position);
-            if (position == Turret.CENTER && velocity == 0) {
-                turret = new Turret(hardwareMap, true); // TODO delete: -> new Turret(hardwareMap)
-                if (singleServo) turret.setExtraServosEnabled(false); // TODO delete (quad turret)
-            }
-        } else if (singleServo) { // TODO delete: keep only turret.setPosition(position) from this if / else
-            turret.setPosition(position);
+            if (position == Turret.CENTER && velocity == 0) turret = new Turret(hardwareMap);
         } else {
-            turret.setPositionAll(position);
+            turret.setPosition(position);
         }
         lastSentPosition = position;
     }
@@ -233,9 +214,7 @@ public class TurretTest extends CommandOpMode {
         if (turret == null) {
             telemetry.addData("Init", "moving to center from %.3f (where this test last left it)", initStartPosition);
         }
-        // TODO delete (quad turret)
-        telemetry.addData("Servos (X)", "%d of %d driven%s", activeServoCount(), servos.size(),
-                singleServo && servos.size() > 1 ? " (others limp)" : "");
+        telemetry.addData("Servos in the config", servos.size());
         telemetry.addData("Mode (A center / B set / Y track)", mode);
         telemetry.addData("Servo position (sent / target)", "%.3f / %.3f", position, target);
         telemetry.addData("Turret deg (from servo position)", "%.1f", turretDegFor(position));

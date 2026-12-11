@@ -54,7 +54,7 @@ public final class Aiming {
             underHive = false;
             shooter.manual(LIVE_RPM_TRIM);
             hood.manual(LIVE_HOOD_TRIM);
-            turret.setPositionAll(solveTurret(0.0, 0.0));
+            turret.setPosition(solveTurret(0.0, 0.0));
             return;
         }
 
@@ -71,8 +71,7 @@ public final class Aiming {
                 hood.underHive();
             }
             double bearingDeg = Math.toDegrees(robotToGoal.theta() - currPose.heading());
-            // TODO delete: -> setPosition
-            turret.setPositionAll(turretForward ? solveTurret(0.0, 0.0)
+            turret.setPosition(turretForward ? solveTurret(0.0, 0.0)
                     : solveTurret(prediction.hold(ShooterCalc.normalizeDegrees(bearingDeg)), angularVelocity));
             return;
         }
@@ -102,8 +101,8 @@ public final class Aiming {
             if (!Double.isNaN(result[1])) hood.setPosition(result[1] + LIVE_HOOD_TRIM);
         }
 
-        turret.setPositionAll(turretForward ? solveTurret(0.0, 0.0)
-                : solveTurret(prediction.hold(result[2]), angularVelocity)); // TODO delete: -> setPosition
+        turret.setPosition(turretForward ? solveTurret(0.0, 0.0)
+                : solveTurret(prediction.hold(result[2]), angularVelocity));
     }
 
     private double solveTurret(double angleDeg, double angularVelocity) {

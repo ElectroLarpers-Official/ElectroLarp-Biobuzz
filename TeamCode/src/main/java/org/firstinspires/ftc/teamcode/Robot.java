@@ -33,7 +33,6 @@ import java.util.List;
 @Configurable
 public final class Robot {
     public static double SHOOT_DELAY_MS = 250; // TODO: tune
-    public static boolean TURRET_ALL_SERVOS = true; // TODO delete (quad turret)
     public static double RESET_X = 9, RESET_Y = 9, RESET_HEADING_DEG = 90;
 
     public final Alliance alliance;
@@ -68,7 +67,7 @@ public final class Robot {
         drivetrain = new Drivetrain(hardwareMap, follower, alliance);
         intake = new Intake(hardwareMap);
         latch = new Latch(hardwareMap);
-        turret = new Turret(hardwareMap, TURRET_ALL_SERVOS);
+        turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
         hood = new Hood(hardwareMap);
         aiming = new Aiming(alliance, turret, shooter, hood);

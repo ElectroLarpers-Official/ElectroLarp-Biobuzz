@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.HardwareNames;
-import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.Turret;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretModel;
@@ -269,7 +268,7 @@ public class TurretFeedbackTest extends LinearOpMode {
     public void runOpMode() {
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-        Turret turret = new Turret(hardwareMap, Robot.TURRET_ALL_SERVOS); // centers the turret, like Robot
+        Turret turret = new Turret(hardwareMap); // centers the turret, like Robot
         TurretCalc.reset();
 
         if (!turret.isConnected() || !turret.hasFeedback()) {
@@ -329,7 +328,7 @@ public class TurretFeedbackTest extends LinearOpMode {
             }
             double stepSecBefore = script.stepSec();
             double servoPos = script.update(dt);
-            turret.setPositionAll(servoPos);
+            turret.setPosition(servoPos);
             double sentMs = (System.nanoTime() - now) * 1e-6;
             model.update(dt, script.cmdDeg(), TurretCalc.TURRET_DELAY_SEC, TurretCalc.TURRET_FREQ_HZ,
                     TurretCalc.TURRET_DAMPING);

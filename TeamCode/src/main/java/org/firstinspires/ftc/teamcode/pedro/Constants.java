@@ -81,7 +81,7 @@ public class Constants {
                                 && h.tryGet(DcMotorEx.class, HardwareNames.FRONT_RIGHT) != null
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_LEFT) != null
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_RIGHT) != null;
-               Drivetrain drivetrain = drivetrainConnected ? new Mecanum(h, drivetrainConfig) : new NoDrivetrain();
+        Drivetrain drivetrain = new Mecanum(h, drivetrainConfig);
         Foresight foresight = new LookaheadForesight(foresightConfig);
         scaledAllocatorActive = ScaledCorrectionAllocator.install(foresight);
         return new PulseFollower(

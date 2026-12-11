@@ -26,7 +26,6 @@ public final class HardwareNames {
     public static String LATCH = "stopperServo";
 
     public static String TURRET = "turretServo1";
-    // TODO delete (quad turret): the other 3 Axons on their own ports. Robot drives all four with
     public static String TURRET_2 = "turretServo2";
     public static String TURRET_3 = "turretServo3";
     public static String TURRET_4 = "turretServo4";

@@ -34,10 +34,10 @@ public class TeleTelemetry {
         return GAME_TELEMETRY ? new GameTelemetryTeleop(telemetry, robot, a) : new TeleTelemetry(telemetry, robot, a);
     }
 
-    public void init(boolean poseFromAuto, String notConnected) {
+    public void init(String poseSource, String notConnected) {
         telemetry.addData("Alliance", a);
         telemetry.addData("Pose", poseText(robot.follower.pose()));
-        telemetry.addData("Pose source", poseFromAuto ? "last auto" : "START_X/Y");
+        telemetry.addData("Pose source", poseSource);
         telemetry.addData("Not connected (skipped)", notConnected);
         telemetry.addLine("Ready");
         telemetry.update();
