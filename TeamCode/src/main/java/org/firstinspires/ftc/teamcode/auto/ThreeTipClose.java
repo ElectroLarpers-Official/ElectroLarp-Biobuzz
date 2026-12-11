@@ -41,7 +41,7 @@ public class ThreeTipClose extends CommandOpMode {
         robot.follower.setPose(ThreeTipClosePaths.startPose(a));
         robot.follower.update();
         robot.flower(false);
-        autoTelemetry = AutoTelemetry.create(telemetry, robot, a, null, false);
+        autoTelemetry = AutoTelemetry.create(telemetry, robot, a);
     }
 
     @Override
@@ -75,23 +75,50 @@ public class ThreeTipClose extends CommandOpMode {
 
     private Command routine() {
         return sequential(
-                waitMs(PRELOAD_SPINUP_MS),
-                shootCycle(),
+                scorePreload(),
+                loadingPollenCycle(),
+                secondFlowerCycle(),
+                intakeGarden(),
+                park()
+        );
+    }
 
+    private Command scorePreload() {
+        return sequential(
+                waitMs(PRELOAD_SPINUP_MS),
+                shootCycle()
+        );
+    }
+
+    private Command loadingPollenCycle() {
+        return sequential(
                 intakeOn(),
                 instant(() -> robot.flower.setDown(true)),
                 follow(robot.follower, ThreeTipClosePaths.intakeFlower(a), false),
                 follow(robot.follower, ThreeTipClosePaths.intakeLoadingPollen(a), false),
                 follow(robot.follower, ThreeTipClosePaths.shootLoadingPollen(a), true),
-                shootCycle(),
+                shootCycle()
+        );
+    }
 
+    private Command secondFlowerCycle() {
+        return sequential(
                 intakeOn(),
                 follow(robot.follower, ThreeTipClosePaths.intake2ndFlower(a), false),
                 follow(robot.follower, ThreeTipClosePaths.shootFlowerAndPrep(a), true),
-                shootCycle(),
+                shootCycle()
+        );
+    }
 
+    private Command intakeGarden() {
+        return sequential(
                 intakeOn(),
-                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false),
+                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false)
+        );
+    }
+
+    private Command park() {
+        return sequential(
                 follow(robot.follower, ThreeTipClosePaths.park(a), false),
                 instant(() -> robot.flower.setDown(false)),
                 sequential(robot.intake::off)

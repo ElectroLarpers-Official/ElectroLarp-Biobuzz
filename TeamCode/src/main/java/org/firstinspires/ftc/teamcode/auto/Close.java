@@ -24,10 +24,6 @@ import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 
 @Configurable
 public class Close extends CommandOpMode {
-    // Fixed RPM presets. Close uses Robot's shot solver and live RPM trim.
-    // public static double RPM_1 = 4680;
-    // public static double RPM_2 = 4250;
-    // public static double RPM_3 = 4410;
     public static double FEED_DURATION_MS = 400;
 
 
@@ -38,10 +34,7 @@ public class Close extends CommandOpMode {
     Alliance a;
     Robot robot;
     boolean started = false;
-    // private enum ShooterStage { OPENING, FLOWER, FINAL }
-    // private ShooterStage shooterStage = ShooterStage.OPENING;
     private Command autoRoutine;
-    private AutoChoices choices;
     private AutoTelemetry autoTelemetry;
 
     public Close(Alliance a) {this.a = a;
@@ -52,50 +45,33 @@ public class Close extends CommandOpMode {
     public void initialize() {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
-        SmartPathing.apply();
         robot.aiming.setTurretOffsetOverride(INITIAL_TURRET_OFFSET_DEG);
         robot.follower.setPose(ClosePaths.startPose(a));
         robot.follower.update();
 
         robot.flower(false);
-        choices = new AutoChoices(gamepad1);
-        autoTelemetry = AutoTelemetry.create(telemetry, robot, a, choices, true);
+        autoTelemetry = AutoTelemetry.create(telemetry, robot, a);
     }
 
     @Override
     public void initializeLoop() {
-        choices.update();
         autoTelemetry.init();
         robot.flower.update();
     }
 
     @Override
     public void onStart() {
-        // shooterStage = ShooterStage.OPENING;
         started = true;
-        SmartPathing.startAutoClock(robot.follower);
         autoRoutine = routine();
         Scheduler.schedule(autoRoutine);
     }
 
     @Override
     public void execute() {
-        SmartPathing.apply();
         robot.update();
-        // robot.shooter.setTargetRpm(targetRpm());
-        // robot.shooter.update();
         Scheduler.execute();
         autoTelemetry.update();
     }
-
-    // private double targetRpm() {
-    //     switch (shooterStage) {
-    //         case FLOWER: return RPM_2;
-    //         case FINAL: return RPM_3;
-    //         case OPENING:
-    //         default: return RPM_1;
-    //     }
-    // }
 
     @Override
     public void end() {
@@ -107,47 +83,75 @@ public class Close extends CommandOpMode {
     }
 
     private Command routine() {
-        // Partner-agreed route (INIT toggles). Skipping the corner drops only its two paths; every wait stays.
-        boolean skipCorner = choices.skipCorner();
-        boolean laneB = choices.laneB();
-        Command prepLoading = skipCorner ? instant(() -> {}) : follow(robot.follower,ClosePaths.prepLoading(a),true,1.0);
-        Command intakeLoading = skipCorner ? instant(() -> {}) : follow(robot.follower, ClosePaths.intakeLoading(a), false,0.8);
-        Command goNearFlower = skipCorner || laneB
-                ? follow(robot.follower, ClosePaths.goNearFlower(a, skipCorner, laneB), false)
-                : follow(robot.follower, ClosePaths.goNearFlower(a, instant(() -> robot.flower.setDown(true))), false);
         return sequential(
-                instant(()->robot.flower(false)),
-                follow(robot.follower,ClosePaths.preload(a),true,1.0),
+                scorePreload(),
+                intakeCorner(),
+                runToFlower(),
+                flowerShot(),
+                finishFlower(),
+                shootFromFlower(),
+                park()
+        );
+    }
+
+    private Command scorePreload() {
+        return sequential(
+                instant(() -> robot.flower(false)),
+                follow(robot.follower, ClosePaths.preload(a), true, 1.0),
                 waitMs(4000),
-                shootCycle(),
+                shootCycle()
+        );
+    }
+
+    private Command intakeCorner() {
+        return sequential(
                 waitMs(500),
-                instant(()->robot.latch.close()),
+                instant(() -> robot.latch.close()),
                 sequential(robot.intake::on),
-                prepLoading,
+                follow(robot.follower, ClosePaths.prepLoading(a), true, 1.0),
                 waitMs(200),
-                intakeLoading,
+                follow(robot.follower, ClosePaths.intakeLoading(a), false, 0.8),
                 instant(() -> robot.aiming.setFixedTurretAngle(POST_INTAKE_TURRET_ANGLE_DEG)),
-                waitMs(1000),
-                // instant(() -> shooterStage = ShooterStage.FLOWER),
-               //shootCycle(),
-                instant(()->robot.latch.close()),                sequential(robot.intake::on),
-                instant(()->robot.flower.setDown(true)),
-                goNearFlower,
-                //shootCycle(),
+                waitMs(1000)
+        );
+    }
+
+    private Command runToFlower() {
+        return sequential(
+                instant(() -> robot.latch.close()),
                 sequential(robot.intake::on),
+                instant(() -> robot.flower.setDown(true)),
+                follow(robot.follower, ClosePaths.goNearFlower(a, instant(() -> robot.flower.setDown(true))), false),
+                sequential(robot.intake::on)
+        );
+    }
+
+    private Command flowerShot() {
+        return sequential(
                 follow(robot.follower, ClosePaths.approachFlower(a), true, 0.7),
                 shootCycle2(),
-                sequential(robot.intake::on),
-                // instant(() -> shooterStage = ShooterStage.FINAL),
+                sequential(robot.intake::on)
+        );
+    }
 
+    private Command finishFlower() {
+        return sequential(
                 follow(robot.follower, ClosePaths.finishFlower(a), false, 0.7),
+                sequential(robot.intake::on)
+        );
+    }
 
-                sequential(robot.intake::on),
+    private Command shootFromFlower() {
+        return sequential(
                 waitMs(2500),
                 follow(robot.follower, ClosePaths.moveBackForShooting(a), true, 0.7),
                 waitMs(1000),
-                shootCycle(),
+                shootCycle()
+        );
+    }
 
+    private Command park() {
+        return sequential(
                 follow(robot.follower, ClosePaths.park(a), false),
                 instant(() -> robot.flower.setDown(false)),
                 sequential(robot.intake::off)
@@ -168,7 +172,10 @@ public class Close extends CommandOpMode {
     }
 
     private Command shootCycle2() {
-        return sequential(waitMs(200), shootCycle());
+        return sequential(
+                waitMs(200),
+                shootCycle()
+        );
     }
 
 }

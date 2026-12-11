@@ -4,8 +4,6 @@ import com.bylazar.configurables.annotations.Configurable;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.auto.AutoChoices;
-import org.firstinspires.ftc.teamcode.auto.SmartPathing;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
@@ -16,26 +14,20 @@ public class AutoTelemetry {
     protected final Telemetry telemetry;
     protected final Robot robot;
     protected final Alliance a;
-    protected final AutoChoices choices;
-    protected final boolean smartPathing;
 
-    public AutoTelemetry(Telemetry telemetry, Robot robot, Alliance a, AutoChoices choices, boolean smartPathing) {
+    public AutoTelemetry(Telemetry telemetry, Robot robot, Alliance a) {
         this.telemetry = telemetry;
         this.robot = robot;
         this.a = a;
-        this.choices = choices;
-        this.smartPathing = smartPathing;
     }
 
-    public static AutoTelemetry create(Telemetry telemetry, Robot robot, Alliance a, AutoChoices choices,
-                                       boolean smartPathing) {
-        return GAME_TELEMETRY ? new GameTelemetryAuto(telemetry, robot, a, choices, smartPathing)
-                : new AutoTelemetry(telemetry, robot, a, choices, smartPathing);
+    public static AutoTelemetry create(Telemetry telemetry, Robot robot, Alliance a) {
+        return GAME_TELEMETRY ? new GameTelemetryAuto(telemetry, robot, a)
+                : new AutoTelemetry(telemetry, robot, a);
     }
 
     public void init() {
         telemetry.addData("Alliance", a);
-        if (choices != null) choices.telemetry(telemetry);
         telemetry.addData("Pose", robot.follower.pose());
         telemetry.update();
     }
@@ -55,7 +47,6 @@ public class AutoTelemetry {
         telemetry.addData("Turret command", "%.1f deg%s", TurretCalc.commandDeg(),
                 TurretCalc.outOfRange() ? " (at travel limit)" : "");
         telemetry.addData("Turret servos", robot.turret.servoCount());
-        if (smartPathing) SmartPathing.telemetry(telemetry, robot.follower);
         telemetry.addData("Loop ms", "%.1f", robot.loopMs());
         telemetry.update();
     }

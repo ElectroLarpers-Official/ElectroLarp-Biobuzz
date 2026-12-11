@@ -34,10 +34,9 @@ public class OneTip extends CommandOpMode {
     public void initialize() {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
-        SmartPathing.apply();
         robot.follower.setPose(OneTipPaths.startPose(a));
         robot.follower.update();
-        autoTelemetry = AutoTelemetry.create(telemetry, robot, a, null, true);
+        autoTelemetry = AutoTelemetry.create(telemetry, robot, a);
     }
 
     @Override
@@ -48,7 +47,6 @@ public class OneTip extends CommandOpMode {
     @Override
     public void onStart() {
         started = true;
-        SmartPathing.startAutoClock(robot.follower);
         autoRoutine = routine();
         Scheduler.schedule(infinite(robot::update), infinite(this::holdRpm), autoRoutine);
     }
@@ -76,7 +74,6 @@ public class OneTip extends CommandOpMode {
         return sequential(
                 waitMs(2000),
                 follow(robot.follower, OneTipPaths.path1(a), false),
-                //shootCycle(),
                 follow(robot.follower, OneTipPaths.path2(a), false)
         );
     }
