@@ -16,7 +16,7 @@ import java.util.List;
 @Configurable
 public final class Turret {
     public static final double CENTER = 0.5;
-    public static double SERVO_THRESHOLD = 0.001;
+    public static double SERVO_THRESHOLD = 0.002;
     public static double TURRET_FORWARD_OFFSET = 0;
     public static double TURRET_STRAFE_OFFSET = 0;
     // true = REVERSE. Read once, when the Turret is built: change them before INIT.
