@@ -8,8 +8,8 @@ import org.firstinspires.ftc.teamcode.util.hardware.HwServo;
 
 @Configurable
 public final class Latch {
-    public static double OPEN_POS = 0.92;
-    public static double CLOSED_POS = 0.81;
+    public static double OPEN_POS = 0.81;
+    public static double CLOSED_POS = 0.92;
 
     private final HwServo latch;
     private boolean open;

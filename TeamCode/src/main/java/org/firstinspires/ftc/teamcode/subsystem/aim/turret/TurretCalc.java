@@ -9,8 +9,8 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 
 @Configurable
 public class TurretCalc {
-    public static double MIN_ANGLE = -195;
-    public static double MAX_ANGLE = 170;
+    public static double MIN_ANGLE = -190;
+    public static double MAX_ANGLE = 160;
 
     public static double maxSlewNormalDegPerSec = 700;
     public static double maxSlewWrapDegPerSec = 900;

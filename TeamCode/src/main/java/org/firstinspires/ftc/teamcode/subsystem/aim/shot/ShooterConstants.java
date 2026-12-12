@@ -40,7 +40,7 @@ public class ShooterConstants {
     public static boolean UNDER_HIVE_HOLD = true;
     public static double UNDER_HIVE_X_MIN = 47.27, UNDER_HIVE_X_MAX = 96.73;
     public static double UNDER_HIVE_Y_MIN = 46.7, UNDER_HIVE_Y_MAX = 97.3;
-    public static double UNDER_HIVE_RPM = 4200;
+    public static double UNDER_HIVE_RPM = 3300;
     public static double UNDER_HIVE_LAUNCH_DEG = 72;
 
     public static boolean underHive(double x, double y) {

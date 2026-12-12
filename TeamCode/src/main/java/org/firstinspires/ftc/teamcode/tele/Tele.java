@@ -143,10 +143,6 @@ public class Tele extends CommandOpMode {
             robot.aiming.setFixedShot(!robot.aiming.isFixedShot());
             gamepad2.rumble(robot.aiming.isFixedShot() ? 500 : 200);
         }
-        if (gp2.start.isRisingEdge()) {   // START: manual <-> normal
-            robot.aiming.setManual(!robot.aiming.isManual());
-            gamepad2.rumble(robot.aiming.isManual() ? 500 : 200);
-        }
     }
 
     private double turretOffset() { return a == Alliance.RED ? TurretCalc.turretOffset : TurretCalc.turretOffset2; }

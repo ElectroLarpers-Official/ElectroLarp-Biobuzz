@@ -152,13 +152,15 @@ public class ShooterCalc {
     private static final double G_IN = 32.174 * 12.0;
     private static final double MOTOR_TICKS_PER_REV = 28;
 
-    public static boolean FIXED_LAUNCH = true;
+    public static boolean FIXED_LAUNCH = false;
     public static double FIXED_LAUNCH_DEG = 73.5;
 
-    public static double HOOD_STEEP_END_DEG_FROM_VERTICAL = 7.4420;
-    public static double HOOD_FLAT_END_POS = 1.0;
-    public static double HOOD_FLAT_END_DEG_FROM_VERTICAL = 20.0;
-    public static double LAUNCH_REAL_MINUS_CAD_DEG = -4.5;
+    // Counter-roller hood (back on the robot 2026-12-11): servo position 0 is the FLAT stop (43.02 deg launch) and
+    // 0.7471 the steep stop (80 deg launch), so STEEP_END holds the position-0 angle and FLAT_END the other end.
+    public static double HOOD_STEEP_END_DEG_FROM_VERTICAL = 46.98235;
+    public static double HOOD_FLAT_END_POS = 0.7471;
+    public static double HOOD_FLAT_END_DEG_FROM_VERTICAL = 10.0;
+    public static double LAUNCH_REAL_MINUS_CAD_DEG = 0.0;
 
     private static double hoodLaunchDeg(double position) {
         double span = HOOD_FLAT_END_POS != 0.0 ? position / HOOD_FLAT_END_POS : 0.0;

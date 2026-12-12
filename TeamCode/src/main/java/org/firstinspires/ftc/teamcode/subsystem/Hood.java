@@ -10,9 +10,9 @@ import org.firstinspires.ftc.teamcode.util.hardware.HwServo;
 
 @Configurable
 public final class Hood {
-    public static double START_POS = 0.0;
+    public static double START_POS = 0.747;
     public static double HOOD_MIN_POS = 0.0;
-    public static double HOOD_MAX_POS = 1.0;
+    public static double HOOD_MAX_POS = 0.75;
     public static double WRITE_THRESHOLD = 0.0005;
     public static double MANUAL_POS = 0.435;
     public static double FIXED_SHOT_POS = 0.435;

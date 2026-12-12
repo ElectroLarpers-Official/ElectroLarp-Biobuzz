@@ -21,7 +21,7 @@ import java.util.Locale;
 public final class TunedShotTable {
     public static int BLEND_POINTS = 4;
     public static double BLEND_POWER = 2.0;
-    public static double SNAP_IN = 0.75;
+    public static double SNAP_IN = 3.0;
     public static boolean ONE_CELL_FOR_ALL = true;
     public static boolean MIRROR_BLUE = true;
     public static double REPLACE_RADIUS_IN = 3.0;
@@ -36,6 +36,7 @@ public final class TunedShotTable {
         public final double x, y, rpm, hood;
         public final double flightSec;
         public final boolean fromFile;
+        public boolean model = false;   // true = a worked-out point, not a tuned one: it is never used exactly
 
         public Point(HiveCell cell, double x, double y, double rpm, double hood, boolean fromFile) {
             this(cell, x, y, rpm, hood, Double.NaN, fromFile);
@@ -175,7 +176,7 @@ public final class TunedShotTable {
         if (found == 0) return false;
 
         out.nearestIn = bestD[0];
-        if (bestD[0] <= SNAP_IN) {
+        if (bestD[0] <= SNAP_IN && !best[0].model) {
             out.rpm = best[0].rpm;
             out.hood = best[0].hood;
             double ratio = flightRatio(best[0]);
@@ -264,6 +265,7 @@ public final class TunedShotTable {
     }
 
     public static synchronized List<Point> filePoints() { ensureLoaded(); return new ArrayList<>(filePoints); }
+    public static synchronized List<Point> activePoints() { ensureLoaded(); return new ArrayList<>(active); }
     public static synchronized int count(boolean fromFile) {
         ensureLoaded();
         int n = 0;
