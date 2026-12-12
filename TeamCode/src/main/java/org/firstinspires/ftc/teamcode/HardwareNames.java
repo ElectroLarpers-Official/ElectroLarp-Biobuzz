@@ -27,8 +27,6 @@ public final class HardwareNames {
 
     public static String TURRET = "turretServo1";
     public static String TURRET_2 = "turretServo2";
-    public static String TURRET_3 = "turretServo3";
-    public static String TURRET_4 = "turretServo4";
     public static String TURRET_FEEDBACK = "axonFeedback";
     public static String FLOWER_SERVO = "flowerServo";
 

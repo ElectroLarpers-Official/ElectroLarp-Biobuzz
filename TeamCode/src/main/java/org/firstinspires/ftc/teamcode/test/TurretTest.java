@@ -8,8 +8,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
-import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.HardwareNames;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -20,53 +18,39 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Configurable
 @TeleOp(group = "Turret Full Test")
 public class TurretTest extends CommandOpMode {
     public static double START_X = 72, START_Y = 72, START_HEADING_DEG = 0;
-    public static double COARSE_STEP = 0.01, FINE_STEP = 0.001;
-    public static boolean SMOOTH = true;
-    public static double MAX_SPEED_DEG_PER_SEC = 90, MAX_ACCEL_DEG_PER_SEC2 = 180;
-    public static double CENTER_SPEED_DEG_PER_SEC = 60, CENTER_ACCEL_DEG_PER_SEC2 = 0;
-    private static final double MAX_DT = 0.05;
-    private static double lastSentPosition = Turret.CENTER;
+    public static double FIGHT_STEP = 0.001;
 
-    enum Mode { CENTER, SET_POSITION, TRACK }
+    enum Mode { CENTER, TRACKING, PAUSED }
 
-    Turret turret;
-    final List<ServoImplEx> servos = new ArrayList<>();
-    double initStartPosition;
-    double position = Turret.CENTER;
-    double target = Turret.CENTER;   // servo position the current mode asks for
-    double velocity = 0;             // smoothing speed, servo units / s
-    final ElapsedTime loopTimer = new ElapsedTime();
+    final String[] names = {HardwareNames.TURRET, HardwareNames.TURRET_2};
+    final ServoImplEx[] servos = new ServoImplEx[2];
+    final boolean[] on = new boolean[2];
+    final double[] sent = {Double.NaN, Double.NaN};
     PinpointLocalizer localizer;
     String localizerProblem = null;
     GamepadEx gp1;
 
     Mode mode = Mode.CENTER;
     Alliance alliance = Alliance.BLUE;
-    double setPosition = Turret.CENTER;
+    double position = Turret.CENTER;
     double commandedDeg = 0;
 
     @Override
     public void initialize() {
         gp1 = new GamepadEx(gamepad1);
-        String[] names = {HardwareNames.TURRET, HardwareNames.TURRET_2, HardwareNames.TURRET_3, HardwareNames.TURRET_4};
-        boolean[] reversed = {Turret.REVERSE_SERVO_1, Turret.REVERSE_SERVO_2, Turret.REVERSE_SERVO_3,
-                Turret.REVERSE_SERVO_4};
-        for (int i = 0; i < names.length; i++) {
+        boolean[] reversed = {Turret.REVERSE_SERVO_1, Turret.REVERSE_SERVO_2};
+        for (int i = 0; i < servos.length; i++) {
             ServoImplEx servo = hardwareMap.tryGet(ServoImplEx.class, names[i]);
             if (servo == null) continue;
             servo.setPwmRange(new PwmControl.PwmRange(500, 2500));
             servo.setDirection(reversed[i] ? Servo.Direction.REVERSE : Servo.Direction.FORWARD);
-            servos.add(servo);
+            servo.setPwmDisable();
+            servos[i] = servo;
         }
-        position = initStartPosition = lastSentPosition;
-        setTurret(Turret.CENTER);
 
         if (hardwareMap.tryGet(GoBildaPinpointDriver.class, HardwareNames.PINPOINT) == null) {
             localizerProblem = "Pinpoint \"" + HardwareNames.PINPOINT + "\" is not in the active robot config.";
@@ -83,111 +67,59 @@ public class TurretTest extends CommandOpMode {
 
     @Override
     public void initializeLoop() {
-        gp1.update();
-        if (showNoServos()) return;
-        commonControls();
-        if (localizer != null) localizer.update();
-        setTurret(Turret.CENTER);
-        show();
+        step();
     }
 
     @Override
     public void execute() {
+        step();
+    }
+
+    private void step() {
         gp1.update();
-        if (showNoServos()) return;
-        commonControls();
-        if (turret == null) {
-            if (localizer != null) localizer.update();
-            setTurret(Turret.CENTER);
-            show();
-            return;
-        }
-        if (gp1.a.isRisingEdge()) mode = Mode.CENTER;
-        if (gp1.b.isRisingEdge()) {
-            setPosition = position;
-            mode = Mode.SET_POSITION;
-        }
+        if (gp1.a.isRisingEdge()) toggle(0);
+        if (gp1.x.isRisingEdge()) toggle(1);
+
+        if (gp1.dpad_up.isRisingEdge()) Turret.turretFighting += FIGHT_STEP;
+        if (gp1.dpad_down.isRisingEdge()) Turret.turretFighting = Math.max(0, Turret.turretFighting - FIGHT_STEP);
+        if (gp1.dpad_left.isRisingEdge()) alliance = Alliance.BLUE;
+        if (gp1.dpad_right.isRisingEdge()) alliance = Alliance.RED;
+
+        if (gp1.b.isRisingEdge()) mode = Mode.CENTER;
         if (gp1.y.isRisingEdge() && localizer != null) {
-            TurretCalc.reset();
-            mode = Mode.TRACK;
+            if (mode == Mode.TRACKING) {
+                mode = Mode.PAUSED;
+            } else {
+                TurretCalc.reset();
+                mode = Mode.TRACKING;
+            }
         }
 
-        if (localizer != null) localizer.update();
-
-        switch (mode) {
-            case CENTER:
-                setTurret(Turret.CENTER);
-                break;
-            case SET_POSITION:
-                if (gp1.dpad_up.isRisingEdge()) setPosition += COARSE_STEP;
-                if (gp1.dpad_down.isRisingEdge()) setPosition -= COARSE_STEP;
-                if (gp1.right_bumper.isRisingEdge()) setPosition += FINE_STEP;
-                if (gp1.left_bumper.isRisingEdge()) setPosition -= FINE_STEP;
-                setPosition = Range.clip(setPosition, 0.0, 1.0);
-                setTurret(setPosition);
-                break;
-            case TRACK:
-                if (gp1.back.isRisingEdge()) resetPose();
-                track();
-                break;
+        if (localizer != null) {
+            if (gp1.back.isRisingEdge()) resetPose();
+            localizer.update();
         }
+
+        if (mode == Mode.CENTER) position = Turret.CENTER;
+        else if (mode == Mode.TRACKING) track();
+
+        write(0, position + Turret.turretFighting);
+        write(1, position - Turret.turretFighting);
         show();
     }
 
-    private boolean showNoServos() {
-        if (!servos.isEmpty()) return false;
-        telemetry.addLine("CANNOT RUN: no turret servo (\"" + HardwareNames.TURRET + "\" to \""
-                + HardwareNames.TURRET_4 + "\") is in the active robot config.");
-        telemetry.update();
-        return true;
+    private void toggle(int i) {
+        if (servos[i] == null) return;
+        on[i] = !on[i];
+        if (on[i]) servos[i].setPwmEnable();
+        else servos[i].setPwmDisable();
+        sent[i] = Double.NaN;
     }
 
-    private void commonControls() {
-        if (gp1.dpad_left.isRisingEdge() && mode != Mode.SET_POSITION) alliance = Alliance.BLUE;
-        if (gp1.dpad_right.isRisingEdge() && mode != Mode.SET_POSITION) alliance = Alliance.RED;
-    }
-
-    private void setTurret(double pos) {
-        target = pos;
-        double dt = Math.min(loopTimer.seconds(), MAX_DT);
-        loopTimer.reset();
-        if (SMOOTH) {
-            smoothTowardTarget(dt);
-        } else {
-            position = target;
-            velocity = 0;
-        }
-        if (turret == null) {
-            for (ServoImplEx servo : servos) servo.setPosition(position);
-            if (position == Turret.CENTER && velocity == 0) turret = new Turret(hardwareMap);
-        } else {
-            turret.setPosition(position);
-        }
-        lastSentPosition = position;
-    }
-
-    private void smoothTowardTarget(double dt) {
-        boolean center = mode == Mode.CENTER;
-        double maxSpeed = servoUnits(center ? CENTER_SPEED_DEG_PER_SEC : MAX_SPEED_DEG_PER_SEC);
-        double accel = servoUnits(center ? CENTER_ACCEL_DEG_PER_SEC2 : MAX_ACCEL_DEG_PER_SEC2);
-        double error = target - position;
-        if (accel <= 0) {
-            velocity = Math.signum(error) * maxSpeed;
-        } else {
-            double wanted = Math.signum(error) * Math.min(maxSpeed, Math.sqrt(2 * accel * Math.abs(error)));
-            velocity += Range.clip(wanted - velocity, -accel * dt, accel * dt);
-        }
-        double step = velocity * dt;
-        if (Math.signum(step) == Math.signum(error) && Math.abs(step) >= Math.abs(error)) {
-            position = target; // arrives this loop
-            velocity = 0;
-        } else {
-            position += step;
-        }
-    }
-
-    private static double servoUnits(double turretDeg) {
-        return turretDeg / TurretCalc.turretDegPerServoDeg() / TurretCalc.SERVO_RANGE_DEG;
+    private void write(int i, double pos) {
+        if (servos[i] == null || !on[i] || pos == sent[i]) return;
+        servos[i].setPosition(pos);
+        sent[i] = pos;
     }
 
     private void resetPose() {
@@ -202,7 +134,7 @@ public class TurretTest extends CommandOpMode {
         double dx = goal.x() - turretPose.x();
         double dy = goal.y() - turretPose.y();
         commandedDeg = Math.IEEEremainder(Math.toDegrees(Math.atan2(dy, dx) - pose.heading()), 360.0);
-        setTurret(TurretCalc.solve(commandedDeg, localizer.velocity().omega, alliance));
+        position = TurretCalc.solve(commandedDeg, localizer.velocity().omega, alliance);
     }
 
     private static double turretDegFor(double servoPos) {
@@ -210,20 +142,20 @@ public class TurretTest extends CommandOpMode {
         return (TurretCalc.SERVO_REVERSED ? -1 : 1) * servoDeg * TurretCalc.turretDegPerServoDeg();
     }
 
+    private String servoState(int i) {
+        if (servos[i] == null) return "not in config";
+        return on[i] ? String.format("ON %.3f", sent[i]) : "OFF (limp)";
+    }
+
     private void show() {
-        if (turret == null) {
-            telemetry.addData("Init", "moving to center from %.3f (where this test last left it)", initStartPosition);
-        }
-        telemetry.addData("Servos in the config", servos.size());
-        telemetry.addData("Mode (A center / B set / Y track)", mode);
-        telemetry.addData("Servo position (sent / target)", "%.3f / %.3f", position, target);
-        telemetry.addData("Turret deg (from servo position)", "%.1f", turretDegFor(position));
-        telemetry.addData("Smoothing", SMOOTH ? "%.0f turret deg/s, %.1f deg behind target" : "off",
-                velocity / servoUnits(1), Math.abs(turretDegFor(target) - turretDegFor(position)));
-        if (mode == Mode.SET_POSITION) {
-            telemetry.addLine("dpad up/down +/-" + COARSE_STEP + ", RB/LB +/-" + FINE_STEP);
-        }
-        telemetry.addData("Alliance (dpad L/R)", alliance);
+        telemetry.addLine("GP1: A = servo 1 on/off, X = servo 2 on/off");
+        telemetry.addLine("GP1: Y = track / pause, B = center, dpad up/down = fight, dpad L/R = alliance, back = reset pose");
+        telemetry.addData("Servo 1 (" + names[0] + ")", servoState(0));
+        telemetry.addData("Servo 2 (" + names[1] + ")", servoState(1));
+        telemetry.addData("Fight (servo 1 +, servo 2 -)", "%.3f (step %.3f)", Turret.turretFighting, FIGHT_STEP);
+        telemetry.addData("Mode", mode);
+        telemetry.addData("Shared position", "%.3f (%.1f turret deg)", position, turretDegFor(position));
+        telemetry.addData("Alliance", alliance);
         if (localizer == null) {
             telemetry.addLine("Tracking unavailable: " + localizerProblem);
         } else {
@@ -231,9 +163,8 @@ public class TurretTest extends CommandOpMode {
             telemetry.addData("Pose x / y / heading deg", "%.1f / %.1f / %.1f",
                     pose.x(), pose.y(), Math.toDegrees(pose.heading()));
         }
-        if (mode == Mode.TRACK) {
-            telemetry.addData("Tracking", "%s HIVE %s cell (back = reset pose)", alliance,
-                    ShooterCalc.hiveAimFar() ? "TOP" : "BOTTOM");
+        if (mode != Mode.CENTER) {
+            telemetry.addData("Target", "%s HIVE %s cell", alliance, ShooterCalc.hiveAimFar() ? "TOP" : "BOTTOM");
             telemetry.addData("Commanded turret deg", "%.1f", commandedDeg);
             telemetry.addData("Aim error deg", "%.1f", TurretCalc.aimErrorDeg());
         }

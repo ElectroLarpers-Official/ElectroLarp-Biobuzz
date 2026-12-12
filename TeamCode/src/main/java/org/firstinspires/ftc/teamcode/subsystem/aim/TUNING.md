@@ -40,9 +40,7 @@ The turret angle is turned into a servo position from the gearing: `servo positi
 | `TurretCalc.MIN_ANGLE` / `MAX_ANGLE` | -190 / 190 | Soft limits (degrees from straight ahead), e.g. for wiring. Must stay inside what the servos reach (about ±307° with the defaults). |
 | `Turret.TURRET_FORWARD_OFFSET` / `TURRET_STRAFE_OFFSET` | 0 / 0 | Turret pivot distance from the Pinpoint/Pedro pose point, inches (forward +, left +). 0 from CAD: the turret axis is on the robot's centre of rotation (middle of the four wheel axles), and the Pinpoint pod offsets in `pedro/Constants` are measured from that point. If the pod offsets move the pose point, change these to match. |
 | `Turret.SERVO_THRESHOLD` | 0.002 (about 1.2 turret deg) | Only writes the servo if the position moved more than this. Raise if the turret buzzes while still; lower if it moves in visible steps. |
-| `Turret.turretFighting` | 0.007 | Backlash preload, servo units. The two 15T pinions are commanded this far apart in opposite directions so they take up the slop in the turret ring. Rock the turret by hand while it holds: raise in steps of about 0.003 until the slop is gone, and stop there (more only heats the servos). |
-| `Turret.SERVO_3_PARTNER` | 0 | Which servo shares a 15T pinion with turretServo3: 1 = servo 1 (servo 4 is then with servo 2), 2 = servo 2 (servo 4 with servo 1). Servos on the same pinion must get the same command. 0 = not set: servos 3 and 4 get no preload offset, so servo 3 works against its own partner. |
-| `Turret.USE_SERVO_4` | false | false = turretServo4 is limp (not driven). Read at INIT. |
+| `Turret.turretFighting` | 0.002 | Backlash preload, servo units. The two 15T pinions are commanded this far apart in opposite directions so they take up the slop in the turret ring. Rock the turret by hand while it holds: raise in steps of about 0.003 until the slop is gone, and stop there (more only heats the servos). |
 
 Use `TurretTrackingTest` (needs only the Pinpoint and the turret servo): push/spin the robot by hand and the turret should keep pointing at the cell.
 

@@ -10,7 +10,7 @@
             <Servo name="turretServo1" port="0" />
             <Servo name="turretServo2" port="2" />
             <Servo name="stopperServo" port="3" />
-            <Servo name="turretServo3" port="4" />
+            <Servo name="hoodServo" port="4" />
             <Servo name="flowerServo" port="5" />
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
