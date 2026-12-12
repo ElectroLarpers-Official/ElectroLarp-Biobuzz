@@ -147,7 +147,7 @@ public final class ClosePaths {
             flowerApproachCP = f.of(41.224, 104.089, 0);
             flowerShot = f.of(43.526, 114.591, 90);
             flowerFinishCP = f.of(44.661, 119.771, 0);
-            flowerEndPoint = f.of(44, 127.5, 90);
+            flowerEndPoint = f.of(44, 126.5, 90);
 
             parkCP = f.of(48.119, 104.606, 90);
             point4 = f.of(7.917, 122.961, 90);
