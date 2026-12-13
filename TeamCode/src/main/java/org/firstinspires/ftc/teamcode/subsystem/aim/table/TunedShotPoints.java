@@ -21,35 +21,36 @@ public final class TunedShotPoints {
             p(RED_AUD, 24.75, 21.70, 2972.6, 0.4544),
 
             // Model points, worked out from the seven tuned points above (not shot): a 12 in grid, 22 to 95 in from
-            // the cell and up to 60 deg off straight-on, skipping spots within 6 in of a tuned point. Hood = the launch
-            // angle that leaves the most room for a slowing burst at that distance. RPM = what that angle needs at
-            // 1.79 m/s of ball speed per 1000 motor RPM, then scaled by how far the nearby tuned points sit from that
-            // figure (0.991 to 1.013), so the model gives each tuned point back exactly at its own hood. A tuned point
-            // is used exactly within TunedShotTable.SNAP_IN (3 in); model points (m) are only ever blended. Closer than
+            // the cell and up to 60 deg off straight-on, skipping spots within 6 in of a tuned point. The flight now
+            // includes air drag (pollen: drag coefficient 0.43, 2.86 in, 0.055 lb). Hood = the launch angle that
+            // leaves the most room for a slowing burst at that distance. RPM = what that angle needs at 1.86 m/s of
+            // ball speed per 1000 motor RPM, then scaled by how far the nearby tuned points sit from that figure
+            // (0.991 to 1.008), so the model gives each tuned point back exactly at its own hood. A tuned point is
+            // used exactly within TunedShotTable.SNAP_IN (3 in); model points (m) are only ever blended. Closer than
             // 22 in is not covered.
-            m(RED_AUD, 36, 6, 3045, 0.437),   // 54 in, 23 deg off
-            m(RED_AUD, 48, 6, 3010, 0.459),   // 51 in, 11 deg off
-            m(RED_AUD, 60, 6, 3015, 0.464),   // 50 in, 3 deg off
-            m(RED_AUD, 108, 6, 3195, 0.359),   // 71 in, 45 deg off
-            m(RED_AUD, 120, 6, 3285, 0.333),   // 80 in, 51 deg off
-            m(RED_AUD, 132, 6, 3385, 0.304),   // 90 in, 56 deg off
-            m(RED_AUD, 12, 18, 3115, 0.411),   // 59 in, 50 deg off
-            m(RED_AUD, 36, 18, 2945, 0.507),   // 44 in, 30 deg off
-            m(RED_AUD, 48, 18, 2905, 0.541),   // 39 in, 14 deg off
-            m(RED_AUD, 60, 18, 2900, 0.551),   // 38 in, 4 deg off
-            m(RED_AUD, 72, 18, 2920, 0.530),   // 41 in, 21 deg off
-            m(RED_AUD, 84, 18, 2955, 0.490),   // 46 in, 35 deg off
-            m(RED_AUD, 96, 18, 3025, 0.440),   // 54 in, 45 deg off
-            m(RED_AUD, 108, 18, 3115, 0.395),   // 63 in, 53 deg off
-            m(RED_AUD, 120, 18, 3220, 0.352),   // 73 in, 59 deg off
-            m(RED_AUD, 24, 30, 2925, 0.515),   // 43 in, 52 deg off
-            m(RED_AUD, 36, 30, 2855, 0.587),   // 34 in, 40 deg off
-            m(RED_AUD, 48, 30, 2815, 0.644),   // 28 in, 20 deg off
-            m(RED_AUD, 60, 30, 2805, 0.663),   // 26 in, 5 deg off
-            m(RED_AUD, 72, 30, 2830, 0.624),   // 30 in, 29 deg off
-            m(RED_AUD, 84, 30, 2880, 0.559),   // 37 in, 45 deg off
-            m(RED_AUD, 96, 30, 2960, 0.489),   // 46 in, 56 deg off
-            m(RED_AUD, 36, 42, 2800, 0.667),   // 26 in, 57 deg off
+            m(RED_AUD, 36, 6, 3060, 0.421),   // 54 in, 23 deg off
+            m(RED_AUD, 48, 6, 3015, 0.443),   // 51 in, 11 deg off
+            m(RED_AUD, 60, 6, 3015, 0.448),   // 50 in, 3 deg off
+            m(RED_AUD, 108, 6, 3210, 0.343),   // 71 in, 45 deg off
+            m(RED_AUD, 120, 6, 3315, 0.312),   // 80 in, 51 deg off
+            m(RED_AUD, 132, 6, 3430, 0.285),   // 90 in, 56 deg off
+            m(RED_AUD, 12, 18, 3115, 0.394),   // 59 in, 50 deg off
+            m(RED_AUD, 36, 18, 2945, 0.493),   // 44 in, 30 deg off
+            m(RED_AUD, 48, 18, 2900, 0.531),   // 39 in, 14 deg off
+            m(RED_AUD, 60, 18, 2890, 0.541),   // 38 in, 4 deg off
+            m(RED_AUD, 72, 18, 2910, 0.519),   // 41 in, 21 deg off
+            m(RED_AUD, 84, 18, 2945, 0.475),   // 46 in, 35 deg off
+            m(RED_AUD, 96, 18, 3020, 0.424),   // 54 in, 45 deg off
+            m(RED_AUD, 108, 18, 3120, 0.377),   // 63 in, 53 deg off
+            m(RED_AUD, 120, 18, 3235, 0.336),   // 73 in, 59 deg off
+            m(RED_AUD, 24, 30, 2925, 0.503),   // 43 in, 52 deg off
+            m(RED_AUD, 36, 30, 2845, 0.582),   // 34 in, 40 deg off
+            m(RED_AUD, 48, 30, 2800, 0.647),   // 28 in, 20 deg off
+            m(RED_AUD, 60, 30, 2785, 0.665),   // 26 in, 5 deg off
+            m(RED_AUD, 72, 30, 2810, 0.626),   // 30 in, 29 deg off
+            m(RED_AUD, 84, 30, 2865, 0.551),   // 37 in, 45 deg off
+            m(RED_AUD, 96, 30, 2950, 0.474),   // 46 in, 56 deg off
+            m(RED_AUD, 36, 42, 2785, 0.668),   // 26 in, 57 deg off
     };
 
     static List<TunedShotTable.Point> points() { return Arrays.asList(POINTS); }
