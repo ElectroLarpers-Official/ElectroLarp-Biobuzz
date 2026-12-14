@@ -45,8 +45,8 @@ public class TurretCalc {
 
     public static double targetRateFilter = 0.5;
 
-    public static double turretOffset = -9;  // RED
-    public static double turretOffset2 = -9; // BLUE
+    public static double turretOffset = -4;  // RED
+    public static double turretOffset2 = -4; // BLUE
 
     public static double servoOffset = 0.0; // TODO: tune
     public static double wrapServoOffset = 0.0; // TODO: tune

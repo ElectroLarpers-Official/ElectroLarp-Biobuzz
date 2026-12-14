@@ -23,7 +23,7 @@ public final class Turret {
     public static boolean REVERSE_SERVO_1 = true;
     public static boolean REVERSE_SERVO_2 = true;
     // Backlash preload, servo units: servo 1 gets +, servo 2 gets -.
-    public static double turretFighting = 0.002;
+    public static double turretFighting = 0.005;
 
     private final HwServo turret, turret2;
     private final AnalogInput feedback;

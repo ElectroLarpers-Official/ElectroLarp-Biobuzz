@@ -34,6 +34,9 @@ import java.util.List;
 public final class Robot {
     public static double SHOOT_DELAY_MS = 250; // TODO: tune
     public static double RESET_X = 9, RESET_Y = 9, RESET_HEADING_DEG = 90;
+    // Extra wait at INIT after the localizer starts calibrating its gyro, before any servo is sent to its start
+    // position. The Pedro localizer already waits 500 ms itself, so 500 here makes 1 s in all.
+    public static double LOCALIZER_EXTRA_SETTLE_MS = 500;
 
     public final Alliance alliance;
     public final PulseFollower follower;
@@ -57,6 +60,7 @@ public final class Robot {
 
     public Robot(HardwareMap hardwareMap, Alliance alliance) {
         PulseRuntime.attach((PulseFollower) Constants.create(hardwareMap));
+        settle(LOCALIZER_EXTRA_SETTLE_MS);   // nothing below may move a servo while the gyro calibrates
         this.alliance = alliance;
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) {
@@ -73,6 +77,15 @@ public final class Robot {
         aiming = new Aiming(alliance, turret, shooter, hood);
         ShooterCalc.resetProjectionFilter();
         TurretCalc.reset();
+    }
+
+    private static void settle(double ms) {
+        if (ms <= 0) return;
+        try {
+            Thread.sleep((long) ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public void update() {
