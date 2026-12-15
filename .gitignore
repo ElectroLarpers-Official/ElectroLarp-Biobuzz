@@ -43,6 +43,7 @@ captures/
 *.iml
 .idea/*
 .idea/icon.svg
+.idea/runConfigurations/
 
 # For Mac users
 .DS_Store
