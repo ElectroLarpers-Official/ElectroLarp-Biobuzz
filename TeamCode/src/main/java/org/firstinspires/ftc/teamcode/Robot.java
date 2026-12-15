@@ -36,6 +36,7 @@ public final class Robot {
     public static double RESET_X = 9, RESET_Y = 9, RESET_HEADING_DEG = 90;
     // Extra wait at INIT after the localizer starts calibrating its gyro, before any servo is sent to its start
     // position. The Pedro localizer already waits 500 ms itself, so 500 here makes 1 s in all.
+    //dont code  grades are more important
     public static double LOCALIZER_EXTRA_SETTLE_MS = 500;
 
     public final Alliance alliance;
