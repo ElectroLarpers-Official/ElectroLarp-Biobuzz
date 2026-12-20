@@ -7,7 +7,6 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
-import org.electrolightsftc.pulse.electropathing.PiecewiseCustom;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 public final class ThreeTipClosePaths {
@@ -43,13 +42,14 @@ public final class ThreeTipClosePaths {
         return line(p.intakeLoadingPollenEnd, p.shootLoadingPollenEnd).constant(p.shootLoadingPollenEnd);
     }
 
-    public static Path intake2ndFlower(Alliance a) {
+    public static Path approach2ndFlower(Alliance a) {
         Poses p = new Poses(a);
-        return new PiecewiseCustom(p.shootLoadingPollenEnd)
-                .curveTo(p.approachEnd, p.approachCP).constant(p.approachEnd.heading())
-                .lineTo(p.goInFlowerEnd).constant(p.goInFlowerEnd.heading())
-                .done()
-                .toPath();
+        return curve(p.shootLoadingPollenEnd, p.approachCP, p.approachEnd).constant(p.approachEnd);
+    }
+
+    public static Path goIn2ndFlower(Alliance a) {
+        Poses p = new Poses(a);
+        return line(p.approachEnd, p.goInFlowerEnd).constant(p.goInFlowerEnd);
     }
 
     public static Path moveBackFlower(Alliance a) {
@@ -107,7 +107,7 @@ public final class ThreeTipClosePaths {
             intakeFlowerCP1              = f.of(70.7074, 103.6863, 0);
             intakeFlowerCP2              = f.of(48.0029, 111.8894, 0);
             intakeFlowerCP3              = f.of(50.5197, 106.8923, 0);
-            intakeFlowerEnd              = f.of(45, 125.5, 90);
+            intakeFlowerEnd              = f.of(46.5, 125.5, 90);
             intakeLoadingPollenCP        = f.of(38.6179, 83.7431, 0);
             intakeLoadingPollenTurnStart = f.of(12.3377, 87.0655, 90);
             intakeLoadingPollenTurnEnd   = f.of(12.3377, 87.0655, 180);
@@ -115,7 +115,7 @@ public final class ThreeTipClosePaths {
             intakeLoadingPollenEnd       = f.of(9.3, 89, 180);
             shootLoadingPollenEnd        = f.of(38.4753, 107.7191, 180);
             approachCP                   = f.of(29.0662, 83.8923, 0);
-            approachEnd                  = f.of(29.5859, 51.7526, 180);
+            approachEnd                  = f.of(29.5859, 47.8392, 180);
             goInFlowerEnd                = f.of(14.5, 48, 180);
             moveBackFlowerEnd            = f.of(29.23, 48, 180);
             shootFlowerAndPrepCP         = f.of(14, 27.9942, 0);
@@ -123,7 +123,7 @@ public final class ThreeTipClosePaths {
             shootFlowerAndPrepTurnEnd    = f.of(14, 13.5437, 270);
             shootFlowerAndPrepHeading    = f.of(14, 13.5437, -90);
             shootFlowerAndPrepEnd        = f.of(6, 13.5437, -90);
-            intakeGardenEnd              = f.of(6.75, 12.25, 270);
+            intakeGardenEnd              = f.of(6.5, 9.9844, 270);
             parkCP1                      = f.of(23.7584, 46.7198, 0);
             parkCP2                      = f.of(6.0844, 66.1972, 0);
             parkEnd                      = f.of(8.4811, 88.9279, 270);

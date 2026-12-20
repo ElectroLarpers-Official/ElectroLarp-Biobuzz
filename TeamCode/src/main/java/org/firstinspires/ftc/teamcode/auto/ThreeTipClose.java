@@ -96,12 +96,14 @@ public class ThreeTipClose extends CommandOpMode {
                 intakeOn(),
                 instant(() -> robot.flower.setDown(true)),
                 waitMs(500),
-                follow(robot.follower, ThreeTipClosePaths.intakeFlower(a), false,0.8),
+                follow(robot.follower, ThreeTipClosePaths.intakeFlower(a), false, 0.8),
                 waitMs(1000),
                 shootCycle(),
+                instant(robot.aiming::stopTurretTracking),
                 intakeOn(),
                 instant(()->robot.flower(false)),
                 follow(robot.follower, ThreeTipClosePaths.intakeLoadingPollen(a), false),
+                instant(robot.aiming::startTurretTracking),
                 waitMs(500),
                 follow(robot.follower, ThreeTipClosePaths.shootLoadingPollen(a), true),
                 instant(()->robot.flower(true)),
@@ -112,11 +114,14 @@ public class ThreeTipClose extends CommandOpMode {
 
     private Command secondFlowerCycle() {
         return sequential(
+                instant(robot.aiming::stopTurretTracking),
                 intakeOn(),
-                follow(robot.follower, ThreeTipClosePaths.intake2ndFlower(a), false),
+                follow(robot.follower, ThreeTipClosePaths.approach2ndFlower(a), true),
+                follow(robot.follower, ThreeTipClosePaths.goIn2ndFlower(a), false),
                 waitMs(1000),
                 instant(()->robot.flower(false)),
                 follow(robot.follower, ThreeTipClosePaths.moveBackFlower(a), false),
+                instant(robot.aiming::startTurretTracking),
                 follow(robot.follower, ThreeTipClosePaths.shootFlowerAndPrep(a), true),
                 shootCycle()
 
@@ -127,7 +132,7 @@ public class ThreeTipClose extends CommandOpMode {
         return sequential(
                 instant(()->robot.flower(false)),
                 intakeOn(),
-                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false,0.8),
+                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false, 0.8),
                 waitMs(500),
                 shootCycle()
         );
@@ -135,6 +140,7 @@ public class ThreeTipClose extends CommandOpMode {
 
     private Command park() {
         return sequential(
+                instant(robot.aiming::stopTurretTracking),
                 follow(robot.follower, ThreeTipClosePaths.park(a), false),
                 instant(() -> robot.flower.setDown(false)),
                 sequential(robot.intake::off)

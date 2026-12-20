@@ -135,6 +135,15 @@ public final class Aiming {
         fixedTurretAngleDeg = angleDeg;
     }
 
+    public void stopTurretTracking() {
+        double angleDeg = TurretCalc.commandDeg();
+        fixedTurretAngleDeg = Double.isNaN(angleDeg) ? 0.0 : angleDeg;
+    }
+
+    public void startTurretTracking() {
+        fixedTurretAngleDeg = null;
+    }
+
     public Double fixedTurretAngleDeg() { return fixedTurretAngleDeg; }
 
     public boolean isManual() { return manual; }
