@@ -96,7 +96,7 @@ public class ThreeTipClose extends CommandOpMode {
                 intakeOn(),
                 instant(() -> robot.flower.setDown(true)),
                 waitMs(500),
-                follow(robot.follower, ThreeTipClosePaths.intakeFlower(a), false,0.7),
+                follow(robot.follower, ThreeTipClosePaths.intakeFlower(a), false,0.8),
                 waitMs(1000),
                 shootCycle(),
                 intakeOn(),
@@ -105,6 +105,7 @@ public class ThreeTipClose extends CommandOpMode {
                 waitMs(500),
                 follow(robot.follower, ThreeTipClosePaths.shootLoadingPollen(a), true),
                 instant(()->robot.flower(true)),
+                waitMs(1000),
                 shootCycle()
         );
     }
@@ -114,8 +115,9 @@ public class ThreeTipClose extends CommandOpMode {
                 intakeOn(),
                 follow(robot.follower, ThreeTipClosePaths.intake2ndFlower(a), false),
                 waitMs(1000),
-                follow(robot.follower, ThreeTipClosePaths.shootFlowerAndPrep(a), true),
                 instant(()->robot.flower(false)),
+                follow(robot.follower, ThreeTipClosePaths.moveBackFlower(a), false),
+                follow(robot.follower, ThreeTipClosePaths.shootFlowerAndPrep(a), true),
                 shootCycle()
 
         );
@@ -123,8 +125,9 @@ public class ThreeTipClose extends CommandOpMode {
 
     private Command intakeGarden() {
         return sequential(
+                instant(()->robot.flower(false)),
                 intakeOn(),
-                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false),
+                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false,0.8),
                 waitMs(500),
                 shootCycle()
         );

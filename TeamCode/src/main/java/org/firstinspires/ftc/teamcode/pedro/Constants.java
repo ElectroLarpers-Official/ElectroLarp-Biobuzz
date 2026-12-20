@@ -16,9 +16,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.electrolightsftc.pulse.electropathing.LookaheadForesight;
 import org.electrolightsftc.pulse.electropathing.PulseFollower;
-import org.electrolightsftc.pulse.electropathing.ScaledCorrectionAllocator;
 import org.firstinspires.ftc.teamcode.HardwareNames;
 
 public class Constants {
@@ -74,7 +72,6 @@ public class Constants {
             }
     );
     public static boolean drivetrainConnected = false;
-    public static boolean scaledAllocatorActive = false;
 
     public static PulseFollower create(HardwareMap h) {
         drivetrainConnected = h.tryGet(DcMotorEx.class, HardwareNames.FRONT_LEFT) != null
@@ -82,8 +79,7 @@ public class Constants {
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_LEFT) != null
                                && h.tryGet(DcMotorEx.class, HardwareNames.BACK_RIGHT) != null;
         Drivetrain drivetrain = new Mecanum(h, drivetrainConfig);
-        Foresight foresight = new LookaheadForesight(foresightConfig);
-        scaledAllocatorActive = ScaledCorrectionAllocator.install(foresight);
+        Foresight foresight = new Foresight(foresightConfig);
         return new PulseFollower(
                 new PinpointLocalizer(h, localizerConfig),
                 //new Mecanum(h, drivetrainConfig),
