@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.auto;
 import static org.electrolightsftc.pulse.electropathing.PulseCommands.follow;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.instant;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.waitMs;
+import static org.electrolightsftc.pulse.lumen.commands.Commands.waitUntil;
 import static org.electrolightsftc.pulse.lumen.groups.Groups.sequential;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -19,7 +20,7 @@ import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 public class ThreeTipClose extends CommandOpMode {
     public static double FEED_DURATION_MS = 400;
     public static double LATCH_OPEN_DELAY_MS = 320;
-    public static double PRELOAD_SPINUP_MS = 4000;
+    public static double SPINUP_TIMEOUT_MS = 1000;
 
     private static final double INITIAL_TURRET_OFFSET_DEG = 5;
 
@@ -85,7 +86,7 @@ public class ThreeTipClose extends CommandOpMode {
 
     private Command scorePreload() {
         return sequential(
-                waitMs(PRELOAD_SPINUP_MS),
+                waitMs(SPINUP_TIMEOUT_MS),
                 shootCycle()
         );
     }
@@ -94,9 +95,16 @@ public class ThreeTipClose extends CommandOpMode {
         return sequential(
                 intakeOn(),
                 instant(() -> robot.flower.setDown(true)),
-                follow(robot.follower, ThreeTipClosePaths.intakeFlower(a), false),
+                waitMs(500),
+                follow(robot.follower, ThreeTipClosePaths.intakeFlower(a), false,0.7),
+                waitMs(1000),
+                shootCycle(),
+                intakeOn(),
+                instant(()->robot.flower(false)),
                 follow(robot.follower, ThreeTipClosePaths.intakeLoadingPollen(a), false),
+                waitMs(500),
                 follow(robot.follower, ThreeTipClosePaths.shootLoadingPollen(a), true),
+                instant(()->robot.flower(true)),
                 shootCycle()
         );
     }
@@ -105,15 +113,20 @@ public class ThreeTipClose extends CommandOpMode {
         return sequential(
                 intakeOn(),
                 follow(robot.follower, ThreeTipClosePaths.intake2ndFlower(a), false),
+                waitMs(1000),
                 follow(robot.follower, ThreeTipClosePaths.shootFlowerAndPrep(a), true),
+                instant(()->robot.flower(false)),
                 shootCycle()
+
         );
     }
 
     private Command intakeGarden() {
         return sequential(
                 intakeOn(),
-                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false)
+                follow(robot.follower, ThreeTipClosePaths.intakeGarden(a), false),
+                waitMs(500),
+                shootCycle()
         );
     }
 

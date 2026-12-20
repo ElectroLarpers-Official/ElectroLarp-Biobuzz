@@ -26,7 +26,7 @@ public class Close extends CommandOpMode {
     public static double FEED_DURATION_MS = 400;
 
     private static final double INITIAL_TURRET_OFFSET_DEG = 5;
-    private static final double POST_INTAKE_TURRET_ANGLE_DEG = -171; // Clockwise from forward.
+    private static final double POST_INTAKE_TURRET_ANGLE_DEG = -167; // Clockwise from forward.
     private static final double LATCH_OPEN_DELAY_MS = 320;
     
     Alliance a;

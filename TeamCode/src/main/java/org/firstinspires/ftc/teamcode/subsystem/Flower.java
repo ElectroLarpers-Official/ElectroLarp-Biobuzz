@@ -8,8 +8,8 @@ import org.firstinspires.ftc.teamcode.util.hardware.HwServo;
 
 @Configurable
 public class Flower {
-    public static double DOWN_POS = 0.915;
-    public static double UP_POS = 0.11;
+    public static double DOWN_POS = 0.8;
+    public static double UP_POS = 0.13;
 
     private final HwServo flower;
     private boolean down = false;
