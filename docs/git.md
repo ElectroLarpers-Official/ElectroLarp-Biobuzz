@@ -36,7 +36,7 @@ git config pull.rebase true
 git config rebase.autoStash true
 ```
 
-In Android Studio's **Git → Update Project** dialog, either **Rebase** or **Merge** works.
+In Android Studio's **Git → Update Project** dialog, pick **Rebase**. If the history on GitHub got rewritten, the `.githooks/post-rewrite` hook drops old empty commits the rebase would bring back. **Merge** still works day to day, but after a rewrite it brings all the old commits back.
 
 ---
 
