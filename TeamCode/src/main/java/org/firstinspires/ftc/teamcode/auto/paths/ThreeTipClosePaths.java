@@ -103,35 +103,27 @@ public final class ThreeTipClosePaths {
 
         Poses(Alliance a) {
             PoseFactory f = poses(a);
-
             start                        = f.of(51.056, 6.558, 90);
-
             intakeFlowerCP1              = f.of(70.7074, 103.6863, 0);
             intakeFlowerCP2              = f.of(48.0029, 111.8894, 0);
             intakeFlowerCP3              = f.of(50.5197, 106.8923, 0);
             intakeFlowerEnd              = f.of(45, 125.5, 90);
-
             intakeLoadingPollenCP        = f.of(38.6179, 83.7431, 0);
             intakeLoadingPollenTurnStart = f.of(12.3377, 87.0655, 90);
             intakeLoadingPollenTurnEnd   = f.of(12.3377, 87.0655, 180);
             intakeLoadingPollenHeading   = f.of(12.3377, 87.0655, 180);
             intakeLoadingPollenEnd       = f.of(9.3, 89, 180);
-
             shootLoadingPollenEnd        = f.of(38.4753, 107.7191, 180);
-
             approachCP                   = f.of(29.0662, 83.8923, 0);
             approachEnd                  = f.of(29.5859, 51.7526, 180);
             goInFlowerEnd                = f.of(14.5, 48, 180);
             moveBackFlowerEnd            = f.of(29.23, 48, 180);
-
             shootFlowerAndPrepCP         = f.of(14, 27.9942, 0);
             shootFlowerAndPrepTurnStart  = f.of(14, 13.5437, 180);
             shootFlowerAndPrepTurnEnd    = f.of(14, 13.5437, 270);
             shootFlowerAndPrepHeading    = f.of(14, 13.5437, -90);
             shootFlowerAndPrepEnd        = f.of(6, 13.5437, -90);
-
             intakeGardenEnd              = f.of(6.75, 12.25, 270);
-
             parkCP1                      = f.of(23.7584, 46.7198, 0);
             parkCP2                      = f.of(6.0844, 66.1972, 0);
             parkEnd                      = f.of(8.4811, 88.9279, 270);
