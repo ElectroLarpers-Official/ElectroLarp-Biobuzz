@@ -51,6 +51,7 @@ public class ShooterCalc {
 
     public static double lastTunedNearestIn = Double.NaN;
     public static int lastTunedPointsUsed = 0;
+    public static double lastShotQuality = Double.NaN;   // the model's hit chance for the shot just looked up, 0..1
 
     private static final TunedShotTable.Shot tunedShot = new TunedShotTable.Shot();
     private static boolean shotOk = false;
@@ -63,9 +64,12 @@ public class ShooterCalc {
         double px = lastGoalX - range * Math.cos(bearing);
         double py = lastGoalY - range * Math.sin(bearing);
 
-        shotOk = TunedShotTable.lookup(lastCell, px, py, tunedShot);
+        // Held areas beside the HIVE apply in TeleOp only, unless HOLD_IN_AUTO is on.
+        shotOk = TunedShotTable.lookup(lastCell, px, py, tunedShot,
+                TunedShotTable.HOLD_UNUSED && (driverControlled || TunedShotTable.HOLD_IN_AUTO));
         lastTunedNearestIn = shotOk ? tunedShot.nearestIn : Double.NaN;
         lastTunedPointsUsed = shotOk ? tunedShot.pointsUsed : 0;
+        lastShotQuality = shotOk ? tunedShot.quality : Double.NaN;
         if (!shotOk) {
             shotFlightSec = 0.0;
             lastFlightTimeShare = 0.0;
@@ -90,6 +94,8 @@ public class ShooterCalc {
         burstCompActive = false;
         rpmSpeedCap = -1.0;
         rpmCapped = false;
+        driverControlled = false;
+        inReach = true;
         hiveSideLatched = false;
         shotOk = false;
         lastCell = null;
@@ -116,7 +122,11 @@ public class ShooterCalc {
     public static double lastBurstHoodDeltaDeg = 0.0;
     public static double lastBurstSag = 0.0;
 
-    public static double FLYWHEEL_EXIT_EFFICIENCY = 0.79;
+    // Ball speed as a share of the main wheel's surface speed, used only by the burst comp. 0.90 makes its
+    // (no air drag) formula put the 7 points tuned 2026-12-12 through the window centre, within 2.5 in. The
+    // ball's real exit speed is about 0.93 of the surface speed; the difference is the drag the formula leaves
+    // out. Was 0.79, which put those shots 15 to 25 in below the window.
+    public static double FLYWHEEL_EXIT_EFFICIENCY = 0.90;
     public static double FLYWHEEL_DIAMETER_IN = 3.0;
     public static double MOTOR_PULLEY_TEETH = 20;
     public static double FLYWHEEL_PULLEY_TEETH = 40;
@@ -229,12 +239,91 @@ public class ShooterCalc {
 
     public static int META_LEAD_ROUNDS = 8;
 
+    // Same-arc lead, on by default since 2026-12-20 (off = the virtual-target lead in solveMeta). On the move it keeps the
+    // standing shot for where the robot is and takes the robot's velocity out of the ball's, so the ball flies
+    // the tuned arc over the ground at any robot speed. It uses no flight time. See TUNING.md, "Same-arc lead".
+    public static boolean SAME_ARC_SOTM = true;
+    public static boolean SAME_ARC_IN_AUTO = false;         // the autos keep the virtual-target lead unless this is on
+    public static double SAME_ARC_EXIT_EFFICIENCY = 0.937;  // ball exit speed as a share of the wheel's surface speed
+    public static double SAME_ARC_LEAD_GAIN = 1.0;          // share of the robot's velocity taken out of the ball's
+    private static final double REACH_SLACK_DEG = 0.5;
+
+    private static boolean driverControlled = false;
+    public static void setDriverControlled(boolean on) { driverControlled = on; }
+
+    private static boolean inReach = true;
+    /** False when the last solve found no shot, or needed a launch angle past either end of the hood. */
+    public static boolean inReach() { return inReach; }
+
+    /** Ball exit speed in in/s for a motor RPM. */
+    public static double sameArcBallSpeed(double motorRpm) {
+        double flywheelRevPerSec = motorRpm / 60.0 / (FLYWHEEL_PULLEY_TEETH / MOTOR_PULLEY_TEETH);
+        return flywheelRevPerSec * Math.PI * FLYWHEEL_DIAMETER_IN * SAME_ARC_EXIT_EFFICIENCY;
+    }
+
     private static double rpmSpeedCap = -1.0;
     private static boolean rpmCapped = false;
     public static void setRpmSpeedCap(double inPerSec) { rpmSpeedCap = isNaN(inPerSec) ? -1.0 : inPerSec; }
     public static boolean rpmCapped() { return rpmCapped; }
 
+    private static double[] solveSameArc(double robotHeading, double x, double goalTheta, Vector2D robotVel) {
+        queryTuned(x, goalTheta);
+        double tf = shotFlightSec;
+
+        double speed = robotVel.magnitude();
+        double along = speed * Math.cos(robotVel.theta() - goalTheta);
+        double across = speed * Math.sin(robotVel.theta() - goalTheta);
+
+        rpmCapped = rpmSpeedCap >= 0.0 && speed > rpmSpeedCap && speed > 1e-6;
+        double keep = rpmCapped ? rpmSpeedCap / speed : 1.0;
+
+        double tps = shotOk ? Math.max(0.0, tunedShot.rpm * MOTOR_TICKS_PER_REV / 60.0) : 0.0;
+        double hoodPos = shotOk ? tunedShot.hood : Double.NaN;
+        double bearing = goalTheta;
+        inReach = shotOk;
+        double perRpm = sameArcBallSpeed(1.0);
+        if (shotOk && speed > 1e-6 && tunedShot.rpm > 0.0 && perRpm > 0.0) {
+            // the standing shot's velocity over the ground: flat along the line to the HIVE, and up
+            double th = Math.toRadians(clamp(launchDegForHoodPosition(tunedShot.hood), launchMinDeg(), launchMaxDeg()));
+            double ball = perRpm * tunedShot.rpm;
+            double flat = ball * Math.cos(th), up = ball * Math.sin(th);
+            double gain = SAME_ARC_LEAD_GAIN;
+            // what the shooter has to add once the robot's own velocity is taken out
+            bearing = goalTheta + Math.atan2(-gain * across, flat - gain * along);
+            double needFlat = Math.hypot(flat - gain * keep * along, gain * keep * across);
+            double launchDeg = Math.toDegrees(Math.atan2(up, needFlat));
+            double reachable = clamp(launchDeg, launchMinDeg(), launchMaxDeg());
+            inReach = Math.abs(launchDeg - reachable) <= REACH_SLACK_DEG;
+            hoodPos = hoodServoPosition(reachable);
+            tps = Math.hypot(needFlat, up) / perRpm * MOTOR_TICKS_PER_REV / 60.0;
+        }
+        double headingAngle = normalizeDegrees(Math.toDegrees(bearing - robotHeading));
+
+        requiredRPM = tps * 60.0 / MOTOR_TICKS_PER_REV;
+        lastBurstHoodDeltaDeg = 0.0;
+        lastBurstSag = 0.0;
+        revAmpedActive = false;
+        lastIterations = 1;
+        lastConverged = true;
+        lastFlightTime = tf;
+        lastProjectedSpeed = speed;
+        lastAlongTrackAccel = 0.0;
+        lastRange = x;
+        lastProjectedRange = x;
+        lastVirtualRange = x;
+        lastHeadingAngle = headingAngle;
+        lastSotmActive = true;
+
+        solveOut[0] = tps;
+        solveOut[1] = hoodPos;
+        solveOut[2] = headingAngle;
+        return solveOut;
+    }
+
     private static double[] solveMeta(double robotHeading, double x, double goalTheta, Vector2D robotVel) {
+        if (SAME_ARC_SOTM && !FIXED_LAUNCH && (driverControlled || SAME_ARC_IN_AUTO)) {
+            return solveSameArc(robotHeading, x, goalTheta, robotVel);
+        }
         queryTuned(x, goalTheta);
         double tf = shotFlightSec;
 
@@ -279,6 +368,7 @@ public class ShooterCalc {
         }
         double tps = shotOk ? Math.max(0.0, tunedShot.rpm * MOTOR_TICKS_PER_REV / 60.0) : 0.0;
         double hoodPos = shotOk ? tunedShot.hood : Double.NaN;
+        inReach = shotOk;
 
         requiredRPM = tps * 60.0 / MOTOR_TICKS_PER_REV;
         lastBurstHoodDeltaDeg = 0.0;
@@ -442,6 +532,7 @@ public class ShooterCalc {
 
         double tps = shotOk ? Math.max(0.0, tunedShot.rpm * MOTOR_TICKS_PER_REV / 60.0) : 0.0;
         double hoodPos = shotOk ? tunedShot.hood : Double.NaN;
+        inReach = shotOk;
         requiredRPM = tps * 60.0 / MOTOR_TICKS_PER_REV;
 
         lastBurstHoodDeltaDeg = 0.0;

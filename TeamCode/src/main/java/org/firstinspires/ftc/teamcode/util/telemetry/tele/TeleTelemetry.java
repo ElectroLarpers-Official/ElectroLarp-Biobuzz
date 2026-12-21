@@ -12,12 +12,17 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.Aiming;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.telemetry.logging.DriveLogger;
+import org.firstinspires.ftc.teamcode.util.telemetry.logging.PredictionScore;
 
 import java.util.Locale;
 
 @Configurable
 public class TeleTelemetry {
     public static boolean GAME_TELEMETRY = false;
+    // The model's hit chance (0..1) below which the drivers get the NO SHOT warning, and below which the
+    // "Hit chance" line is marked LOW.
+    public static double NO_SHOT_BELOW = 0.10;
+    public static double LOW_HIT_BELOW = 0.50;
 
     protected final Telemetry telemetry;
     protected final Robot robot;
@@ -60,6 +65,15 @@ public class TeleTelemetry {
         telemetry.addData("Feed gate", robot.aiming.feedGateText(robot.isShooting()));
         warnings();
         if (DriveLogger.DRIVE_LOG) telemetry.addData("Drive log", "%d rows (written when the OpMode stops)", robot.logs.driveLogRows());
+        if (PredictionScore.SCORE) {
+            telemetry.addData("Prediction", robot.logs.prediction.summary());
+            if (PredictionScore.DS_TABLE) {
+                String[] rows = robot.logs.prediction.table();
+                for (int i = 0; i < rows.length; i++) {
+                    if (rows[i] != null) telemetry.addData("  " + PredictionScore.stateName(i), rows[i]);
+                }
+            }
+        }
         telemetry.addData("Hood", "%.2f", robot.hood.position());
         telemetry.addData("Latch", robot.latch.isOpen() ? "open" : "closed");
         telemetry.addData("Intake", robot.intake.getState());
@@ -73,6 +87,7 @@ public class TeleTelemetry {
         telemetry.addData("Aim", (ShooterCalc.hiveAimFar() ? "HIVE far cell" : "HIVE audience cell")
                 + (robot.aiming.underHive() ? " (UNDER HIVE: fixed RPM / hood)" : ""));
         telemetry.addData("Shot source", shotSourceText());
+        telemetry.addData("Hit chance", hitChanceText());
         telemetry.addData("Turret heading angle", "%.1f", ShooterCalc.lastHeadingAngle);
         telemetry.addData("Turn rate", "%.0f deg/s", Math.toDegrees(robot.follower.velocity().omega));
         telemetry.addData("SOTM active", ShooterCalc.lastSotmActive);
@@ -103,6 +118,9 @@ public class TeleTelemetry {
         panels.addData("Turn rate deg/s", Math.toDegrees(robot.follower.velocity().omega));
         panels.addData("Feed gate speed in/s", robot.aiming.prediction.gateSpeed());
         panels.addData("Pre-aim sec", robot.aiming.prediction.preAimSec());
+        panels.addData("Prediction miss in", robot.logs.prediction.lastMiss());
+        panels.addData("Prediction miss no model in", robot.logs.prediction.lastCvMiss());
+        panels.addData("Prediction heading err deg", robot.logs.prediction.lastHeadErr());
         panels.addData("Turret aim error deg", TurretCalc.aimErrorDeg());
         panels.addData("Turret real error deg", TurretCalc.realAimErrorDeg());
         panels.addData("Turret gate error deg", TurretCalc.gateErrorDeg());
@@ -127,11 +145,35 @@ public class TeleTelemetry {
     }
 
     protected void warnings() {
+        if (noShotHere()) telemetry.addData("NO SHOT FROM HERE", "the model sees no way into the HIVE from this spot: move first");
         if (robot.aiming.driveModel.notResponding()) telemetry.addData("Drive model", "sticks ignored: robot not moving with them (wall / pin)");
         if (robot.shooter.voltageLost()) {
             telemetry.addData("HUB NOT ANSWERING", "battery reads %.1f V: check that hub's power and data cables",
                     robot.shooter.rawVoltage());
         }
+    }
+
+    // Why the table's hit chance does not apply right now, or null when the shot is the table's shot.
+    private String tableNotUsed() {
+        if (robot.aiming.underHive()) return "under the HIVE (fixed RPM / hood)";
+        if (robot.aiming.isManual()) return "manual";
+        if (robot.aiming.isFixedShot()) return "fixed shot";
+        if (robot.aiming.isTurretForward()) return "turret forward";
+        return null;
+    }
+
+    protected boolean noShotHere() {
+        // NaN (nothing looked up yet) compares false, so it never warns.
+        return tableNotUsed() == null && ShooterCalc.lastShotQuality < NO_SHOT_BELOW;
+    }
+
+    protected String hitChanceText() {
+        String why = tableNotUsed();
+        double q = ShooterCalc.lastShotQuality;
+        if (why != null) return "n/a: " + why;
+        if (Double.isNaN(q)) return "n/a";
+        return String.format(Locale.US, "%.0f%% by the model%s", q * 100.0,
+                q < NO_SHOT_BELOW ? ": NO SHOT FROM HERE" : q < LOW_HIT_BELOW ? ": LOW" : "");
     }
 
     public static String poseText(Pose pose) {

@@ -25,7 +25,7 @@ public final class Shooter {
     public static double kP_FEEDING = 0.01;
     public static double kI = 0;
     public static double kD = 0;
-    public static double kF = 0.98;
+    public static double kF = 1.22;
 
     public static double WRITE_THRESHOLD = 0.005;
     public static double WRITE_MAX_AGE_MS = 20;

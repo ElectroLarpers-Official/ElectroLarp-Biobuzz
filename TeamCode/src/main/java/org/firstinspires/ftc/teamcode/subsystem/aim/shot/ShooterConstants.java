@@ -42,6 +42,9 @@ public class ShooterConstants {
     public static double UNDER_HIVE_Y_MIN = 46.7, UNDER_HIVE_Y_MAX = 97.3;
     public static double UNDER_HIVE_RPM = 3300;
     public static double UNDER_HIVE_LAUNCH_DEG = 72;
+    // TeleOp only: under the HIVE the turret stays at the angle it was aimed at on the way in. The aim point is
+    // inside the box, so tracking it there swung the turret through up to half a turn as the robot went past.
+    public static boolean UNDER_HIVE_TURRET_HOLD = true;
 
     public static boolean underHive(double x, double y) {
         return UNDER_HIVE_HOLD && x >= UNDER_HIVE_X_MIN && x <= UNDER_HIVE_X_MAX

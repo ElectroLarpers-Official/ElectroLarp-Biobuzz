@@ -14,10 +14,12 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 public final class RobotLogs {
     private final ShotLogger shotLog = new ShotLogger();
     private final DriveLogger driveLog = new DriveLogger();
+    public final PredictionScore prediction = new PredictionScore();
 
     public void update(long nowNanos, double loopMs, Gamepad driver, Robot robot, AimPrediction aim,
                        DriveModel driveModel, boolean feedWanted) {
         if (ShotLogger.SHOT_LOG) logShot(nowNanos, loopMs, robot, aim, driveModel, feedWanted);
+        if (driver != null) scorePrediction(nowNanos, robot, aim);
         if (DriveLogger.DRIVE_LOG && driver != null) {
             logDrive(nowNanos, loopMs, driver, robot, aim, driveModel, feedWanted);
         }
@@ -28,6 +30,16 @@ public final class RobotLogs {
     public void save() {
         shotLog.save();
         driveLog.save();
+        prediction.save();
+    }
+
+    // TeleOp only (driver is null in auto). Uses the same filtered velocity and stick commands the aiming used.
+    private void scorePrediction(long nowNanos, Robot robot, AimPrediction aim) {
+        Pose pose = robot.follower.pose();
+        Vector2D v = aim.velocity();
+        prediction.update(nowNanos * 1e-9, pose.x(), pose.y(), pose.heading(), v.x(), v.y(), aim.omega(),
+                robot.drivetrain.commandForward(), robot.drivetrain.commandLeft(), robot.drivetrain.commandTurn(),
+                robot.drivetrain.isFieldCentric(), ShooterCalc.lastFlightTime);
     }
 
     private void logDrive(long nowNanos, double loopMs, Gamepad driver, Robot robot, AimPrediction aim,
@@ -85,6 +97,16 @@ public final class RobotLogs {
         row[DriveLogger.TURRET_GATE_DEG] = TurretCalc.gateErrorDeg();
         row[DriveLogger.TURRET_LEAD_SEC] = TurretCalc.leadSec();
         row[DriveLogger.PRE_AIM_SEC] = aim.preAimSec();
+        row[DriveLogger.PRED_HORIZON_SEC] = prediction.horizonThisLoop();
+        row[DriveLogger.PRED_STATE] = prediction.stateThisLoop();
+        row[DriveLogger.PRED_MISS] = prediction.missThisLoop();
+        row[DriveLogger.CV_MISS] = prediction.cvMissThisLoop();
+        row[DriveLogger.PRED_POS_ERR] = prediction.posErrThisLoop();
+        row[DriveLogger.CV_POS_ERR] = prediction.cvPosErrThisLoop();
+        row[DriveLogger.PRED_VEL_ERR] = prediction.velErrThisLoop();
+        row[DriveLogger.CV_VEL_ERR] = prediction.cvVelErrThisLoop();
+        row[DriveLogger.PRED_HEAD_ERR] = prediction.headErrThisLoop();
+        row[DriveLogger.CV_HEAD_ERR] = prediction.cvHeadErrThisLoop();
         driveLog.commit();
     }
 

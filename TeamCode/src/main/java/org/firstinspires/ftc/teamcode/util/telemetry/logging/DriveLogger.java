@@ -33,7 +33,12 @@ public final class DriveLogger {
             "turretFbV",
             // turretModelDeg: where TurretModel says the real turret is
             "turretModelDeg", "turretGateDeg", "turretLeadSec",
-            "preAimSec"
+            "preAimSec",
+            // PredictionScore: the prediction that came due this loop, scored against what the robot then did (NaN
+            // when none came due). predState: 0 still, 1 cruise, 2 speed change, 3 brake, 4 reverse, 5 curve, 6 spin,
+            // 7 pushed, 8 stick change. "cv" = the same score for a plain constant-velocity guess (no stick model).
+            "predHorizonSec", "predState", "predMissIn", "cvMissIn", "predPosErrIn", "cvPosErrIn",
+            "predVelErrInS", "cvVelErrInS", "predHeadErrDeg", "cvHeadErrDeg"
     };
     public static final int COLS = NAMES.length;
     public static final int T = 0, LOOP_MS = 1, STICK_LX = 2, STICK_LY = 3, STICK_RX = 4, CMD_FORWARD = 5, CMD_LEFT = 6,
@@ -43,7 +48,8 @@ public final class DriveLogger {
             FLIGHT_TIME = 29, AIM_VX = 30, AIM_VY = 31, GATE_SPEED = 32, AIM_ERR_DEG = 33, FEED_WANTED = 34,
             RPM_CAPPED = 35, STEADY_SEC = 36, LATCH_OPEN = 37, NOT_RESPONDING = 38, BRAKING = 39, FIELD_CENTRIC = 40,
             TURRET_FB_V = 41, TURRET_MODEL_DEG = 42, TURRET_GATE_DEG = 43, TURRET_LEAD_SEC = 44,
-            PRE_AIM_SEC = 45;
+            PRE_AIM_SEC = 45, PRED_HORIZON_SEC = 46, PRED_STATE = 47, PRED_MISS = 48, CV_MISS = 49, PRED_POS_ERR = 50,
+            CV_POS_ERR = 51, PRED_VEL_ERR = 52, CV_VEL_ERR = 53, PRED_HEAD_ERR = 54, CV_HEAD_ERR = 55;
 
     private static final int MAX_ROWS = 30000;
 

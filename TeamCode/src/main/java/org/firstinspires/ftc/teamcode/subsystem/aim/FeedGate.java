@@ -19,12 +19,20 @@ public final class FeedGate {
     public static double FEED_STEADY_MS = 300;
     public static double FEED_STEADY_MAX_RPM_ERROR = 100;
 
+    // Ready check, on by default since 2026-12-20 (off = the speed limit above). On, the robot's speed no longer matters: the
+    // feeder runs once the shot is within the hood's reach, the flywheel is within FEED_READY_MAX_RPM_ERROR of its
+    // target and the turret is on target. Pre-aim and the RPM speed cap are skipped. See TUNING.md, "Ready check".
+    public static boolean FEED_READY_CHECK = true;
+    public static double FEED_READY_MAX_RPM_ERROR = 80;
+
     public static final int NONE = 0, START = 1, STOP = 2;
 
     private final DriveModel driveModel;
     private final Shooter shooter;
     private boolean requested = false, used = false;
     private long okSinceNanos = 0;
+    private boolean shotInReach = true;
+    private static final int READY = 0, NO_REACH = 1, FLYWHEEL = 2, TURRET_LIMIT = 3, TURRET = 4;
 
     public FeedGate(DriveModel driveModel, Shooter shooter) {
         this.driveModel = driveModel;
@@ -39,6 +47,8 @@ public final class FeedGate {
     public boolean requested() { return requested; }
 
     public void clearRequest() { requested = false; }
+
+    public void setShotInReach(boolean inReach) { shotInReach = inReach; }
 
     public int update(boolean feeding, boolean manual, double gateSpeed) {
         if (!used) return NONE;
@@ -59,9 +69,20 @@ public final class FeedGate {
 
     private boolean open(boolean feeding, boolean manual, double gateSpeed) {
         if (!FEED_GATE || manual) return true;
+        if (FEED_READY_CHECK) return notReady(feeding) == READY;
         boolean slowEnough = gateSpeed <= FEED_MAX_SPEED_IN_S + (feeding ? FEED_SPEED_MARGIN_IN_S : 0);
         if (!slowEnough && !steadyAtSpeed(feeding)) return false;
         return FEED_MAX_AIM_ERROR_DEG <= 0 || aimErrorDeg() <= FEED_MAX_AIM_ERROR_DEG * (feeding ? 2 : 1);
+    }
+
+    private int notReady(boolean feeding) {
+        double slack = feeding ? 2 : 1;
+        if (!shotInReach) return NO_REACH;
+        if (FEED_READY_MAX_RPM_ERROR > 0
+                && Math.abs(shooter.targetRpm() - shooter.rpm()) > FEED_READY_MAX_RPM_ERROR * slack) return FLYWHEEL;
+        if (TurretCalc.outOfRange()) return TURRET_LIMIT;
+        if (FEED_MAX_AIM_ERROR_DEG > 0 && aimErrorDeg() > FEED_MAX_AIM_ERROR_DEG * slack) return TURRET;
+        return READY;
     }
 
     public static double aimErrorDeg() {
@@ -79,6 +100,18 @@ public final class FeedGate {
     public String text(boolean feeding, boolean manual, double gateSpeed) {
         if (!FEED_GATE) return "off (trigger feeds at once)";
         if (manual) return "off in manual mode";
+        if (FEED_READY_CHECK) {
+            switch (notReady(feeding)) {
+                case NO_REACH: return "WAIT, no shot from here at this speed";
+                case FLYWHEEL: return String.format("WAIT, flywheel %.0f RPM off (max %.0f)",
+                        shooter.targetRpm() - shooter.rpm(), FEED_READY_MAX_RPM_ERROR);
+                case TURRET_LIMIT: return "WAIT, turret cannot turn that far";
+                case TURRET: return String.format(FEED_USE_TURRET_MODEL
+                        ? "WAIT, turret %.1f deg off or still moving (max %.1f)"
+                        : "WAIT, turret %.1f deg behind (max %.1f)", aimErrorDeg(), FEED_MAX_AIM_ERROR_DEG);
+                default: return feeding ? "ready, feeding" : "ready";
+            }
+        }
         boolean fast = gateSpeed > FEED_MAX_SPEED_IN_S + (feeding ? FEED_SPEED_MARGIN_IN_S : 0);
         if (fast && !steadyAtSpeed(feeding)) {
             if (!FEED_STEADY_ANY_SPEED) {

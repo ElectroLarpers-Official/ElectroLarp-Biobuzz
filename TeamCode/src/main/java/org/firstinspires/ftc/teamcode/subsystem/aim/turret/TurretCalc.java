@@ -26,6 +26,10 @@ public class TurretCalc {
     public static double TURRET_DAMPING = 0.37;
     public static boolean SHAPE_COMMAND = true;
     public static double TELEOP_LEAD_SEC = 0.09;
+    // TeleOp only: while the robot turns slower than this (deg/s) the turret is not led for the turn at all.
+    // 0 = always lead, as before. The shot check still counts the lead that was left out as aim error.
+    public static double TELEOP_TURN_LEAD_MIN_DEG_S = 250;
+    private static double skippedTurnLeadDeg = 0.0;
     private static boolean teleOp = false;
     public static void setTeleOp(boolean on) { teleOp = on; }
     public static boolean teleOp() { return teleOp; }
@@ -100,6 +104,7 @@ public class TurretCalc {
         aimErrorDeg = 0.0;
         braking = false;
         teleOp = false;
+        skippedTurnLeadDeg = 0.0;
         lastElapsedSec = 0.02;
         clockSec = 0.0;
         slewLine.clear();
@@ -146,7 +151,13 @@ public class TurretCalc {
     private static double targetAngle(double commandedAngleDeg, double robotAngularVelocityRadPerSec, double offsetDeg) {
         double angularVelDeg = Math.toDegrees(robotAngularVelocityRadPerSec);
         if (Double.isNaN(angularVelDeg)) angularVelDeg = 0.0;
-        return commandedAngleDeg + offsetDeg - angularVelDeg * leadSec();
+        double turnLeadDeg = angularVelDeg * leadSec();
+        skippedTurnLeadDeg = 0.0;
+        if (teleOp && Math.abs(angularVelDeg) < TELEOP_TURN_LEAD_MIN_DEG_S) {
+            skippedTurnLeadDeg = turnLeadDeg;
+            return commandedAngleDeg + offsetDeg;
+        }
+        return commandedAngleDeg + offsetDeg - turnLeadDeg;
     }
 
     public static double leadSec() {
@@ -155,6 +166,8 @@ public class TurretCalc {
     }
 
     public static double commandDeg() { return sentTurretAngle; }
+    /** The turret angle last aimed at (before the slew limit and the shaper), NaN before the first solve. */
+    public static double chosenDeg() { return lastChosenTurretAngle; }
 
     public static double modelDeg() { return model.angleDeg(); }
     public static double realAimErrorDeg() { return realErrorDeg; }
@@ -172,7 +185,9 @@ public class TurretCalc {
 
         clockSec += lastElapsedSec;
         slewLine.add(clockSec, slewed);
-        targetLine.add(clockSec, targetDeg);
+        // The shot check compares the turret with where it should be, turn lead included, even when the lead
+        // was left out of the command (TELEOP_TURN_LEAD_MIN_DEG_S).
+        targetLine.add(clockSec, targetDeg - skippedTurnLeadDeg);
         double targetTurretAngle = slewed;
         if (shaping()) {
             double late = shaperLateShare();

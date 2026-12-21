@@ -20,6 +20,13 @@ public final class Aiming {
     public static double LIVE_RPM_TRIM = 10;
     public static double LIVE_HOOD_TRIM = 0;
 
+    // Separate leads, on by default since 2026-12-20 (off = RPM and hood use the turret's lead). On, the RPM and the hood are
+    // each solved for their own moment ahead, because the flywheel and the hood servo do not answer at the
+    // turret's pace. TeleOp only: without a stick command every prediction is the present. See TUNING.md.
+    public static boolean SPLIT_LEADS = true;
+    public static double RPM_LEAD_SEC = 0.0;
+    public static double HOOD_LEAD_SEC = 0.0;
+
     public final DriveModel driveModel = new DriveModel();
     public final AimPrediction prediction = new AimPrediction(driveModel);
     public final FeedGate feedGate;
@@ -30,6 +37,7 @@ public final class Aiming {
     private final Hood hood;
 
     private boolean underHive = false;
+    private double underHiveTurretDeg = Double.NaN;
     private boolean manual = false;
     private boolean turretForward = false;
     private boolean fixedShot = false;
@@ -49,6 +57,7 @@ public final class Aiming {
         prediction.update(currPose, robotVelocity, shooting, feedGate.requested(), manual);
         Vector2D velocity = prediction.velocity();
         double angularVelocity = prediction.omega();
+        feedGate.setShotInReach(true);
 
         if (manual) {
             underHive = false;
@@ -63,6 +72,8 @@ public final class Aiming {
         Vector2D robotToGoal = Turret.getTurretToGoalVector(turretPose, goal);
 
         if (ShooterConstants.underHive(currPose.x(), currPose.y())) {
+            // just went under (or nothing aimed yet): remember where the turret was aimed
+            if (!underHive || Double.isNaN(underHiveTurretDeg)) underHiveTurretDeg = TurretCalc.chosenDeg();
             underHive = true;
             if (fixedShot) {
                 applyFixedShot();
@@ -71,7 +82,11 @@ public final class Aiming {
                 hood.underHive();
             }
             double bearingDeg = Math.toDegrees(robotToGoal.theta() - currPose.heading());
+            // a fixed turret angle (the autos set one) still wins
+            boolean holdTurret = ShooterConstants.UNDER_HIVE_TURRET_HOLD && TurretCalc.teleOp()
+                    && fixedTurretAngleDeg == null && !Double.isNaN(underHiveTurretDeg);
             turret.setPosition(turretForward ? solveTurret(0.0, 0.0)
+                    : holdTurret ? TurretCalc.solveWithoutWrap(underHiveTurretDeg, 0.0, 0.0)
                     : solveTurret(prediction.hold(ShooterCalc.normalizeDegrees(bearingDeg)), angularVelocity));
             return;
         }
@@ -87,22 +102,50 @@ public final class Aiming {
             aimToGoal = Vector2D.cartesian(robotToGoal.x() - prediction.dx(), robotToGoal.y() - prediction.dy());
             aimVelocity = Vector2D.cartesian(prediction.aimVx(), prediction.aimVy());
         }
-        ShooterCalc.setRpmSpeedCap(driveModel.hasCommand() && FeedGate.FEED_GATE && !prediction.steadyNow()
-                ? FeedGate.FEED_MAX_SPEED_IN_S : -1.0);
+        ShooterCalc.setRpmSpeedCap(driveModel.hasCommand() && FeedGate.FEED_GATE && !FeedGate.FEED_READY_CHECK
+                && !prediction.steadyNow() ? FeedGate.FEED_MAX_SPEED_IN_S : -1.0);
+        ShooterCalc.setDriverControlled(driveModel.hasCommand());
 
+        boolean split = SPLIT_LEADS && prediction.led() && !prediction.preAiming();
+        double splitTps = 0.0, splitHood = Double.NaN;
+        boolean splitInReach = true;
+        if (split) {
+            double[] ahead = solveAhead(currPose, robotToGoal, angularVelocity, RPM_LEAD_SEC);
+            splitTps = ahead[0];
+            splitInReach = ShooterCalc.inReach();
+            if (HOOD_LEAD_SEC != RPM_LEAD_SEC) {
+                ahead = solveAhead(currPose, robotToGoal, angularVelocity, HOOD_LEAD_SEC);
+                splitInReach = splitInReach && ShooterCalc.inReach();
+            }
+            splitHood = ahead[1];
+            prediction.predictAhead(currPose, TurretCalc.leadSec());   // back to the turret's moment
+        }
+
+        // the turret's solve runs last, so the telemetry and logs describe it as they always have
         double[] result = ShooterCalc.solve(currPose.heading(), aimToGoal, aimVelocity, angularVelocity);
+        double tps = split ? splitTps : result[0];
+        double hoodPos = split ? splitHood : result[1];
+        if (split) ShooterCalc.requiredRPM = tps * 60.0 / Shooter.TICKS_PER_REV;
+        feedGate.setShotInReach(fixedShot || (split ? splitInReach : ShooterCalc.inReach()));
 
         if (fixedShot) {
             applyFixedShot();
         } else {
-            double tps = result[0];
             if (tps > 0) tps = Math.max(0, tps + LIVE_RPM_TRIM * Shooter.TICKS_PER_REV / 60.0);
             shooter.solver(tps);
-            if (!Double.isNaN(result[1])) hood.setPosition(result[1] + LIVE_HOOD_TRIM);
+            if (!Double.isNaN(hoodPos)) hood.setPosition(hoodPos + LIVE_HOOD_TRIM);
         }
 
         turret.setPosition(turretForward ? solveTurret(0.0, 0.0)
                 : solveTurret(prediction.hold(result[2]), angularVelocity));
+    }
+
+    /** The shot for where the robot will be, and how fast, leadSec from now. Moves the drive model's prediction. */
+    private double[] solveAhead(Pose currPose, Vector2D robotToGoal, double angularVelocity, double leadSec) {
+        prediction.predictAhead(currPose, leadSec);
+        return ShooterCalc.solve(currPose.heading(),
+                Vector2D.cartesian(robotToGoal.x() - prediction.dx(), robotToGoal.y() - prediction.dy()),
+                Vector2D.cartesian(driveModel.vx(), driveModel.vy()), angularVelocity);
     }
 
     private double solveTurret(double angleDeg, double angularVelocity) {

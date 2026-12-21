@@ -94,7 +94,7 @@ Tuned points store the hood servo position directly. The launch angle is only ne
 ### 5. Stationary shots — tuned points
 Shoot from a standstill first. Don't touch the moving-shot numbers until these land.
 
-Every RPM and hood comes from your tuned points (see **Tuned shot points** below). If a cell has no tuned points at all, the flywheel stays off. The fix for a spot that misses is a tuned point there; **Shot source** on telemetry shows how far the nearest point is. To shift every shot at once (new batch of balls), driver 2's live trims (d-pad up/down = RPM, right/left = hood) apply everywhere except under the HIVE.
+Every RPM and hood comes from the model grid, corrected by your tuned points (see **Tuned shot points** and **The model grid** below). The model covers the whole field, so the flywheel always has a number. The fix for a spot that misses is a tuned point there; **Shot source** on telemetry shows how far the nearest point is. To shift every shot at once (new batch of balls), driver 2's live trims (d-pad up/down = RPM, right/left = hood) apply everywhere except under the HIVE.
 
 ### 6. Turret aim — `TurretCalc`
 | Symptom | Number | Direction |
@@ -145,6 +145,7 @@ Only after steps 5 and 6 are solid.
 | `TurretCalc.TURRET_FREQ_HZ` / `TURRET_DAMPING` | 3.1 / 0.37 | How fast it swings about the angle it was sent to, and how quickly that dies. |
 | `TurretCalc.SHAPE_COMMAND` | true | TeleOp only. Every move is sent in two parts, about 78% now and 22% 174 ms later (worked out from the two numbers above), so the second part stops the swing the first one starts. Simulated: no overshoot, and a 20° move is within 2° after 0.24 s instead of 0.35 s; still under 5% overshoot if the real turret is at 2.7 or 3.5 Hz. Off = the command goes out as before. |
 | `TurretCalc.TELEOP_LEAD_SEC` | 0.09 | TeleOp's turret lead, used instead of `META_TURRET_LEAD_SEC`: how far the turret runs behind a steadily moving command plus the loop's own lateness. With shaping on, its extra 0.04 s is added by itself (0.129 s in all). Replayed on the 2026-11-29 log, 0.07 and 0.11 were both worse. |
+| `TurretCalc.TELEOP_TURN_LEAD_MIN_DEG_S` | 250 | TeleOp only (added 2026-12-20). While the robot turns slower than this many deg/s, the turret is not led for the turn; from this rate up it gets the full lead, so the turret target steps by rate × lead (about 32° at 250) when the turn rate crosses it. Below it the turret runs behind a turn by about rate × 0.13 s. The shot check counts that as aim error, so the **Feed gate** line shows the turret behind while turning faster than about 25 deg/s. 0 = always lead, as before. Autos always lead. |
 | `Robot.FEED_USE_TURRET_MODEL` | true | The feed gate's turret check (`FEED_MAX_AIM_ERROR_DEG`) uses the real turret: where the model puts it against where it should point now, a turret still swinging through counted as off, and nothing more of the move still to be sent. Off = it checks the command, as before. |
 
 Autos use none of this: shaping, the TeleOp lead and the gate only apply in the TeleOp loop, and the servo positions an auto gets were checked identical on both 2026-11-29 logs (35,154 rows).
@@ -161,11 +162,11 @@ Its numbers were fitted to `driveLog_20261129_010449.csv`. Checked against that 
 
 | Number | Default | What it is |
 |---|---|---|
-| `FORWARD_PUSH` / `FORWARD_DRAG` / `FORWARD_FRICTION` | 257 / 2.35 / 31 | Sticks held: forward acceleration = push × command − drag × speed − friction (in/s², 1/s, in/s²). |
-| `STRAFE_PUSH` / `STRAFE_DRAG` / `STRAFE_FRICTION` | 222 / 3.27 / 15 | The same sideways. |
+| `FORWARD_PUSH` / `FORWARD_DRAG` / `FORWARD_FRICTION` | 257 / 2.49 / 31 | Sticks held: forward acceleration = push × command − drag × speed − friction (in/s², 1/s, in/s²). Top speed forward = (push − friction) / drag = 90.8 in/s. `FORWARD_DRAG` was 2.35 (96.2 in/s) until 2026-12-20; it was set to match `maxAchievableForwardVelocity` (90.7) in `pedro/Constants.java`, and the 29 Nov drive logs fit it better as well. Pedro's tuner reads that speed after only 48 in, so the real top speed may be a little higher; a drive log with a few seconds at full forward would show it. |
+| `STRAFE_PUSH` / `STRAFE_DRAG` / `STRAFE_FRICTION` | 222 / 2.71 / 15 | The same sideways. Top speed sideways = (push − friction) / drag = 76.4 in/s. `STRAFE_DRAG` was 3.27 (63 in/s) until 2026-12-20, when it was set to match the strafe top speed Pedro's tuner measured (`maxAchievableStrafeVelocity` 76.5 in `pedro/Constants.java`); push and friction, which set the pull-away from rest, were left as fitted from the drive logs. If the Pedro tuner is re-run, set drag = (push − friction) / the new top speed. |
 | `FORWARD_BRAKE_DRAG` / `FORWARD_BRAKE_FRICTION` | 2.69 / 57 | Sticks released (motors in BRAKE): deceleration = drag × speed + friction. From 63 in/s: 43 in/s after 0.1 s, 28 after 0.2 s, 7 after 0.4 s. |
 | `STRAFE_BRAKE_DRAG` / `STRAFE_BRAKE_FRICTION` | 4.83 / 25 | The same sideways. Least data behind these (2 clean strafe brakes). |
-| `TURN_PUSH` / `TURN_DRAG` | 57 / 7.3 | Only turns the velocity and the field-centric command while looking ahead. |
+| `TURN_PUSH` / `TURN_DRAG` | 57 / 6.13 | Only turns the velocity and the field-centric command while looking ahead. Top turn rate = push / drag = 9.30 rad/s = 533°/s, the robot's measured top turn rate. `TURN_DRAG` was 7.3 (447°/s) until 2026-12-20. The same drag is the decay of the turn once the sticks are released; the 29 Nov logs show 5.1 to 5.4 per second there. |
 
 **Feed gate** (`Robot.FEED_GATE`, on; TeleOp only): driver 1's shoot trigger no longer feeds at once. Holding it feeds when (1) the robot's speed `FEED_DELAY_SEC` from now is at or under `FEED_MAX_SPEED_IN_S`, and (2) the turret is within `FEED_MAX_AIM_ERROR_DEG` of where it should point (the real turret with `FEED_USE_TURRET_MODEL`, see "The real turret"; the command without it), both for `FEED_SETTLE_MS`. So the trigger can be held on the way in and the balls go as the robot brakes. Standing still it fires at once, as before. The feed stops again if the robot gets faster than the limit + `FEED_SPEED_MARGIN_IN_S` or the turret falls twice as far behind. Manual mode (driver 2 X) always feeds at once. With the gate on, the RPM is worked out for at most `FEED_MAX_SPEED_IN_S` of robot speed (the turret still uses the full speed), so the flywheel doesn't spin up for a pass it will never shoot from.
 
@@ -187,6 +188,50 @@ Replayed on the 2026-11-29 log (turret servo lag assumed 0.04 s, not measured). 
 | Want shots on a straight pass at speed again | `Robot.FEED_STEADY_ANY_SPEED` | true (off since 2026-12-02). |
 | Want the old trigger back | `Robot.FEED_GATE` | false. |
 
+**Three switches for shooting at speed** (added 2026-12-20, all ON by default since that day; TeleOp only, the autos shoot as before). None of them has been tried on the robot yet: the first TeleOp run after this is the test. They came out of a simulator study of this code (the 3D shot simulator's port of it, 3,456 scripted drives up to 93 in/s, about 6,000 to 7,000 balls a run). Its numbers are model results: the robot, turret and hood follow this code's own models, the flywheel is a guess, and the sensors are perfect. Check each switch on the robot before trusting it.
+
+| Setup (simulated, quick flywheel) | Balls fired | Scored |
+|---|---|---|
+| As the robot runs today (feed gate, 35 in/s limit) | 6,079 | 85% |
+| `SAME_ARC_SOTM` | 6,137 | 95% |
+| `SAME_ARC_SOTM` + `SPLIT_LEADS` | 6,137 | 97% |
+| All three | 6,908 | 100%, at every speed up to 93 in/s |
+| `FEED_READY_CHECK` alone | 7,250 | 76%. Do not use it without `SAME_ARC_SOTM`. |
+
+To go back to the old behaviour set all three to false. To find which one is causing trouble, turn them off in this order: `FEED_READY_CHECK` first, then `SPLIT_LEADS`, then `SAME_ARC_SOTM`. Never leave `FEED_READY_CHECK` on with `SAME_ARC_SOTM` off. With `FEED_READY_CHECK` on, what this guide says elsewhere about the feed gate's speed limit, pre-aim and "any speed if steady" does not apply; with `SAME_ARC_SOTM` on, neither does what it says about `leadGain`, `FLIGHT_TIME_FACTOR`, `META_LEAD_ROUNDS` and the points' flight times.
+
+**Same-arc lead** (`ShooterCalc.SAME_ARC_SOTM`, ON). The lead above aims at a shifted point and borrows the RPM and hood of the standing shot from that shifted spot, which at 50 in/s is 30 to 50 in away, so the ball flies a different arc from any that was tuned (driving away it comes down at about 44° where the standing shot comes down at 25°). With this on, the shot for where the robot is stays as it is: the code turns its RPM and hood into the ball's velocity, takes the robot's velocity out, and turns what is left back into turret angle, hood and RPM. Over the ground the ball then flies the tuned arc, at any robot speed. It uses no flight time, so `FLIGHT_TIME_FACTOR`, `META_LEAD_ROUNDS` and the points' flight times do nothing while it is on. Standing still it gives exactly the table's shot. Autos keep the old lead unless `SAME_ARC_IN_AUTO` is also on. With `FIXED_LAUNCH` on it is skipped.
+
+| Symptom (drive straight across the HIVE at a steady speed, shooting) | Number | Direction |
+|---|---|---|
+| Balls land on the side the robot is driving **toward** (they keep some of its motion) | `ShooterCalc.SAME_ARC_LEAD_GAIN` (1.0) | Raise. |
+| Balls land on the side it came **from** | `SAME_ARC_LEAD_GAIN` | Lower. |
+| Crossing shots fine, but long driving toward the HIVE and short driving away, or the reverse | `ShooterCalc.LAUNCH_REAL_MINUS_CAD_DEG` (step 3) | The hood angle the code believes is off. 2° is worth about 1 to 2 in at 60 in/s. |
+| RPM climbs a lot when driving away fast | (expected) | The ball has to make up the robot's speed: up to about +1,000 RPM at 90 in/s. |
+
+`SAME_ARC_EXIT_EFFICIENCY` (0.937) is the ball's exit speed as a share of the wheel's surface speed, from the model behind the shot table (73.6 in/s per 1,000 motor RPM). It is not the burst comp's `FLYWHEEL_EXIT_EFFICIENCY` (0.90, which leaves air drag out on purpose). An error in it acts exactly like the gain being off by the same share, so tune the gain and leave it alone.
+
+What it cannot do: driving fast toward the HIVE from close in needs a launch angle past the hood's 80° end. The hood then sits at its end and the ball goes long. In the simulator that was 38% of the balls shot above 35 in/s while driving toward the HIVE, and none driving away or across. The ready check holds the feed for those.
+
+**Separate leads** (`Aiming.SPLIT_LEADS`, ON). The solver is given the robot's position and velocity one turret lead ahead (0.129 s in TeleOp), and the RPM and hood used to come from that same solve. At 90 in/s that is a spot 12 in further on: about 100 RPM and 1.5° of launch angle away from what the ball needs when it leaves. With this on, the turret keeps its lead and the RPM and hood are solved again for `RPM_LEAD_SEC` and `HOOD_LEAD_SEC` ahead (both 0 = for the robot as it is now). It does nothing while pre-aim is running, and nothing in autos (with no stick command every prediction is the present).
+
+| Symptom | Number | Direction |
+|---|---|---|
+| Hood visibly late while the robot speeds up or slows down | `Aiming.HOOD_LEAD_SEC` (0) | Raise toward the hood servo's own delay (try 0.05). |
+| Flywheel always behind its target while the speed is changing | `Aiming.RPM_LEAD_SEC` (0) | Try 0.1. In the simulator 0 was best with both a quick flywheel (0.5 s to respond) and a slow one (2.5 s), and 0.3 was clearly worse, so do not go far. |
+
+**Ready check** (`FeedGate.FEED_READY_CHECK`, ON; needs `FEED_GATE` on). Standing still it now also waits for the flywheel, where the old gate fed at once. Replaces the feed gate's speed limit. The robot's speed no longer matters: holding the trigger feeds once (1) the shot is within the hood's reach, (2) the flywheel is within `FEED_READY_MAX_RPM_ERROR` of its target, (3) the turret is not at its limit and (4) it is within `FEED_MAX_AIM_ERROR_DEG` of where it should point, all for `FEED_SETTLE_MS`. While feeding, the RPM and aim limits are doubled, like the aim limit already was. Pre-aim and the RPM speed cap are skipped, because both assume the robot slows to `FEED_MAX_SPEED_IN_S` before it shoots. `FEED_STEADY_ANY_SPEED` is ignored.
+
+| Symptom | Number | Direction |
+|---|---|---|
+| Telemetry **Feed gate**: flywheel RPM off, for a long time | `FeedGate.FEED_READY_MAX_RPM_ERROR` (80) | The flywheel is not keeping up with the target as the speed changes: hold the speed steadier, or raise it (0 = don't check; balls then leave short or long). The RPM reading moves in steps of 43, so under about 60 it flickers even standing still (the 2026-11-29 logs, standing with the flywheel settled: within 40 on about 55% of loops, within 80 on 70 to 90%). |
+| Feed stutters in the middle of a burst | `FEED_READY_MAX_RPM_ERROR` | The flywheel sags more than twice the limit between balls. Raise it. |
+| Telemetry: no shot from here at this speed | (none) | Driving at the HIVE from close in. Slow down, or shoot from further out. |
+| Telemetry: turret cannot turn that far | (none) | The target is in the turret's dead zone. Turn the robot. |
+| Want the speed limit back | `FeedGate.FEED_READY_CHECK` | false. |
+
+How often it lets a ball go depends on the flywheel, which was not measured for the December shooter. Simulated with all three on and the trigger held for the same time: a flywheel that answers in 0.5 s fired 6,908 balls (6,897 scored), 1.2 s fired 5,862 (5,850), 2.5 s fired 5,050 (5,030); today's code fired 6,079 and scored 5,189 to 5,465. The old shooter's flywheel in the 2026-11-29 logs was nearer the slow end. A new drive log with the flywheel running (`rpmTarget`, `rpmActual`, `shooterPower`) will show where the new one is.
+
 **Shot log** (`ShotLogger.SHOT_LOG`, on): one CSV row per loop while shooting, plus the `PRE_TRIGGER_SEC` (0.5 s) before each trigger pull. Written when the OpMode stops, a new file each run: `FIRST/shotLog_(date)_(time).csv` on the Control Hub. Columns: `t, loopMs, x, y, headingDeg, vx, vy, speed, omega, range, virtualRange, flightTime, turretCmdDeg, rpmTarget, rpmActual, metaMode, shooting, aimVx, aimVy, gateSpeed, aimErrDeg, feedWanted, steadySec`. "Shooting" is the feed running, so with the feed gate the run-up rows show the wait (`feedWanted` 1, `shooting` 0).
 
 **Drive log** (`DriveLogger.DRIVE_LOG`, on since 2026-11-25, TeleOp only): one CSV row for every loop, for fitting how the robot responds to the sticks. Turn it on before INIT, drive the test routine, stop the OpMode, and the file is written: `FIRST/driveLog_(date)_(time).csv` on the Control Hub, a new one each run. It holds about 6 minutes; the Driver Station shows the row count while it's on. Columns: time and loop time; driver 1's raw sticks; the command the drivetrain sent (robot frame: forward, left, turn) and the four wheel powers; pose; velocity (field frame, robot frame, speed, turn rate); battery voltage as the hub reported it (0 = the hub didn't answer); flywheel target RPM, actual RPM, power and whether it's shooting; turret command, range, led range and flight time; the drive model's velocity for the aim, the feed gate's speed, how far the turret command is behind, shoot trigger held, RPM capped, how long the driving has been steady, latch commanded open, sticks ignored (wall / pin), braking / reversing; field-centric on / off.
@@ -206,7 +251,7 @@ Check `RevAmped braking active` on telemetry to see when it's on.
 
 ### 9. Rapid-fire (burst) — `ShooterCalc`
 The burst comp is **off by default** (`burstCompEnabled = false`). Turn it on if balls 2+ of a burst fall short.
-While feeding, it re-aims the hood for the slower ball the sagging flywheel throws, so it still goes through the point the tuned shot goes through. By default (`burstCompUseMeasured = true`) the sag is measured every loop from the flywheel's real speed vs its target, so there is no sag number to tune. The hood moves toward the angle that needs the least speed (for every current tuned point that means steeper), and if the ball is too slow to reach at any angle it stops at that angle instead of jumping to a hood limit. It turns RPM into ball speed with `FLYWHEEL_EXIT_EFFICIENCY` (0.79, measured on the counter-roller). Watch **Hood burst comp deg** on telemetry and `lastBurstSag` in Panels during a burst.
+While feeding, it re-aims the hood for the slower ball the sagging flywheel throws, so it still goes through the point the tuned shot goes through. By default (`burstCompUseMeasured = true`) the sag is measured every loop from the flywheel's real speed vs its target, so there is no sag number to tune. The hood moves toward the angle that needs the least speed (for every current tuned point that means steeper), and if the ball is too slow to reach at any angle it stops at that angle instead of jumping to a hood limit. It turns RPM into ball speed with `FLYWHEEL_EXIT_EFFICIENCY` (0.90 since 2026-12-19: the value that makes the comp's no-drag formula put the 7 points tuned 2026-12-12 through the window centre; it was 0.79, which put them 15 to 25 in below it). Watch **Hood burst comp deg** on telemetry and `lastBurstSag` in Panels during a burst.
 
 | Symptom | Number | Direction |
 |---|---|---|
@@ -220,9 +265,9 @@ The comp's timer starts every time the robot starts shooting (`Robot.startShooti
 ---
 
 ## Tuned shot points — `TunedShotTable` + `ShotPointTuner`
-A tuned point is a spot where you found an RPM and hood that score. Every shot comes from the tuned points: the `BLEND_POINTS` (4) nearest points are blended (weight 1 / distance^`BLEND_POWER`, 2), however far away they are, and closer than `SNAP_IN` (3 in) to a tuned point, that point is used exactly with no blending. Model points (the `m(...)` lines in `TunedShotPoints`) are never used exactly, only blended. Shoot-on-the-move and the turret keep working with them. Telemetry line **Shot source** shows how many points were blended and how far the nearest is: where it's big, tune a point there.
+A tuned point is a spot where you found an RPM and hood that score. Every shot starts from the model (`ModelShotGrid`, see **The model grid** below). A tuned point then pulls the model to its own RPM and hood: completely within `SNAP_IN` (3 in) of the point, less and less farther out, and not at all from `PULL_IN` (12 in) on. There is no step anywhere, and at the point itself you get exactly its numbers. Farther than `PULL_IN` from every tuned point the shot is the model alone. Shoot-on-the-move and the turret keep working with them. Telemetry line **Shot source** shows how many tuned points are pulling on the shot (0 = the model alone) and how far the nearest is: where shots miss, tune a point there.
 
-**Flight time.** Each point also has a flight time in seconds, the 6th number: `p(cell, x, y, RPM, hood, flight time)`. It sets the shoot-while-moving lead and is a tuned number like the RPM (Meta Infinity's table has one per entry too): whatever makes moving shots land, not a measurement. At a point the flight time is exactly its number. Between and beyond points the formula (longer the farther from the HIVE) gives the shape, scaled to agree with the nearby points. The formula uses a 73.5° launch (`FIXED_LAUNCH_DEG`) and a 58.4 in window centre (`WINDOW_CENTRE_HEIGHT_IN`): both come from 960 fps video on 2026-11-25, where it matched the measured times (0.52 s at 29 in, 0.79 to 0.82 s at 53 in) to about 0.03 s. The four points tuned that day carry the measured times. `TunedShotPoints` also holds a 12 in grid of **model points** (marked in the file): RPM worked out from those four points, as starting values for the rest of the field. They are not tuned; a point tuned near one replaces it. All of them have hood 0, so they must be commented out when the adjustable undershooter goes on. A point with only 5 numbers has no flight time and uses the formula. Once points have flight times, `WINDOW_CENTRE_HEIGHT_IN`, `FIXED_LAUNCH_DEG` and `launchHeight` no longer change the lead at those points: edit the flight times, or `FLIGHT_TIME_FACTOR` for all of them at once. Telemetry **Flight time** shows the value in use and where it came from. The tuner saves a new point with the flight time predicted for that spot as a starting value.
+**Flight time.** Each point also has a flight time in seconds, the 6th number: `p(cell, x, y, RPM, hood, flight time)`. It sets the shoot-while-moving lead and is a tuned number like the RPM (Meta Infinity's table has one per entry too): whatever makes moving shots land, not a measurement. At a point the flight time is exactly its number. Between and beyond points the formula (longer the farther from the HIVE) gives the shape, scaled to agree with the nearby points (those within `PULL_IN`). The formula uses a 73.5° launch (`FIXED_LAUNCH_DEG`) and a 58.4 in window centre (`WINDOW_CENTRE_HEIGHT_IN`): both come from 960 fps video on 2026-11-25, where it matched the measured times (0.52 s at 29 in, 0.79 to 0.82 s at 53 in) to about 0.03 s. The four points tuned that day carry the measured times. The model grid carries no flight times: away from points that have one, the formula is used as it is. A point with only 5 numbers has no flight time and uses the formula. Once points have flight times, `WINDOW_CENTRE_HEIGHT_IN`, `FIXED_LAUNCH_DEG` and `launchHeight` no longer change the lead at those points: edit the flight times, or `FLIGHT_TIME_FACTOR` for all of them at once. Telemetry **Flight time** shows the value in use and where it came from. The tuner saves a new point with the flight time predicted for that spot as a starting value.
 
 Workflow:
 1. Run **`ShotPointTuner`** (Shooter Test). In init, right bumper picks the alliance. The robot starts at `Tele.START_X / START_Y / START_HEADING_DEG`.
@@ -239,11 +284,52 @@ Workflow:
 |---|---|---|
 | `ONE_CELL_FOR_ALL` | true | Every point is stored for the red audience cell and mirrored to the other three: red far = flipped across y = 72, blue audience = flipped across x = 72, blue far = both. Off = tune cells separately. |
 | `MIRROR_BLUE` | true | Only with `ONE_CELL_FOR_ALL` off: blue uses the red points turned 180°. |
+| `SNAP_IN` | 3 in | A tuned point is used at full strength this close to it (less when two points are closer together than three times this). |
+| `PULL_IN` | 12 in | Where a tuned point's pull on the model ends. Bigger = each point shapes more of the field. Equal to `SNAP_IN` = the old hard circle, with a jump at its edge. |
 | `REPLACE_RADIUS_IN` | 3 in | Saving removes file points this close; a file point hides code points this close. |
+
+## The model grid — `ModelShotGrid`
+`ModelShotGrid` is a generated file: the model's RPM and hood for every spot on the field (red audience cell, one value every 4 in, mirrored for the other cells the same way the points are). `TunedShotTable.lookup` reads it with a smooth interpolation, then lets the nearby tuned points correct it, so RPM and hood never jump as the robot moves. It replaced the 12 in grid of `m(...)` model points on 2026-12-19.
+
+What it is built from:
+- The field CAD: the real HIVE mouth (a house shape about 20 in wide and 14 in up the slope, leaning back 30°), the structure around it and the 120 in ceiling.
+- A flight model with air drag, calibrated on the 7 points tuned 2026-12-12 (about 1.86 m/s of exit speed per 1000 motor RPM).
+- In front of the HIVE out to mid range it is the same distance rule the old model points used (launch angle = 44.117 + 1301.66/d − 12307.1/d², d = inches to the aim point). Where that rule gives up hit chance (closer than about 22 in, or far off to the side) it moves over, smoothly, to the angle with the most room for error through the real mouth.
+
+What is proven and what is not:
+- Proven: the 7 tuned points (they come back exactly).
+- Shot from with the old table: long range on the right, where the grid is within about 15 RPM of the old numbers, and the left corner by the audience wall, where the grid gives 30 to 50 RPM more than the old table left of x = 11. Retest the corner.
+- Not proven: close in (y above about 34), which needs hood positions above 0.67 that have never been shot; deep on the left side (y above 40); anything to the right of x = 97, where the ball crosses over the neighbouring cell. Test before relying on them. A spot that misses gets a tuned point, as before.
+- `Shot.quality` (0 to 1) is the model's own hit chance for its shot at that spot. 0 means it found no way in, and the RPM and hood there are only a smooth continuation of the nearest real shots. TeleOp shows it as **Hit chance** (see **Telemetry to watch**).
+
+Do not edit the numbers by hand. New tuned points do not need a rebuild: they correct the grid on the robot. A change to the shooter that shifts every shot (the friction fix, a different wheel) does: retune a few points, then regenerate. The generator is not in this repo. It is on Naren's PC in `Downloads\30686_render\shooter_analysis\shot_table` (`make_table.py`, then `write_java.py`).
+
+## Held areas beside the HIVE — `TunedShotTable`
+Nobody shoots from beside the HIVE, and the model asks for a lot of flywheel there: up to 3980 RPM, and 3100 to 3700 within 8 in on the right. Driving through used to wind the flywheel up, and it then had to come back down before the next real shot. So above a line the table now answers with the shot for the line itself (added 2026-12-20):
+
+| Constant | Default | What it does |
+|---|---|---|
+| `HOLD_UNUSED` | true | The switch. Off = the table as it was, with the high RPM beside the HIVE. |
+| `HOLD_Y` | 55 | The line for most of the field: above y = 55 the RPM and hood are the ones for y = 55 at the same x. |
+| `HOLD_Y_RIGHT` | 44 | The lower line right of `HOLD_RIGHT_X`, next to the other alliance's HIVE. |
+| `HOLD_RIGHT_X` | 97 | Where the lower line starts. |
+| `HOLD_BLEND_IN` | 5 in | The line drops from 55 to 44 over the 5 in before x = 97, so there is no step. |
+| `HOLD_IN_AUTO` | false | The autos keep the table without held areas. |
+| `HOLD_CORNER` | true | The dip in the line at the HIVE's front corner on that side. Off = the two lines above only. |
+| `HOLD_CORNER_Y` | 40 | The line inside the dip. |
+| `HOLD_CORNER_X_FROM` / `HOLD_CORNER_X_TO` | 88 / 100 | Where the dip is. |
+| `HOLD_CORNER_BLEND_IN` | 10 in | The line drops into the dip over the 10 in before x = 88 and climbs back to 44 over the 10 in after x = 100. |
+
+- The numbers are for the red audience cell. The other three cells mirror them, the same way the grid is mirrored.
+- With these defaults the highest RPM the table asks for on a half is 3586 (the far corner by the audience wall), and driving up the right side of the HIVE goes from 3000 to 3110 where it used to go to 3810.
+- The dip is there because the table climbed 250 RPM in 4 in at that corner (x 88 to 100, y 40 to 46), where the model's hit chance is poor anyway. With it the steepest change around the corner is about 40 RPM per inch, down from 110. It gives up the spots between y = 40 and y = 44 from about x = 86 to x = 108.
+- In a held area the shot will not score, `Shot.quality` is 0 and TeleOp shows **NO SHOT FROM HERE**. It is only a warning, as everywhere else.
+- To shoot from a held area after all, raise the line (or turn the switch off) and tune a point there.
 
 ## Under-HIVE hold — `ShooterConstants`
 While the robot pose is inside the box under both HIVEs (`UNDER_HIVE_X_MIN/MAX` 47.27–96.73, `UNDER_HIVE_Y_MIN/MAX` 46.7–97.3, Pedro inches), the solver is skipped:
 - The flywheel holds `UNDER_HIVE_RPM` (3300 motor RPM) and the hood holds `UNDER_HIVE_LAUNCH_DEG` (72°), so they're ready on the way out.
+- In TeleOp the turret stays at the angle it was aimed at on the way in (`UNDER_HIVE_TURRET_HOLD`, on, added 2026-12-20). The aim point is inside the box, so tracking it there swung the turret through up to half a turn as the robot drove past (182° in 1.4 s in a test drive). On the way out the turret goes to the new aim, which can take about 0.3 to 0.4 s if the robot crossed to the other side. Off = track the aim point as before. Autos track as before.
 - The turret keeps pointing at the cell.
 
 Turn it off with `UNDER_HIVE_HOLD = false`.
@@ -251,13 +337,15 @@ Turn it off with `UNDER_HIVE_HOLD = false`.
 ---
 
 ## Telemetry to watch (TeleOp)
-- **Shot source** — how many tuned points were blended and how far the nearest one is.
+- **Shot source** — how many tuned points are pulling on the shot (0 = the model alone) and how far the nearest one is.
+- **Hit chance** — the model's own estimate for the shot from where the robot is (from the virtual position when moving). An estimate, not a measurement. Marked `LOW` under `LOW_HIT_BELOW` (50%). Shows `n/a` under the HIVE, in manual, in fixed shot and with the turret forward, where the table does not set the shot.
+- **NO SHOT FROM HERE** — shown on both telemetry views when that estimate is under `NO_SHOT_BELOW` (10%): right up against the front or the sides of the HIVE, and in the held areas beside it (see **Held areas beside the HIVE**). It is only a warning; the robot still shoots if told to.
 - **Aim** — which target is selected (HIVE far / audience cell), and `UNDER HIVE` when the hold is on.
 - **Range now / projected / virtual** — if projected ≠ now while standing still, the velocity is noisy.
-- **Flight time** — the flight time used for the lead, and whether it came from the tuned points' flight times or the formula. **Solver iters / converged** — solver health.
+- **Flight time** — the flight time used for the lead, and whether it came from the tuned points' flight times or the formula. **Solver iters / converged** — solver health. With `SAME_ARC_SOTM` on the flight time is shown but not used, virtual range equals range, and iters is always 1.
 - **Speed projected / aAlongV** — what the braking logic sees. In Meta mode "Speed projected" is the measured speed.
 - **Turn rate** — measured turn rate, deg/s.
-- **Feed gate** — open, or what the shoot trigger is waiting for (robot too fast, not steady yet, flywheel off, turret behind).
+- **Feed gate** — open, or what the shoot trigger is waiting for (robot too fast, not steady yet, flywheel off, turret behind). With `FEED_READY_CHECK` on: ready, or no shot from here at this speed, flywheel RPM off, turret cannot turn that far, turret off.
 - **HUB NOT ANSWERING** — only shown when the battery reading is lost (a hub has dropped off): check that hub's power and data cables.
 - **Hood burst comp deg** — how much the burst comp is adding.
 - **Shooter** — motor RPM / target RPM, at speed / spinning up / off, mode (PIDF / BANG_BANG / OFF) and power. Not reaching target → step 2. Panels graphs: Motor RPM, Target RPM, RPM error, Shooter power, Battery V.

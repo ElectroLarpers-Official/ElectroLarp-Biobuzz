@@ -5,10 +5,15 @@ import com.bylazar.configurables.annotations.Configurable;
 @Configurable
 public final class DriveModel {
     public static double FORWARD_PUSH = 257;
-    public static double FORWARD_DRAG = 2.35;
+    // 2.49 since 2026-12-20 (was 2.35): full forward power now levels off at 90.8 in/s, the forward top speed
+    // Pedro's tuner measured (maxAchievableForwardVelocity in pedro/Constants.java). 2.35 levelled off at 96.2.
+    // The 29 Nov drive logs fit 2.49 better too: 2.35 ran 2 to 4 in/s fast over their full-power stretches.
+    public static double FORWARD_DRAG = 2.49;
     public static double FORWARD_FRICTION = 31;
     public static double STRAFE_PUSH = 222;
-    public static double STRAFE_DRAG = 3.27;
+    // 2.71 since 2026-12-20 (was 3.27): full sideways power now levels off at 76.4 in/s, the strafe top speed
+    // Pedro's tuner measured (maxAchievableStrafeVelocity in pedro/Constants.java). 3.27 levelled off at 63.
+    public static double STRAFE_DRAG = 2.71;
     public static double STRAFE_FRICTION = 15;
 
     public static double FORWARD_BRAKE_DRAG = 2.69;
@@ -17,7 +22,9 @@ public final class DriveModel {
     public static double STRAFE_BRAKE_FRICTION = 25;
 
     public static double TURN_PUSH = 57;
-    public static double TURN_DRAG = 7.3;
+    // 6.13 since 2026-12-20 (was 7.3): full turn power now levels off at 9.30 rad/s = 533 deg/s, the robot's
+    // measured top turn rate. 7.3 levelled off at 447 deg/s.
+    public static double TURN_DRAG = 6.13;
 
     public static double RELEASED_BELOW = 0.03;
 
