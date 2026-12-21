@@ -33,5 +33,5 @@ public final class HardwareNames {
     public static String LIMELIGHT = "limelight";
     public static int LIMELIGHT_PIPELINE = 0;
 
-    // TODO: add the Arducam name here  when Hive AprilTag vision is added back.
+    public static String ARDUCAM = "arducam";
 }

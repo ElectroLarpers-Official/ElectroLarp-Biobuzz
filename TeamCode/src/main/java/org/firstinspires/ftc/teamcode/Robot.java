@@ -24,6 +24,7 @@ import org.firstinspires.ftc.teamcode.subsystem.Turret;
 import org.firstinspires.ftc.teamcode.subsystem.aim.Aiming;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
+import org.firstinspires.ftc.teamcode.subsystem.vision.Arducam;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.subsystem.aim.FeedGate;
 import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
@@ -50,6 +51,7 @@ public final class Robot {
     public final Hood hood;
     public final Drivetrain drivetrain;
     public final Aiming aiming;
+    public final Arducam arducam;
     public final RobotLogs logs = new RobotLogs();
     private boolean teleOpDrive = false;
 
@@ -76,6 +78,7 @@ public final class Robot {
         shooter = new Shooter(hardwareMap);
         hood = new Hood(hardwareMap);
         aiming = new Aiming(alliance, turret, shooter, hood);
+        arducam = new Arducam(hardwareMap, alliance);
         ShooterCalc.resetProjectionFilter();
         TurretCalc.reset();
     }
@@ -110,6 +113,7 @@ public final class Robot {
         }
         if (teleOpDrive) FollowerLocalization.update(follower);
         else follower.update();
+        arducam.update(follower.pose());
     }
 
     private void updateShooting() {
