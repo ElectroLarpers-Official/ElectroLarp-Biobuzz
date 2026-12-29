@@ -24,6 +24,10 @@ public final class FeedGate {
     // target and the turret is on target. Pre-aim and the RPM speed cap are skipped. See TUNING.md, "Ready check".
     public static boolean FEED_READY_CHECK = true;
     public static double FEED_READY_MAX_RPM_ERROR = 80;
+    // Ready check, since 2026-12-21: no feeding while the turret swings round to the other end of its travel, nor
+    // in the last moment before it gets there. The latch needs about 0.07 s to shut, so without the head start a
+    // ball could still leave as the swing began. 0 = off (the aim error check alone, as before).
+    public static double FEED_WRAP_GUARD_SEC = 0.15;
 
     public static final int NONE = 0, START = 1, STOP = 2;
 
@@ -32,7 +36,7 @@ public final class FeedGate {
     private boolean requested = false, used = false;
     private long okSinceNanos = 0;
     private boolean shotInReach = true;
-    private static final int READY = 0, NO_REACH = 1, FLYWHEEL = 2, TURRET_LIMIT = 3, TURRET = 4;
+    private static final int READY = 0, NO_REACH = 1, FLYWHEEL = 2, TURRET_LIMIT = 3, TURRET = 4, TURRET_WRAP = 5;
 
     public FeedGate(DriveModel driveModel, Shooter shooter) {
         this.driveModel = driveModel;
@@ -81,6 +85,7 @@ public final class FeedGate {
         if (FEED_READY_MAX_RPM_ERROR > 0
                 && Math.abs(shooter.targetRpm() - shooter.rpm()) > FEED_READY_MAX_RPM_ERROR * slack) return FLYWHEEL;
         if (TurretCalc.outOfRange()) return TURRET_LIMIT;
+        if (FEED_WRAP_GUARD_SEC > 0 && TurretCalc.wrapSoon(FEED_WRAP_GUARD_SEC)) return TURRET_WRAP;
         if (FEED_MAX_AIM_ERROR_DEG > 0 && aimErrorDeg() > FEED_MAX_AIM_ERROR_DEG * slack) return TURRET;
         return READY;
     }
@@ -106,6 +111,7 @@ public final class FeedGate {
                 case FLYWHEEL: return String.format("WAIT, flywheel %.0f RPM off (max %.0f)",
                         shooter.targetRpm() - shooter.rpm(), FEED_READY_MAX_RPM_ERROR);
                 case TURRET_LIMIT: return "WAIT, turret cannot turn that far";
+                case TURRET_WRAP: return "WAIT, turret swinging round to its other end";
                 case TURRET: return String.format(FEED_USE_TURRET_MODEL
                         ? "WAIT, turret %.1f deg off or still moving (max %.1f)"
                         : "WAIT, turret %.1f deg behind (max %.1f)", aimErrorDeg(), FEED_MAX_AIM_ERROR_DEG);

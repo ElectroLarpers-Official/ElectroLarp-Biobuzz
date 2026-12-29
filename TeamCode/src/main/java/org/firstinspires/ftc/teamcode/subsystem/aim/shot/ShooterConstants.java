@@ -45,6 +45,16 @@ public class ShooterConstants {
     // TeleOp only: under the HIVE the turret stays at the angle it was aimed at on the way in. The aim point is
     // inside the box, so tracking it there swung the turret through up to half a turn as the robot went past.
     public static boolean UNDER_HIVE_TURRET_HOLD = true;
+    // TeleOp only, since 2026-12-21, and it wins over the hold above: under the HIVE the turret moves, unhurried,
+    // to the angle it will need at the spot where the robot is heading out, so it does not snap round on the way
+    // out. It aims to be there after UNDER_HIVE_EXIT_ARRIVE_SHARE of the time left under the HIVE. Slower than
+    // UNDER_HIVE_EXIT_MIN_SPEED_IN_S the way out is unknown: it keeps the last one and takes
+    // UNDER_HIVE_EXIT_STILL_SEC over any change. false = the hold above.
+    public static boolean UNDER_HIVE_TURRET_EXIT_AIM = true;
+    public static double UNDER_HIVE_EXIT_MIN_SPEED_IN_S = 8;
+    public static double UNDER_HIVE_EXIT_ARRIVE_SHARE = 0.7;
+    public static double UNDER_HIVE_EXIT_MIN_SLEW_DEG_S = 30;
+    public static double UNDER_HIVE_EXIT_STILL_SEC = 0.4;
 
     public static boolean underHive(double x, double y) {
         return UNDER_HIVE_HOLD && x >= UNDER_HIVE_X_MIN && x <= UNDER_HIVE_X_MAX

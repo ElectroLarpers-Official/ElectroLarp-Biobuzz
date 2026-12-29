@@ -28,6 +28,7 @@ import org.firstinspires.ftc.teamcode.subsystem.vision.Arducam;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.subsystem.aim.FeedGate;
 import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
+import org.firstinspires.ftc.teamcode.util.GuardedLocalizer;
 import org.firstinspires.ftc.teamcode.util.telemetry.logging.RobotLogs;
 import java.util.List;
 
@@ -141,6 +142,7 @@ public final class Robot {
         int action = aiming.feedAction(isShooting());
         if (action == FeedGate.START) startShooting();
         else if (action == FeedGate.STOP) stopShooting();
+        shooter.setTriggerHeld(aiming.feedGate.requested());
     }
 
     public static Pose resetPose(Alliance alliance) {
@@ -159,8 +161,14 @@ public final class Robot {
         return drivetrain.headingResetButton(pressed);
     }
 
+    /** The check on the Pinpoint's readings, or null if the follower was built without it. */
+    public GuardedLocalizer poseGuard() {
+        return follower.localizer instanceof GuardedLocalizer ? (GuardedLocalizer) follower.localizer : null;
+    }
+
     public void startTeleOpDrive() {
         teleOpDrive = true;
+        if (poseGuard() != null) poseGuard().setGuarding(true);
         drivetrain.startTeleOpDrive();
         shooter.setPowerFloor(true);
     }
@@ -203,6 +211,7 @@ public final class Robot {
         intake.off();
         latch.close();
         shooter.setShooting(false);
+        shooter.setTriggerHeld(false);
         shooter.stop();
         flower.stop();
     }

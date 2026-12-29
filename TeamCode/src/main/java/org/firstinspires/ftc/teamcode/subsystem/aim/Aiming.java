@@ -38,6 +38,7 @@ public final class Aiming {
 
     private boolean underHive = false;
     private double underHiveTurretDeg = Double.NaN;
+    private double underHiveExitX = Double.NaN, underHiveExitY = Double.NaN;
     private boolean manual = false;
     private boolean turretForward = false;
     private boolean fixedShot = false;
@@ -58,6 +59,10 @@ public final class Aiming {
         Vector2D velocity = prediction.velocity();
         double angularVelocity = prediction.omega();
         feedGate.setShotInReach(true);
+        // the turn the drive model expects over the turret's lead time (prediction.update left it there)
+        TurretCalc.setPredictedTurnDeg(prediction.led() && !prediction.preAiming() && !driveModel.notResponding()
+                ? Math.toDegrees(driveModel.dHeading()) : Double.NaN);
+        TurretCalc.clearArrive();
 
         if (manual) {
             underHive = false;
@@ -74,12 +79,19 @@ public final class Aiming {
         if (ShooterConstants.underHive(currPose.x(), currPose.y())) {
             // just went under (or nothing aimed yet): remember where the turret was aimed
             if (!underHive || Double.isNaN(underHiveTurretDeg)) underHiveTurretDeg = TurretCalc.chosenDeg();
+            boolean wasUnder = underHive;
             underHive = true;
             if (fixedShot) {
                 applyFixedShot();
             } else {
                 shooter.underHive();
                 hood.underHive();
+            }
+            if (ShooterConstants.UNDER_HIVE_TURRET_EXIT_AIM && TurretCalc.teleOp() && fixedTurretAngleDeg == null
+                    && !turretForward) {
+                double exitDeg = underHiveExitDeg(currPose, velocity, angularVelocity, wasUnder);
+                turret.setPosition(solveTurret(prediction.hold(exitDeg), angularVelocity));
+                return;
             }
             double bearingDeg = Math.toDegrees(robotToGoal.theta() - currPose.heading());
             // a fixed turret angle (the autos set one) still wins
@@ -138,6 +150,41 @@ public final class Aiming {
 
         turret.setPosition(turretForward ? solveTurret(0.0, 0.0)
                 : solveTurret(prediction.hold(result[2]), angularVelocity));
+    }
+
+    /**
+     * Under the HIVE: the turret angle for the shot from the spot where the robot is heading out, and how long
+     * the turret may take to get there (TurretCalc.setArrive).
+     */
+    private double underHiveExitDeg(Pose currPose, Vector2D velocity, double angularVelocity, boolean wasUnder) {
+        if (!wasUnder || Double.isNaN(underHiveExitX)) {
+            underHiveExitX = currPose.x();
+            underHiveExitY = currPose.y();
+        }
+        double arriveSec = ShooterConstants.UNDER_HIVE_EXIT_STILL_SEC;
+        double vx = velocity.x(), vy = velocity.y();
+        if (Math.hypot(vx, vy) >= ShooterConstants.UNDER_HIVE_EXIT_MIN_SPEED_IN_S) {
+            double t = Double.POSITIVE_INFINITY;
+            if (vx > 0) t = Math.min(t, (ShooterConstants.UNDER_HIVE_X_MAX - currPose.x()) / vx);
+            else if (vx < 0) t = Math.min(t, (ShooterConstants.UNDER_HIVE_X_MIN - currPose.x()) / vx);
+            if (vy > 0) t = Math.min(t, (ShooterConstants.UNDER_HIVE_Y_MAX - currPose.y()) / vy);
+            else if (vy < 0) t = Math.min(t, (ShooterConstants.UNDER_HIVE_Y_MIN - currPose.y()) / vy);
+            underHiveExitX = currPose.x() + vx * t;
+            underHiveExitY = currPose.y() + vy * t;
+            arriveSec = Math.max(0.05, ShooterConstants.UNDER_HIVE_EXIT_ARRIVE_SHARE * t - TurretCalc.leadSec());
+        }
+        // the cell the code will pick out there, by its own rule
+        boolean far = underHiveExitY > ShooterConstants.HIVE_SIDE_SPLIT_Y + ShooterConstants.HIVE_SIDE_HYSTERESIS ? true
+                : underHiveExitY < ShooterConstants.HIVE_SIDE_SPLIT_Y - ShooterConstants.HIVE_SIDE_HYSTERESIS ? false
+                : ShooterCalc.hiveAimFar();
+        boolean red = alliance == Alliance.RED;
+        Pose exitTurret = Turret.getTurretPose(new Pose(underHiveExitX, underHiveExitY, currPose.heading()));
+        Vector2D exitToGoal = Vector2D.cartesian(ShooterConstants.hiveAimX(red, far) - exitTurret.x(),
+                ShooterConstants.hiveAimY(red, far) - exitTurret.y());
+        double[] exitShot = ShooterCalc.solve(currPose.heading(), exitToGoal,
+                Vector2D.cartesian(prediction.aimVx(), prediction.aimVy()), angularVelocity);
+        TurretCalc.setArrive(arriveSec, ShooterConstants.UNDER_HIVE_EXIT_MIN_SLEW_DEG_S);
+        return exitShot[2];
     }
 
     /** The shot for where the robot will be, and how fast, leadSec from now. Moves the drive model's prediction. */

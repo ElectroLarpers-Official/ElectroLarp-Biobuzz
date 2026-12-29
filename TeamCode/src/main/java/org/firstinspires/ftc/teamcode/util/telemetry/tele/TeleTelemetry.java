@@ -5,6 +5,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.util.GuardedLocalizer;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
@@ -145,6 +146,11 @@ public class TeleTelemetry {
     }
 
     protected void warnings() {
+        GuardedLocalizer guard = robot.poseGuard();
+        if (guard != null && guard.failedReads() + guard.jumpsUndone() > 0) {
+            telemetry.addData("PINPOINT GLITCHED", "%d dropouts, %d jumps undone: check its cable",
+                    guard.failedReads(), guard.jumpsUndone());
+        }
         if (noShotHere()) telemetry.addData("NO SHOT FROM HERE", "the model sees no way into the HIVE from this spot: move first");
         if (robot.aiming.driveModel.notResponding()) telemetry.addData("Drive model", "sticks ignored: robot not moving with them (wall / pin)");
         if (robot.shooter.voltageLost()) {

@@ -22,7 +22,9 @@ public final class Shooter {
     public static double TICKS_PER_REV = 28;
 
     public static double kP = 0.001;
-    public static double kP_FEEDING = 0.01;
+    // TeleOp: while the trigger is held and the shot check has not let the feeder start yet. Same as kP = off.
+    public static double kP_TRIGGER = 0.002;
+    public static double kP_FEEDING = 0.005;
     public static double kI = 0;
     public static double kD = 0;
     public static double kF = 1.22;
@@ -54,6 +56,7 @@ public final class Shooter {
 
     private double targetVelocity = 0;
     private boolean shooting = false;
+    private boolean triggerHeld = false;
     private Mode mode = Mode.OFF;
     private Shot shot = Shot.SOLVER;
     private double rpm = 0, power = 0, voltage = 12.0;
@@ -95,7 +98,7 @@ public final class Shooter {
 
         switch (mode) {
             case PIDF:
-                pid.setGains(shooting ? kP_FEEDING : kP, kI, kD, kF);
+                pid.setGains(shooting ? kP_FEEDING : triggerHeld ? kP_TRIGGER : kP, kI, kD, kF);
                 power = pid.update(targetRpm, rpm, voltage);
                 break;
             default:
@@ -159,6 +162,7 @@ public final class Shooter {
     public Shot shot() { return shot; }
 
     public void setShooting(boolean shooting) { this.shooting = shooting; }
+    public void setTriggerHeld(boolean held) { triggerHeld = held; }
     public void setPowerFloor(boolean on) { powerFloor = on; }
 
     public void stop() {

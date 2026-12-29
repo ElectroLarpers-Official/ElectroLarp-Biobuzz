@@ -24,6 +24,7 @@ public class Tele extends CommandOpMode {
     public static double RPM_TRIM_STEP = 25, HOOD_TRIM_STEP = 0.005, TURRET_TRIM_STEP_DEG = 1;
     public static double TURRET_TRIM_BIG_STEP_DEG = 3;
     public static double TELEMETRY_PERIOD_MS = 100;
+    public static double POSE_RESET_HOLD_S = 0.5;   // driver 1 X has to be held this long to reset the whole pose
 
     private final Alliance a;
     private Robot robot;
@@ -31,6 +32,8 @@ public class Tele extends CommandOpMode {
     private TeleTelemetry tele;
     private long lastExecNanos = 0;
     private long lastTelemetryNanos = 0;
+    private long poseResetHoldNanos = 0;
+    private boolean poseResetDone = false;
 
     public Tele(Alliance a) {
         this.a = a;
@@ -101,10 +104,7 @@ public class Tele extends CommandOpMode {
     }
 
     private void driver1() {
-        if (gp1.x.isRisingEdge()) {
-            robot.resetPose();
-            gamepad1.rumble(200);
-        }
+        poseResetButton(gp1.x.isTrue());   // X held: full pose reset to the corner
         if (robot.headingResetButton(gp1.y.isTrue())) gamepad1.rumble(200);   // Y held: heading reset
 
         if (gp1.left_trigger_button.isRisingEdge()) robot.intake.on();
@@ -118,6 +118,20 @@ public class Tele extends CommandOpMode {
         if (gp1.dpad_down.isRisingEdge()) robot.flower.toggle();
 
         if (gp1.a.isRisingEdge()) robot.manualLatch(!robot.latch.isOpen());   // A: latch open / closed toggle
+    }
+
+    private void poseResetButton(boolean pressed) {
+        if (!pressed) {
+            poseResetHoldNanos = 0;
+            poseResetDone = false;
+            return;
+        }
+        long now = System.nanoTime();
+        if (poseResetHoldNanos == 0) poseResetHoldNanos = now;
+        if (poseResetDone || (now - poseResetHoldNanos) / 1e9 < POSE_RESET_HOLD_S) return;
+        poseResetDone = true;
+        robot.resetPose();
+        gamepad1.rumble(200);
     }
 
     private void driver2(double dt) {

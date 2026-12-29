@@ -25,6 +25,15 @@ public final class DriveModel {
     // 6.13 since 2026-12-20 (was 7.3): full turn power now levels off at 9.30 rad/s = 533 deg/s, the robot's
     // measured top turn rate. 7.3 levelled off at 447 deg/s.
     public static double TURN_DRAG = 6.13;
+    // How a turn dies away once the turn stick is let go, fitted to the 29 Nov drive logs on 2026-12-21.
+    // All sticks let go: about 40 % of the turn rate is left after 0.05 s, 15 % after 0.1 s and none after
+    // 0.15 s (10 cases, from 100 to 210 deg/s). Turn stick let go with a drive stick still held: about 40 %
+    // after 0.1 s (35 cases). TURN_DRAG alone, the model for both until then, leaves 54 % after 0.1 s, so the
+    // turret was led for a turn that had already stopped. Pedro's headingBrakeCoefficients say 24 % after 0.1 s.
+    // As before: TURN_BRAKE_DRAG = TURN_COAST_DRAG = TURN_DRAG and TURN_BRAKE_FRICTION = 0.
+    public static double TURN_BRAKE_DRAG = 12;
+    public static double TURN_BRAKE_FRICTION = 14;
+    public static double TURN_COAST_DRAG = 9.2;
 
     public static double RELEASED_BELOW = 0.03;
 
@@ -40,6 +49,7 @@ public final class DriveModel {
     public static double BRAKING_HOLD_SEC = 0.3;
 
     private static final double FRICTION_FADE_IN_S = 3.0;
+    private static final double TURN_FRICTION_FADE_RAD_S = 1.5;
     private static final double STEP_SEC = 0.01;
     private static final double MAX_LEAD_SEC = 0.5;
     private static final double STEADY_FILTER_SEC = 0.1;
@@ -164,7 +174,7 @@ public final class DriveModel {
         if (simReleased) {
             af = -FORWARD_BRAKE_DRAG * simF - FORWARD_BRAKE_FRICTION * Math.tanh(simF / FRICTION_FADE_IN_S);
             al = -STRAFE_BRAKE_DRAG * simL - STRAFE_BRAKE_FRICTION * Math.tanh(simL / FRICTION_FADE_IN_S);
-            aw = -TURN_DRAG * simW;
+            aw = -TURN_BRAKE_DRAG * simW - TURN_BRAKE_FRICTION * Math.tanh(simW / TURN_FRICTION_FADE_RAD_S);
         } else {
             double cf = simHoldA, cl = simHoldB;
             if (fieldCentric) {
@@ -178,7 +188,7 @@ public final class DriveModel {
             ct /= scale;
             af = FORWARD_PUSH * cf - FORWARD_DRAG * simF - FORWARD_FRICTION * Math.tanh(simF / FRICTION_FADE_IN_S);
             al = STRAFE_PUSH * cl - STRAFE_DRAG * simL - STRAFE_FRICTION * Math.tanh(simL / FRICTION_FADE_IN_S);
-            aw = TURN_PUSH * ct - TURN_DRAG * simW;
+            aw = TURN_PUSH * ct - (Math.abs(simTurn) < RELEASED_BELOW ? TURN_COAST_DRAG : TURN_DRAG) * simW;
         }
         af += simW * simL;
         al -= simW * simF;
