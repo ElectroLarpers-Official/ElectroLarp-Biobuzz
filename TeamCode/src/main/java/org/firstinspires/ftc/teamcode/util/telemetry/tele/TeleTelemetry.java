@@ -157,7 +157,6 @@ public class TeleTelemetry {
         }
     }
 
-    // Why the table's hit chance does not apply right now, or null when the shot is the table's shot.
     private String tableNotUsed() {
         if (robot.aiming.underHive()) return "under the HIVE (fixed RPM / hood)";
         if (robot.aiming.isManual()) return "manual";
@@ -167,7 +166,6 @@ public class TeleTelemetry {
     }
 
     protected boolean noShotHere() {
-        // NaN (nothing looked up yet) compares false, so it never warns.
         return tableNotUsed() == null && ShooterCalc.lastShotQuality < NO_SHOT_BELOW;
     }
 

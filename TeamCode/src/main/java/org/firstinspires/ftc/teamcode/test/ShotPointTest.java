@@ -23,13 +23,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Checks the tuned shot points one at a time: the ones in TunedShotPoints (in the order they are listed there),
- * then any saved on the robot by ShotPointTuner. Pick a point with the D-pad, drive to where it was tuned, and
- * shoot: the flywheel and hood use that point's own RPM and hood (no blending with other points), and the turret
- * aims at the cell from wherever the robot is. Point numbers do not change when a point is deleted here. Only
- * points saved on the robot can be deleted here; a point in the code has to be removed in TunedShotPoints.
- */
 @Configurable
 @TeleOp(group = "Shooter Test")
 public class ShotPointTest extends CommandOpMode {
@@ -55,7 +48,7 @@ public class ShotPointTest extends CommandOpMode {
         gp1.left_trigger_button(FloatSupplier::isPress);
         gp1.right_trigger_button(FloatSupplier::isPress);
         alliance = RED_ALLIANCE ? Alliance.RED : Alliance.BLUE;
-        robot = new Robot(hardwareMap, alliance);   // also loads the tuned points
+        robot = new Robot(hardwareMap, alliance);
         robot.follower.setPose(new Pose(Tele.START_X, Tele.START_Y, Math.toRadians(Tele.START_HEADING_DEG)));
         robot.follower.update();
         robot.startTeleOpDrive();

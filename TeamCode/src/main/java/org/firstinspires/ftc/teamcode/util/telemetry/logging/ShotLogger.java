@@ -31,7 +31,7 @@ public final class ShotLogger {
     private static final int PRE_ROWS = 64;
 
     private final double[] scratch = new double[COLS];
-    private double[] rows;                 // made the first time SHOT_LOG is on
+    private double[] rows;
     private int rowCount = 0;
     private final double[] pre = new double[PRE_ROWS * COLS];
     private int preHead = 0, preCount = 0;

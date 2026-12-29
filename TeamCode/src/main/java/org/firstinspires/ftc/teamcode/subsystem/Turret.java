@@ -12,17 +12,14 @@ import org.firstinspires.ftc.teamcode.util.hardware.HwServo;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Two Axons on their own ports (turretServo1, 2), all sent to the same position. */
 @Configurable
 public final class Turret {
     public static final double CENTER = 0.5;
-    public static double SERVO_THRESHOLD = 0.0004;   // servo units: about 0.25 deg at the turret
+    public static double SERVO_THRESHOLD = 0.0004;
     public static double TURRET_FORWARD_OFFSET = 0;
     public static double TURRET_STRAFE_OFFSET = 0;
-    // true = REVERSE. Read once, when the Turret is built: change them before INIT.
     public static boolean REVERSE_SERVO_1 = true;
     public static boolean REVERSE_SERVO_2 = true;
-    // Backlash preload, servo units: servo 1 gets +, servo 2 gets -.
     public static double turretFighting = 0.0032;
 
     private final HwServo turret, turret2;
@@ -32,7 +29,7 @@ public final class Turret {
     private double appliedFighting = Double.NaN;
 
     public Turret(HardwareMap hw) {
-        feedback = hw.tryGet(AnalogInput.class, HardwareNames.TURRET_FEEDBACK); // optional: not in missing()
+        feedback = hw.tryGet(AnalogInput.class, HardwareNames.TURRET_FEEDBACK);
         turret = servo(hw, HardwareNames.TURRET, REVERSE_SERVO_1);
         turret2 = servo(hw, HardwareNames.TURRET_2, REVERSE_SERVO_2);
     }
@@ -43,14 +40,12 @@ public final class Turret {
             missing.add(name);
             return servo;
         }
-        servo.setPwmRange(500, 2500); // Axon MAX: full 355 deg travel over 500-2500 us
+        servo.setPwmRange(500, 2500);
         servo.setReversed(reversed);
         servo.writePosition(CENTER);
         return servo;
     }
 
-    /** Sends every turret servo to this position (plus the preload). Writes only when the position, or a preload
-     *  setting, has changed. */
     public void setPosition(double pos) {
         boolean preloadChanged = turretFighting != appliedFighting;
         if (!preloadChanged && lastPos >= 0 && Math.abs(pos - lastPos) <= SERVO_THRESHOLD) return;

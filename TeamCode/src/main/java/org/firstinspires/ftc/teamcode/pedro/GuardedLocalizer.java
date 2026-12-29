@@ -8,22 +8,13 @@ import com.pedropathing.math.Velocity;
 
 import java.util.Map;
 
-/**
- * Stands between the follower and the Pinpoint, and keeps a bad reading from reaching the aiming.
- * In the 28 Dec drive log the Pinpoint read (0, 0, 0) for up to 0.13 s three times, and once moved its own position
- * 12.6 in and 142 deg in a single loop. A failed read is skipped: the pose carries on at the last good velocity. A
- * jump the robot cannot have made is skipped too, and if it is still there JUMP_READS reads in a row, the Pinpoint is
- * set back to where the robot should be. Only active after setGuarding(true) (TeleOp); in autos every reading passes
- * through untouched.
- */
 @Configurable
 public final class GuardedLocalizer implements Localizer {
     public static boolean GUARD = true;
-    // A jump = further than this from where the last good pose and velocity say the robot should be.
     public static double JUMP_IN = 4, JUMP_IN_PER_SEC = 100;
     public static double JUMP_DEG = 25, JUMP_DEG_PER_SEC = 400;
     public static int JUMP_READS = 3;
-    public static double COAST_SEC = 0.15;   // with no good reading for longer than this, the pose stands still
+    public static double COAST_SEC = 0.15;
 
     private final Localizer inner;
     private boolean guarding = false;
@@ -44,9 +35,7 @@ public final class GuardedLocalizer implements Localizer {
         accept(inner.state(), System.nanoTime());
     }
 
-    /** How many times the Pinpoint stopped answering for a moment. */
     public int failedReads() { return failedReads; }
-    /** How many times the Pinpoint's own position jumped and was put back. */
     public int jumpsUndone() { return jumpsUndone; }
 
     @Override

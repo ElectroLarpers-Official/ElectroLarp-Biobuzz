@@ -21,7 +21,7 @@ public final class ValueHistory {
         if (count < times.length) count++;
     }
 
-    private int index(int back) { // back = 0 is the newest sample
+    private int index(int back) {
         return ((next - 1 - back) % times.length + times.length) % times.length;
     }
 

@@ -75,7 +75,6 @@ public final class AimPrediction {
     public boolean led() { return led; }
     public boolean preAiming() { return preAiming; }
 
-    /** Moves the drive model's prediction to leadSec from now, for a part that has its own lead. */
     public void predictAhead(Pose pose, double leadSec) {
         driveModel.predict(pose.heading(), nowVx, nowVy, omega, leadSec);
     }

@@ -19,14 +19,8 @@ public final class FeedGate {
     public static double FEED_STEADY_MS = 300;
     public static double FEED_STEADY_MAX_RPM_ERROR = 100;
 
-    // Ready check, on by default since 2026-12-20 (off = the speed limit above). On, the robot's speed no longer matters: the
-    // feeder runs once the shot is within the hood's reach, the flywheel is within FEED_READY_MAX_RPM_ERROR of its
-    // target and the turret is on target. Pre-aim and the RPM speed cap are skipped. See TUNING.md, "Ready check".
     public static boolean FEED_READY_CHECK = true;
     public static double FEED_READY_MAX_RPM_ERROR = 80;
-    // Ready check, since 2026-12-21: no feeding while the turret swings round to the other end of its travel, nor
-    // in the last moment before it gets there. The latch needs about 0.07 s to shut, so without the head start a
-    // ball could still leave as the swing began. 0 = off (the aim error check alone, as before).
     public static double FEED_WRAP_GUARD_SEC = 0.15;
 
     public static final int NONE = 0, START = 1, STOP = 2;

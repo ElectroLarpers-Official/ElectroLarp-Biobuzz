@@ -21,19 +21,19 @@ public class HiveTipTracker {
     public enum Reason { NONE, SEEN, FELL, RIBS }
 
     public static double RESTING_DEG = 20;
-    public static double CROSSED_DEG = 6; // past level
+    public static double CROSSED_DEG = 6;
     public static double FALLING_DEG = 15;
-    public static double FALLING_RATE = 20; // deg/s
-    public static int LOCK_VOTES = 6; // 2 per frame, 1 with a single tag
+    public static double FALLING_RATE = 20;
+    public static int LOCK_VOTES = 6;
     public static int CROSS_VOTES = 4;
     public static long FELL_MS = 150;
     public static long RIBS_MS = 150;
     public static long UNDO_MS = 1500;
     public static double STILL_INCHES = 0.75;
     public static double STILL_DEG = 1.0;
-    public static long FALL_GAP_MS = 200; // longest gap between two angles that make a fall rate
-    public static long PAUSE_MS = 1000; // a longer gap between frames means the camera was off
-    public static long PLACE_MS = 300; // between rib outlines while driving
+    public static long FALL_GAP_MS = 200;
+    public static long PAUSE_MS = 1000;
+    public static long PLACE_MS = 300;
 
     private final HiveLocator locator = new HiveLocator();
     private final HiveView view = new HiveView(locator.camera);

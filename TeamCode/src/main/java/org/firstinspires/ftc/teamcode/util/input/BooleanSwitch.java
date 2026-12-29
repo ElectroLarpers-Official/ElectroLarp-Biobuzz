@@ -9,7 +9,7 @@ public final class BooleanSwitch {
     private final BooleanSupplier decider;
     private Runnable updateFunction;
     private long lastTrueTime;
-    public static final int BTN_PRESS_INTERVAL = 250; // milliseconds
+    public static final int BTN_PRESS_INTERVAL = 250;
 
     public BooleanSwitch(BooleanSupplier decider) {
         this.decider = decider;

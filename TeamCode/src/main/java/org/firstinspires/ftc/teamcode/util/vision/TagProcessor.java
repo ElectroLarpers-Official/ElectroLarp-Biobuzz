@@ -21,12 +21,12 @@ import java.util.List;
 @Configurable
 public class TagProcessor implements VisionProcessor {
     public interface Listener {
-        double[] searchArea(long takenNs); // px: left, top, width, height, null = whole picture
+        double[] searchArea(long takenNs);
         void onTags(List<SimpleTag> tags, byte[] gray, long takenNs);
     }
 
     public static double MIN_DECISION_MARGIN = 25;
-    public static double PIXEL_BUDGET = 90000; // px per frame after decimation
+    public static double PIXEL_BUDGET = 90000;
     public static int MAX_FPS = 20;
     public static int THREADS = 2;
 

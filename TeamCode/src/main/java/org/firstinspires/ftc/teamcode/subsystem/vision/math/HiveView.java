@@ -9,9 +9,9 @@ import org.firstinspires.ftc.teamcode.util.Alliance;
 
 @Configurable
 public class HiveView {
-    public static double READABLE_PX = 18; // short side of a tag
+    public static double READABLE_PX = 18;
     public static double EDGE_PX = 8;
-    public static double AREA_MARGIN = 60; // px
+    public static double AREA_MARGIN = 60;
 
     private final CameraModel camera;
     private final double[] point = new double[3];

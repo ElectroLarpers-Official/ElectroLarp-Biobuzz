@@ -18,20 +18,13 @@ import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
 import java.util.List;
 
-/**
- * For setting the turret offset (TurretCalc.turretOffset for red, turretOffset2 for blue). The robot starts at
- * START_X / START_Y and the turret aims at the alliance's HIVE cell. Nudge the offset until it really points at
- * the cell, then copy the number shown into TurretCalc. A sends the turret to the middle (straight ahead plus the
- * offset), and B holds any angle you choose, to check that the turret goes where it is told. The offset is used
- * in all three modes. The robot can be driven, and the flywheel stays off.
- */
 @Configurable
 @TeleOp(group = "Turret Test")
 public class TurretOffsetTuner extends CommandOpMode {
     public static boolean RED_ALLIANCE = true;
     public static double START_X = 72, START_Y = 72, START_HEADING_DEG = 0;
     public static double OFFSET_STEP_DEG = 1, OFFSET_FINE_STEP_DEG = 0.25;
-    public static double ANGLE_DEG = 0;   // the angle held in angle mode: 0 = straight ahead, + = to the left
+    public static double ANGLE_DEG = 0;
     public static double ANGLE_STEP_DEG = 15, ANGLE_FINE_STEP_DEG = 1;
 
     enum Mode { AIM_AT_GOAL, MIDDLE, ANGLE }
@@ -43,8 +36,8 @@ public class TurretOffsetTuner extends CommandOpMode {
 
     Mode mode = Mode.AIM_AT_GOAL;
     double startOffsetRed, startOffsetBlue;
-    double askedDeg = 0;        // turret angle asked for, before the offset is added
-    double goalBearingDeg = 0;  // where the cell is, from the robot's straight-ahead
+    double askedDeg = 0;
+    double goalBearingDeg = 0;
     double goalDistanceIn = 0;
     Pose goal = new Pose(0, 0, 0);
     String message = "";

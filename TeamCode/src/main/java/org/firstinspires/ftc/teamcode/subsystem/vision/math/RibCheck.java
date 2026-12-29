@@ -15,20 +15,20 @@ import java.util.List;
 public class RibCheck {
     public enum Result { RESTING, TIPPED, UNSURE }
 
-    public static int SEARCH = 7; // px each side of the outline
-    public static double APART = 11; // px between the two outlines
-    public static double NOISE = 3.5; // x image noise
-    public static double CONTRAST = 0.35; // x usual rib contrast
-    public static double TIPPED = 0.55; // share of the resting match
+    public static int SEARCH = 7;
+    public static double APART = 11;
+    public static double NOISE = 3.5;
+    public static double CONTRAST = 0.35;
+    public static double TIPPED = 0.55;
     public static double RESTING = 0.7;
-    public static double SAME = 0.9; // x usual match, below this the view is partly covered
+    public static double SAME = 0.9;
     public static double MIN_GAP = 0.2;
     public static int MIN_POINTS = 25;
-    public static double MOVED_MATCH = 0.5; // once the robot has driven off
+    public static double MOVED_MATCH = 0.5;
     public static double MOVED_GAP = 0.25;
 
-    private static final double OUTLINE_STEP = 1.2; // in
-    private static final int OUTLINE_EDGE = 16; // px
+    private static final double OUTLINE_STEP = 1.2;
+    private static final int OUTLINE_EDGE = 16;
 
     private final CameraModel camera;
     private final double[] point = new double[3];

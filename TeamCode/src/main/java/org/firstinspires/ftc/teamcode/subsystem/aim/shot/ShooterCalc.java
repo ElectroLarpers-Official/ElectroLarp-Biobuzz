@@ -52,7 +52,7 @@ public class ShooterCalc {
 
     public static double lastTunedNearestIn = Double.NaN;
     public static int lastTunedPointsUsed = 0;
-    public static double lastShotQuality = Double.NaN;   // the model's hit chance for the shot just looked up, 0..1
+    public static double lastShotQuality = Double.NaN;
 
     private static final TunedShotTable.Shot tunedShot = new TunedShotTable.Shot();
     private static boolean shotOk = false;
@@ -65,7 +65,6 @@ public class ShooterCalc {
         double px = lastGoalX - range * Math.cos(bearing);
         double py = lastGoalY - range * Math.sin(bearing);
 
-        // Held areas beside the HIVE apply in TeleOp only, unless HOLD_IN_AUTO is on.
         shotOk = TunedShotTable.lookup(lastCell, px, py, tunedShot,
                 TunedShotTable.HOLD_UNUSED && (driverControlled || TunedShotTable.HOLD_IN_AUTO));
         lastTunedNearestIn = shotOk ? tunedShot.nearestIn : Double.NaN;
@@ -123,10 +122,6 @@ public class ShooterCalc {
     public static double lastBurstHoodDeltaDeg = 0.0;
     public static double lastBurstSag = 0.0;
 
-    // Ball speed as a share of the main wheel's surface speed, used only by the burst comp. 0.90 makes its
-    // (no air drag) formula put the 7 points tuned 2026-12-12 through the window centre, within 2.5 in. The
-    // ball's real exit speed is about 0.93 of the surface speed; the difference is the drag the formula leaves
-    // out. Was 0.79, which put those shots 15 to 25 in below the window.
     public static double FLYWHEEL_EXIT_EFFICIENCY = 0.90;
     public static double FLYWHEEL_DIAMETER_IN = 3.0;
     public static double MOTOR_PULLEY_TEETH = 20;
@@ -166,8 +161,6 @@ public class ShooterCalc {
     public static boolean FIXED_LAUNCH = false;
     public static double FIXED_LAUNCH_DEG = 73.5;
 
-    // Counter-roller hood (back on the robot 2026-12-11): servo position 0 is the FLAT stop (43.02 deg launch) and
-    // 0.7471 the steep stop (80 deg launch), so STEEP_END holds the position-0 angle and FLAT_END the other end.
     public static double HOOD_STEEP_END_DEG_FROM_VERTICAL = 46.98235;
     public static double HOOD_FLAT_END_POS = 0.7471;
     public static double HOOD_FLAT_END_DEG_FROM_VERTICAL = 10.0;
@@ -240,23 +233,18 @@ public class ShooterCalc {
 
     public static int META_LEAD_ROUNDS = 8;
 
-    // Same-arc lead, on by default since 2026-12-20 (off = the virtual-target lead in solveMeta). On the move it keeps the
-    // standing shot for where the robot is and takes the robot's velocity out of the ball's, so the ball flies
-    // the tuned arc over the ground at any robot speed. It uses no flight time. See TUNING.md, "Same-arc lead".
     public static boolean SAME_ARC_SOTM = true;
-    public static boolean SAME_ARC_IN_AUTO = false;         // the autos keep the virtual-target lead unless this is on
-    public static double SAME_ARC_EXIT_EFFICIENCY = 0.937;  // ball exit speed as a share of the wheel's surface speed
-    public static double SAME_ARC_LEAD_GAIN = 1.0;          // share of the robot's velocity taken out of the ball's
+    public static boolean SAME_ARC_IN_AUTO = false;
+    public static double SAME_ARC_EXIT_EFFICIENCY = 0.937;
+    public static double SAME_ARC_LEAD_GAIN = 1.0;
     private static final double REACH_SLACK_DEG = 0.5;
 
     private static boolean driverControlled = false;
     public static void setDriverControlled(boolean on) { driverControlled = on; }
 
     private static boolean inReach = true;
-    /** False when the last solve found no shot, or needed a launch angle past either end of the hood. */
     public static boolean inReach() { return inReach; }
 
-    /** Ball exit speed in in/s for a motor RPM. */
     public static double sameArcBallSpeed(double motorRpm) {
         double flywheelRevPerSec = motorRpm / 60.0 / (FLYWHEEL_PULLEY_TEETH / MOTOR_PULLEY_TEETH);
         return flywheelRevPerSec * Math.PI * FLYWHEEL_DIAMETER_IN * SAME_ARC_EXIT_EFFICIENCY;
@@ -284,12 +272,10 @@ public class ShooterCalc {
         inReach = shotOk;
         double perRpm = sameArcBallSpeed(1.0);
         if (shotOk && speed > 1e-6 && tunedShot.rpm > 0.0 && perRpm > 0.0) {
-            // the standing shot's velocity over the ground: flat along the line to the HIVE, and up
             double th = Math.toRadians(clamp(launchDegForHoodPosition(tunedShot.hood), launchMinDeg(), launchMaxDeg()));
             double ball = perRpm * tunedShot.rpm;
             double flat = ball * Math.cos(th), up = ball * Math.sin(th);
             double gain = SAME_ARC_LEAD_GAIN;
-            // what the shooter has to add once the robot's own velocity is taken out
             bearing = goalTheta + Math.atan2(-gain * across, flat - gain * along);
             double needFlat = Math.hypot(flat - gain * keep * along, gain * keep * across);
             double launchDeg = Math.toDegrees(Math.atan2(up, needFlat));

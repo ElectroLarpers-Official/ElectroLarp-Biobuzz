@@ -268,7 +268,7 @@ public class TurretFeedbackTest extends LinearOpMode {
     public void runOpMode() {
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
-        Turret turret = new Turret(hardwareMap); // centers the turret, like Robot
+        Turret turret = new Turret(hardwareMap);
         TurretCalc.reset();
 
         if (!turret.isConnected() || !turret.hasFeedback()) {
@@ -322,7 +322,7 @@ public class TurretFeedbackTest extends LinearOpMode {
             }
             Step step = script.step();
             int index = script.index();
-            if (step.phase != lastPhase) { // between parts, while nothing is being measured
+            if (step.phase != lastPhase) {
                 battery = readBattery();
                 lastPhase = step.phase;
             }
@@ -403,7 +403,7 @@ public class TurretFeedbackTest extends LinearOpMode {
         }
         double spread = fitN * fitXX - fitX * fitX;
         if (fitN >= 2 && spread > 1e-9) {
-            double slope = (fitN * fitXY - fitX * fitY) / spread; // volts per turret degree
+            double slope = (fitN * fitXY - fitX * fitY) / spread;
             double atCenter = (fitY - slope * fitX) / fitN;
             double expected = 3.3 / 360.0 / TurretCalc.turretDegPerServoDeg();
             telemetry.addData("CAL: volts per turret deg", "%.2f mV measured, %.2f mV expected from the gearing",

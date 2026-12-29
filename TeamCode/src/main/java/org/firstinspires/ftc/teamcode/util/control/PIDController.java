@@ -6,7 +6,7 @@ public class PIDController {
     private double kP, kI, kD, kF, integral, lastError, lastTime;
     private boolean isVelocity;
     private double deadband = 0.15;
-    private double ffRampRange = 5.0; // Angle range over which kF is linearly ramped
+    private double ffRampRange = 5.0;
 
     public PIDController(double p, double i, double d, double f, boolean velocityMode){
         kP = p;

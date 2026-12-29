@@ -19,9 +19,6 @@ public class TurretCalc {
     public static double maxAccelDegPerSec2 = 1500;
     public static double teleOpAccelDegPerSec2 = 4350;
     public static double brakingAccelDegPerSec2 = 8000;
-    // TeleOp, since 2026-12-21: how hard the command may slow down, against how hard it may speed up
-    // (teleOpAccelDegPerSec2). When a turn stopped sooner than the command expected, slowing at the speeding-up
-    // limit let the command run on up to 45 deg past its target. 0 = slow down at the speeding-up limit, as before.
     public static double teleOpSlowDownDegPerSec2 = 20000;
     private static boolean braking = false;
     public static void setBraking(boolean on) { braking = on; }
@@ -32,18 +29,11 @@ public class TurretCalc {
     public static double TURRET_DAMPING = 0.37;
     public static boolean SHAPE_COMMAND = true;
     public static double TELEOP_LEAD_SEC = 0.09;
-    // TeleOp only: while the robot turns slower than this (deg/s) the turret is not led for the turn at all.
-    // 0 = always lead. It was 250 for one day (2026-12-20): the turret then trailed a slower turn by up to 32 deg
-    // and jumped as the turn rate crossed 250. The shot check still counts a lead that was left out as aim error.
     public static double TELEOP_TURN_LEAD_MIN_DEG_S = 0;
-    // TeleOp, since 2026-12-21: lead the turret by the turn the drive model expects over the lead time. The model
-    // knows the turn stick, so the lead does not run on when a turn stops. false = turn rate x lead time.
     public static boolean TELEOP_TURN_LEAD_FROM_MODEL = true;
     private static double predictedTurnDeg = Double.NaN;
-    /** The turn (deg) the drive model expects over leadSec(); NaN when it has no prediction. Set every loop. */
     public static void setPredictedTurnDeg(double deg) { predictedTurnDeg = deg; }
     private static double arriveSec = Double.NaN, arriveMinDegPerSec = 0.0;
-    /** Until clearArrive(): move no faster than it takes to arrive in sec, but at least minDegPerSec. */
     public static void setArrive(double sec, double minDegPerSec) {
         arriveSec = sec;
         arriveMinDegPerSec = minDegPerSec;
@@ -70,13 +60,15 @@ public class TurretCalc {
 
     public static double targetRateFilter = 0.5;
 
-    public static double turretOffset = -9;  // RED
-    public static double turretOffset2 = -4; // BLUE
+    public static final double DEFAULT_TURRET_OFFSET = -9;
+    public static final double DEFAULT_TURRET_OFFSET_2 = -4;
+    public static double turretOffset = DEFAULT_TURRET_OFFSET;
+    public static double turretOffset2 = DEFAULT_TURRET_OFFSET_2;
 
-    public static double servoOffset = 0.0; // TODO: tune
-    public static double wrapServoOffset = 0.0; // TODO: tune
+    public static double servoOffset = 0.0;
+    public static double wrapServoOffset = 0.0;
 
-    public static double yawFeedforwardGain = 0; // TODO(new robot): old-robot value
+    public static double yawFeedforwardGain = 0;
     public static double META_TURRET_LEAD_SEC = 0.05;
 
     public static double SERVO_GEAR_TEETH = 48, STAGE1_DRIVEN_TEETH = 15, STAGE2_DRIVE_TEETH = 33, TURRET_RING_TEETH = 61;
@@ -176,8 +168,6 @@ public class TurretCalc {
         double angularVelDeg = Math.toDegrees(robotAngularVelocityRadPerSec);
         if (Double.isNaN(angularVelDeg)) angularVelDeg = 0.0;
         double turnLeadDeg = angularVelDeg * leadSec();
-        // TeleOp: the turn the drive model expects in the lead time. A caller that passes no turn rate (a fixed
-        // turret angle) gets no turn lead either way.
         if (teleOp && TELEOP_TURN_LEAD_FROM_MODEL && !Double.isNaN(predictedTurnDeg) && angularVelDeg != 0.0) {
             turnLeadDeg = predictedTurnDeg;
         }
@@ -194,10 +184,6 @@ public class TurretCalc {
         return teleOp ? TELEOP_LEAD_SEC + shaperDelaySec() : META_TURRET_LEAD_SEC;
     }
 
-    /**
-     * True while the turret swings round to the other end of its travel, or will reach an end of its travel
-     * within guardSec at the rate its target is moving.
-     */
     public static boolean wrapSoon(double guardSec) {
         if (wrapping) return true;
         if (!(guardSec > 0) || Double.isNaN(lastChosenTurretAngle)) return false;
@@ -207,7 +193,6 @@ public class TurretCalc {
     }
 
     public static double commandDeg() { return sentTurretAngle; }
-    /** The turret angle last aimed at (before the slew limit and the shaper), NaN before the first solve. */
     public static double chosenDeg() { return lastChosenTurretAngle; }
 
     public static double modelDeg() { return model.angleDeg(); }
@@ -226,8 +211,6 @@ public class TurretCalc {
 
         clockSec += lastElapsedSec;
         slewLine.add(clockSec, slewed);
-        // The shot check compares the turret with where it should be, turn lead included, even when the lead
-        // was left out of the command (TELEOP_TURN_LEAD_MIN_DEG_S).
         targetLine.add(clockSec, targetDeg - skippedTurnLeadDeg);
         double targetTurretAngle = slewed;
         if (shaping()) {
@@ -312,14 +295,13 @@ public class TurretCalc {
         lastSlewTarget = target;
         if (Math.abs(moved) > maxSpeed * elapsedSec) targetRate = 0.0;
         else targetRate += targetRateFilter * (moved / elapsedSec - targetRate);
-        // an unhurried move (under the HIVE): only as fast as it takes to arrive in arriveSec
         if (!Double.isNaN(arriveSec)) {
             maxSpeed = Math.min(maxSpeed,
                     Math.max(arriveMinDegPerSec, Math.abs(target - slewedTurretAngle) / arriveSec));
         }
 
         double accelLimit = braking ? brakingAccelDegPerSec2 : teleOp ? teleOpAccelDegPerSec2 : maxAccelDegPerSec2;
-        if (accelLimit <= 0) {   // speed limit only
+        if (accelLimit <= 0) {
             double maxDelta = maxSpeed * elapsedSec;
             double step = Range.clip(target - slewedTurretAngle, -maxDelta, maxDelta);
             slewedTurretAngle += step;
@@ -333,9 +315,6 @@ public class TurretCalc {
         wanted = Range.clip(wanted, -maxSpeed, maxSpeed);
         double change = wanted - slewVelocity;
         if (teleOp && teleOpSlowDownDegPerSec2 > accel && change * slewVelocity < 0) {
-            // Slowing down (the target stopped, or turned back, sooner than the command expected) may be harder
-            // than speeding up, so the command does not run on past its target. Speeding up the other way
-            // stays at accel.
             double slow = Math.min(Math.abs(change),
                     Math.min(Math.abs(slewVelocity), teleOpSlowDownDegPerSec2 * elapsedSec));
             double rest = Math.abs(change) - slow;

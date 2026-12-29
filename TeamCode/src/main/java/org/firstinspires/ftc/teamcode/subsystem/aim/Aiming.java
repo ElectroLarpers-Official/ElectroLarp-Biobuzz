@@ -20,9 +20,6 @@ public final class Aiming {
     public static double LIVE_RPM_TRIM = 10;
     public static double LIVE_HOOD_TRIM = 0;
 
-    // Separate leads, on by default since 2026-12-20 (off = RPM and hood use the turret's lead). On, the RPM and the hood are
-    // each solved for their own moment ahead, because the flywheel and the hood servo do not answer at the
-    // turret's pace. TeleOp only: without a stick command every prediction is the present. See TUNING.md.
     public static boolean SPLIT_LEADS = true;
     public static double RPM_LEAD_SEC = 0.0;
     public static double HOOD_LEAD_SEC = 0.0;
@@ -59,7 +56,6 @@ public final class Aiming {
         Vector2D velocity = prediction.velocity();
         double angularVelocity = prediction.omega();
         feedGate.setShotInReach(true);
-        // the turn the drive model expects over the turret's lead time (prediction.update left it there)
         TurretCalc.setPredictedTurnDeg(prediction.led() && !prediction.preAiming() && !driveModel.notResponding()
                 ? Math.toDegrees(driveModel.dHeading()) : Double.NaN);
         TurretCalc.clearArrive();
@@ -77,7 +73,6 @@ public final class Aiming {
         Vector2D robotToGoal = Turret.getTurretToGoalVector(turretPose, goal);
 
         if (ShooterConstants.underHive(currPose.x(), currPose.y())) {
-            // just went under (or nothing aimed yet): remember where the turret was aimed
             if (!underHive || Double.isNaN(underHiveTurretDeg)) underHiveTurretDeg = TurretCalc.chosenDeg();
             boolean wasUnder = underHive;
             underHive = true;
@@ -94,7 +89,6 @@ public final class Aiming {
                 return;
             }
             double bearingDeg = Math.toDegrees(robotToGoal.theta() - currPose.heading());
-            // a fixed turret angle (the autos set one) still wins
             boolean holdTurret = ShooterConstants.UNDER_HIVE_TURRET_HOLD && TurretCalc.teleOp()
                     && fixedTurretAngleDeg == null && !Double.isNaN(underHiveTurretDeg);
             turret.setPosition(turretForward ? solveTurret(0.0, 0.0)
@@ -130,10 +124,9 @@ public final class Aiming {
                 splitInReach = splitInReach && ShooterCalc.inReach();
             }
             splitHood = ahead[1];
-            prediction.predictAhead(currPose, TurretCalc.leadSec());   // back to the turret's moment
+            prediction.predictAhead(currPose, TurretCalc.leadSec());
         }
 
-        // the turret's solve runs last, so the telemetry and logs describe it as they always have
         double[] result = ShooterCalc.solve(currPose.heading(), aimToGoal, aimVelocity, angularVelocity);
         double tps = split ? splitTps : result[0];
         double hoodPos = split ? splitHood : result[1];
@@ -152,10 +145,6 @@ public final class Aiming {
                 : solveTurret(prediction.hold(result[2]), angularVelocity));
     }
 
-    /**
-     * Under the HIVE: the turret angle for the shot from the spot where the robot is heading out, and how long
-     * the turret may take to get there (TurretCalc.setArrive).
-     */
     private double underHiveExitDeg(Pose currPose, Vector2D velocity, double angularVelocity, boolean wasUnder) {
         if (!wasUnder || Double.isNaN(underHiveExitX)) {
             underHiveExitX = currPose.x();
@@ -173,7 +162,6 @@ public final class Aiming {
             underHiveExitY = currPose.y() + vy * t;
             arriveSec = Math.max(0.05, ShooterConstants.UNDER_HIVE_EXIT_ARRIVE_SHARE * t - TurretCalc.leadSec());
         }
-        // the cell the code will pick out there, by its own rule
         boolean far = underHiveExitY > ShooterConstants.HIVE_SIDE_SPLIT_Y + ShooterConstants.HIVE_SIDE_HYSTERESIS ? true
                 : underHiveExitY < ShooterConstants.HIVE_SIDE_SPLIT_Y - ShooterConstants.HIVE_SIDE_HYSTERESIS ? false
                 : ShooterCalc.hiveAimFar();
@@ -187,7 +175,6 @@ public final class Aiming {
         return exitShot[2];
     }
 
-    /** The shot for where the robot will be, and how fast, leadSec from now. Moves the drive model's prediction. */
     private double[] solveAhead(Pose currPose, Vector2D robotToGoal, double angularVelocity, double leadSec) {
         prediction.predictAhead(currPose, leadSec);
         return ShooterCalc.solve(currPose.heading(),

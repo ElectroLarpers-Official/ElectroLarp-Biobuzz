@@ -27,13 +27,13 @@ import java.util.concurrent.atomic.AtomicReference;
 @Configurable
 public class CameraView implements VisionProcessor, CameraStreamSource {
     public static int COLUMNS = 40;
-    public static int ROTATE = 90; // deg clockwise: 0, 90, 180, 270
-    public static double CHAR_ASPECT = 0.5; // width / height
+    public static int ROTATE = 90;
+    public static double CHAR_ASPECT = 0.5;
     public static long PERIOD_MS = 250;
-    public static double BOX_SCALE = 1.4; // x tag size
-    public static double BOX_LINE = 4; // px
-    public static double LABEL_SIZE = 27; // px
-    public static int STREAM_WIDTH = 640; // px
+    public static double BOX_SCALE = 1.4;
+    public static double BOX_LINE = 4;
+    public static double LABEL_SIZE = 27;
+    public static int STREAM_WIDTH = 640;
 
     private static final String SHADES = ".:-=+*%@";
 
@@ -148,7 +148,7 @@ public class CameraView implements VisionProcessor, CameraStreamSource {
     }
 
     public static class Box {
-        final double x, y, size; // px
+        final double x, y, size;
         final int color;
 
         public Box(double x, double y, double size, int color) {

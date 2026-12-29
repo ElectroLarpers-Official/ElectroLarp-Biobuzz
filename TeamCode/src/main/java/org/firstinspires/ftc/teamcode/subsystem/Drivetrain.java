@@ -96,7 +96,7 @@ public final class Drivetrain {
             Vector2D movementVector = smoothGamepadAngle(x, y, angleZero);
 
             if (Math.abs(y) > DZ) {
-                y = -0.5 * Math.tan(movementVector.y() * 1.12); // Remember, this is reversed!
+                y = -0.5 * Math.tan(movementVector.y() * 1.12);
             } else {
                 y = 0;
             }

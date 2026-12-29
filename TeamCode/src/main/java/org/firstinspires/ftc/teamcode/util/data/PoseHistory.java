@@ -4,7 +4,7 @@ import com.pedropathing.math.Pose;
 
 public class PoseHistory {
     private final Pose[] poses;
-    private final long[] times; // ns
+    private final long[] times;
     private int next = 0, size = 0;
 
     public PoseHistory(int capacity) {

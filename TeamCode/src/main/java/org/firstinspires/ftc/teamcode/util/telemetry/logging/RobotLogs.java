@@ -33,7 +33,6 @@ public final class RobotLogs {
         prediction.save();
     }
 
-    // TeleOp only (driver is null in auto). Uses the same filtered velocity and stick commands the aiming used.
     private void scorePrediction(long nowNanos, Robot robot, AimPrediction aim) {
         Pose pose = robot.follower.pose();
         Vector2D v = aim.velocity();

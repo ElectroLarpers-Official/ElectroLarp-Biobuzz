@@ -24,16 +24,16 @@ import java.util.concurrent.TimeUnit;
 
 @Configurable
 public final class Arducam implements TagProcessor.Listener {
-    public static double FORWARD = -6.45; // in, lens from robot center
-    public static double LEFT = -0.08; // in
-    public static double HEIGHT = 6.30; // in
-    public static double TILT = 44.63; // deg up, facing backward
-    public static double ROLL = 90; // deg clockwise to upright
-    public static double FOCAL = 666; // px
-    public static double BEND = 0; // 0 = fisheye, about 0.35 = straight lines
+    public static double FORWARD = -6.45;
+    public static double LEFT = -0.08;
+    public static double HEIGHT = 6.30;
+    public static double TILT = 44.63;
+    public static double ROLL = 90;
+    public static double FOCAL = 666;
+    public static double BEND = 0;
     public static int WIDTH = 1280, HEIGHT_PX = 800;
-    public static int EXPOSURE_MS = 0; // 0 = auto
-    public static int GAIN = 0; // 0 = leave as is
+    public static int EXPOSURE_MS = 0;
+    public static int GAIN = 0;
 
     public final HiveTipTracker tracker;
 

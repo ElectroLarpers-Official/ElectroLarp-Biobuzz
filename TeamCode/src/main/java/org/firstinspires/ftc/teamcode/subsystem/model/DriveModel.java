@@ -5,14 +5,9 @@ import com.bylazar.configurables.annotations.Configurable;
 @Configurable
 public final class DriveModel {
     public static double FORWARD_PUSH = 257;
-    // 2.49 since 2026-12-20 (was 2.35): full forward power now levels off at 90.8 in/s, the forward top speed
-    // Pedro's tuner measured (maxAchievableForwardVelocity in pedro/Constants.java). 2.35 levelled off at 96.2.
-    // The 29 Nov drive logs fit 2.49 better too: 2.35 ran 2 to 4 in/s fast over their full-power stretches.
     public static double FORWARD_DRAG = 2.49;
     public static double FORWARD_FRICTION = 31;
     public static double STRAFE_PUSH = 222;
-    // 2.71 since 2026-12-20 (was 3.27): full sideways power now levels off at 76.4 in/s, the strafe top speed
-    // Pedro's tuner measured (maxAchievableStrafeVelocity in pedro/Constants.java). 3.27 levelled off at 63.
     public static double STRAFE_DRAG = 2.71;
     public static double STRAFE_FRICTION = 15;
 
@@ -22,15 +17,7 @@ public final class DriveModel {
     public static double STRAFE_BRAKE_FRICTION = 25;
 
     public static double TURN_PUSH = 57;
-    // 6.13 since 2026-12-20 (was 7.3): full turn power now levels off at 9.30 rad/s = 533 deg/s, the robot's
-    // measured top turn rate. 7.3 levelled off at 447 deg/s.
     public static double TURN_DRAG = 6.13;
-    // How a turn dies away once the turn stick is let go, fitted to the 29 Nov drive logs on 2026-12-21.
-    // All sticks let go: about 40 % of the turn rate is left after 0.05 s, 15 % after 0.1 s and none after
-    // 0.15 s (10 cases, from 100 to 210 deg/s). Turn stick let go with a drive stick still held: about 40 %
-    // after 0.1 s (35 cases). TURN_DRAG alone, the model for both until then, leaves 54 % after 0.1 s, so the
-    // turret was led for a turn that had already stopped. Pedro's headingBrakeCoefficients say 24 % after 0.1 s.
-    // As before: TURN_BRAKE_DRAG = TURN_COAST_DRAG = TURN_DRAG and TURN_BRAKE_FRICTION = 0.
     public static double TURN_BRAKE_DRAG = 12;
     public static double TURN_BRAKE_FRICTION = 14;
     public static double TURN_COAST_DRAG = 9.2;

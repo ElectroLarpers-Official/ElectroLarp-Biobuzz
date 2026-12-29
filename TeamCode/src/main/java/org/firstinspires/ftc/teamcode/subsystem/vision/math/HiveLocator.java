@@ -24,36 +24,36 @@ import java.util.List;
 
 @Configurable
 public class HiveLocator {
-    public static double CORNER_NOISE = 0.8; // px
-    public static double OUTLIER = 3; // x corner noise
-    public static double HIDDEN = 3; // px, a corner this far off may be covered
+    public static double CORNER_NOISE = 0.8;
+    public static double OUTLIER = 3;
+    public static double HIDDEN = 3;
     public static double HIDDEN_COST = 18;
-    public static double POSE_SIGMA = 2.5; // in
-    public static double HEADING_SIGMA = 3; // deg
-    public static double FOCAL_SIGMA = 0.2; // fraction, before the lens is learned
+    public static double POSE_SIGMA = 2.5;
+    public static double HEADING_SIGMA = 3;
+    public static double FOCAL_SIGMA = 0.2;
     public static double BEND_SIGMA = 0.15;
-    public static double TILT_SIGMA = 2; // deg
-    public static double LENS_DRIFT = 0.2; // x the sigmas above, per frame once learned
-    public static double MIN_DRIFT = 0.03; // LENS_DRIFT shrinks to this as good frames add up
-    public static double MAX_ERROR = 3; // px rms
-    public static double MAX_ANGLE_SIGMA = 6; // deg
-    public static double MAX_ANGLE = 42; // deg
+    public static double TILT_SIGMA = 2;
+    public static double LENS_DRIFT = 0.2;
+    public static double MIN_DRIFT = 0.03;
+    public static double MAX_ERROR = 3;
+    public static double MAX_ANGLE_SIGMA = 6;
+    public static double MAX_ANGLE = 42;
     public static double AMBIGUOUS = 9;
     public static double MAX_PULL = 16;
-    public static double GOOD_ERROR = 1.3; // px rms
+    public static double GOOD_ERROR = 1.3;
     public static int FREE_HEADINGS = 8;
-    public static double SINGLE_SIGMA = 0.4; // x the pose sigmas, with one tag
-    public static double SINGLE_LENS = 0.02; // x the lens sigmas, with one tag
-    public static int LEARN_FRAMES = 10; // until the lens is trusted
-    public static int LOST_FRAMES = 6; // bad fits before searching again
-    public static int RELEARN_FRAMES = 25; // bad fits before the lens is dropped
+    public static double SINGLE_SIGMA = 0.4;
+    public static double SINGLE_LENS = 0.02;
+    public static int LEARN_FRAMES = 10;
+    public static int LOST_FRAMES = 6;
+    public static int RELEARN_FRAMES = 25;
 
     public static class Fit {
         public final double[] p;
-        public final double angle, angleSigma; // rad
-        public final double error; // px rms
+        public final double angle, angleSigma;
+        public final double error;
         public final double cost;
-        public final double pull; // part of cost from the prior
+        public final double pull;
         public final int tags;
 
         Fit(double[] p, double angleSigma, double error, double cost, double pull, int tags) {
@@ -81,7 +81,7 @@ public class HiveLocator {
     private Pose lastOdometry = null;
     private final double[] lens = new double[SIZE];
     private boolean rollKnown = false;
-    private boolean anchored = false; // last pose came from 2+ tags
+    private boolean anchored = false;
     private int goodFrames, badFrames;
     private double lastError = Double.NaN;
 

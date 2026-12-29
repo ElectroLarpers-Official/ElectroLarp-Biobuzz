@@ -105,7 +105,7 @@ public class TurretTrackingTest extends CommandOpMode {
     }
 
     private Pose goal(Alliance a, double robotY) {
-        Pose auto = ShooterCalc.goal(a, robotY); // always run so its top/bottom latch keeps up
+        Pose auto = ShooterCalc.goal(a, robotY);
         if (aim == Aim.AUTO) return auto;
         boolean red = a == Alliance.RED;
         if (aim == Aim.TOP) {

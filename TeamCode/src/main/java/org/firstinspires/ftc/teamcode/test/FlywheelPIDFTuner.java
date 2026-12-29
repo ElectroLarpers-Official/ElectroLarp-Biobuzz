@@ -39,7 +39,7 @@ public class FlywheelPIDFTuner extends CommandOpMode {
 
     Intake intake;
     Shooter shooter;
-    Hood hood;   // null if hoodServo isn't configured
+    Hood hood;
     List<LynxModule> hubs;
     GamepadEx gp1;
     TelemetryManager panels;
@@ -66,7 +66,7 @@ public class FlywheelPIDFTuner extends CommandOpMode {
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         if (hardwareMap.tryGet(Servo.class, HardwareNames.HOOD) != null) hood = new Hood(hardwareMap);
-        ShooterCalc.resetProjectionFilter();   // also decodes the shot-map table
+        ShooterCalc.resetProjectionFilter();
 
         schedule(infinite(this::runShooter));
     }
@@ -140,7 +140,7 @@ public class FlywheelPIDFTuner extends CommandOpMode {
             panels.addData("Range to window (in)", ShooterCalc.lastRange);
             panels.addData("Hood servo pos", hood != null ? String.format("%.3f", hood.position()) : "no servo");
         }
-        panels.update(telemetry); // pushes to Panels and the Driver Station
+        panels.update(telemetry);
     }
 
     private void solveForPose() {
@@ -149,13 +149,13 @@ public class FlywheelPIDFTuner extends CommandOpMode {
         Pose turretPose = Turret.getTurretPose(robotPose);
         Pose goal = ShooterCalc.goal(alliance, robotPose.y());
         Vector2D turretToGoal = Turret.getTurretToGoalVector(turretPose, goal);
-        if (ShooterConstants.underHive(robotPose.x(), robotPose.y())) {   // same hold as TeleOp
+        if (ShooterConstants.underHive(robotPose.x(), robotPose.y())) {
             TARGET_RPM = ShooterConstants.UNDER_HIVE_RPM;
             if (hood != null && AUTO_HOOD) hood.setLaunchAngle(ShooterConstants.UNDER_HIVE_LAUNCH_DEG);
             return;
         }
         double[] result = ShooterCalc.solve(robotPose.heading(), turretToGoal, Vector2D.zero(), 0.0);
-        TARGET_RPM = ShooterCalc.requiredRPM;   // motor RPM (20T motor -> 40T flywheel)
+        TARGET_RPM = ShooterCalc.requiredRPM;
         if (hood != null && AUTO_HOOD && !Double.isNaN(result[1])) hood.setPosition(result[1]);
     }
 }

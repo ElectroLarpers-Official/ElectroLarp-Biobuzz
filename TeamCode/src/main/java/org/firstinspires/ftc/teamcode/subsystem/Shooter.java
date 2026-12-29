@@ -22,7 +22,6 @@ public final class Shooter {
     public static double TICKS_PER_REV = 28;
 
     public static double kP = 0.001;
-    // TeleOp: while the trigger is held and the shot check has not let the feeder start yet. Same as kP = off.
     public static double kP_TRIGGER = 0.002;
     public static double kP_FEEDING = 0.005;
     public static double kI = 0;
@@ -43,7 +42,7 @@ public final class Shooter {
     public static double SPINUP_DONE_FRACTION = 0.9;
 
     public static double MANUAL_RPM = 6000;
-    public static double FIXED_SHOT_RPM = 6000;
+    public static double FIXED_SHOT_RPM = 3100;
 
     public enum Mode { OFF, PIDF }
     public enum Shot { SOLVER, MANUAL, FIXED_SHOT, UNDER_HIVE }

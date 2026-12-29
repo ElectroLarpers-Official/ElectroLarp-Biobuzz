@@ -11,21 +11,21 @@ public final class Hive {
         public Cell other() { return this == AUDIENCE ? FAR : AUDIENCE; }
     }
 
-    public static final double REST = Math.toRadians(30); // + = audience CELL up
-    public static final double RED_X = 59.26, BLUE_X = 84.76, CENTER_Y = 72; // in
-    public static final double PIVOT_Z = 43.95; // in
-    public static final double ARM = 14.02; // in, pivot to tag row
-    public static final double DROP = 1.5; // in, pivot to tag face
-    public static final double HALF_TAG = 1.625; // in
+    public static final double REST = Math.toRadians(30);
+    public static final double RED_X = 59.26, BLUE_X = 84.76, CENTER_Y = 72;
+    public static final double PIVOT_Z = 43.95;
+    public static final double ARM = 14.02;
+    public static final double DROP = 1.5;
+    public static final double HALF_TAG = 1.625;
     public static final int TAGS = 4;
-    private static final double[] SPACING = {-6.5, -2.75, 2.75, 6.5}; // in
+    private static final double[] SPACING = {-6.5, -2.75, 2.75, 6.5};
 
-    private static final double WHITE = 0.35; // in, border the decoder needs
-    private static final double RIB_HEIGHT = 1.47; // in, above the tag face
-    private static final double INNER_RIB = 11.44, OUTER_RIB = 19.45; // in from pivot
+    private static final double WHITE = 0.35;
+    private static final double RIB_HEIGHT = 1.47;
+    private static final double INNER_RIB = 11.44, OUTER_RIB = 19.45;
 
-    public static final double[] RIBS = {9.44, 11.44, 19.45, 21.46}; // in from pivot, both faces of each rib
-    public static final double[][] RIB_SHAPE = { // in: across, below the pivot
+    public static final double[] RIBS = {9.44, 11.44, 19.45, 21.46};
+    public static final double[][] RIB_SHAPE = {
             {-10.5, 0.47}, {-9.47, 1.8}, {0, 2.97}, {9.47, 1.8}, {10.5, 0.47}, {10.3, -6.55}, {0, -13.07}, {-10.3, -6.55}};
 
     public static int firstId(Alliance alliance, Cell cell) {

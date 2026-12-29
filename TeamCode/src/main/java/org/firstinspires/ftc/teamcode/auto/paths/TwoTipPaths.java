@@ -74,38 +74,6 @@ public final class TwoTipPaths {
         return curve(p.flowerShot, p.parkCP, p.point4).constant(p.parkCP.heading());
     }
 
-    /*public static Path posecallbacktest(Alliance a, Command onReach) {
-        Poses waypoints = new Poses(a);
-        return withCallbacks(
-                line(waypoints.start, waypoints.poseCallbackTestEnd).constant(waypoints.poseCallbackTestEnd),
-                poseCallback(waypoints.poseCallbackTestTrigger, onReach, 2)
-        );
-    }*/
-    /*public static Path posecallbacktest2(Alliance a, Command onReach) {
-        Poses waypoints = new Poses(a);
-        return withCallbacks(
-                follower().pathBuilder().piecewiseCustom(waypoints.start)
-
-                        .curveTo(waypoints.path1, waypoints.path1Control1, waypoints.path1Control2, waypoints.path1Control3)
-                        .heading(Interpolator.piecewise()
-                                .until(0.6096, Interpolator.tangent)
-                                .until(1, Interpolator.constant(waypoints.path1End.heading())))
-
-                        .lineTo(waypoints.point2)
-                        .heading(Interpolator.piecewise()
-                                .until(0.3865, Interpolator.linear(waypoints.point2Start.heading(),
-                                        waypoints.point2Mid.heading()))
-                                .until(1, Interpolator.constant(waypoints.point2.heading())))
-
-                        .lineTo(waypoints.point3)
-                        .constant(waypoints.point3.heading())
-
-                        .done()
-                        .toPath(),
-                poseCallback(waypoints.poseCallbackTestTrigger, onReach, 2)
-        );
-    }*/
-
     private static final class Poses {
         final Pose start;
         final Pose preloadEnd;

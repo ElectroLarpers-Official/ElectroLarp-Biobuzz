@@ -27,16 +27,11 @@ public final class DriveLogger {
             "rpmTarget", "rpmActual", "shooterPower", "shooting",
             "turretCmdDeg", "range", "virtualRange", "flightTime",
             "aimVx", "aimVy", "gateSpeed", "aimErrDeg", "feedWanted", "rpmCapped", "steadySec",
-            // 1 = latch commanded open; 1 = not responding (wall / pin)
             "latchOpen", "notResponding", "braking",
             "fieldCentric",
             "turretFbV",
-            // turretModelDeg: where TurretModel says the real turret is
             "turretModelDeg", "turretGateDeg", "turretLeadSec",
             "preAimSec",
-            // PredictionScore: the prediction that came due this loop, scored against what the robot then did (NaN
-            // when none came due). predState: 0 still, 1 cruise, 2 speed change, 3 brake, 4 reverse, 5 curve, 6 spin,
-            // 7 pushed, 8 stick change. "cv" = the same score for a plain constant-velocity guess (no stick model).
             "predHorizonSec", "predState", "predMissIn", "cvMissIn", "predPosErrIn", "cvPosErrIn",
             "predVelErrInS", "cvVelErrInS", "predHeadErrDeg", "cvHeadErrDeg"
     };
@@ -54,7 +49,7 @@ public final class DriveLogger {
     private static final int MAX_ROWS = 30000;
 
     private final double[] scratch = new double[COLS];
-    private double[] rows;   // made the first time DRIVE_LOG is on
+    private double[] rows;
     private int rowCount = 0;
 
     public double[] row() { return scratch; }

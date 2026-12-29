@@ -61,7 +61,7 @@ public class    ShotPointTuner extends CommandOpMode {
         gp1.right_trigger_button(FloatSupplier::isPress);
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
         alliance = RED_ALLIANCE ? Alliance.RED : Alliance.BLUE;
-        robot = new Robot(hardwareMap, alliance);   // also loads the tuned points
+        robot = new Robot(hardwareMap, alliance);
         robot.follower.setPose(new Pose(Tele.START_X, Tele.START_Y, Math.toRadians(Tele.START_HEADING_DEG)));
         robot.follower.update();
         robot.startTeleOpDrive();
@@ -199,7 +199,7 @@ public class    ShotPointTuner extends CommandOpMode {
             TunedShotTable.Point p = TunedShotTable.save(cell, releasePoint.x(), releasePoint.y(), tuneRpm,
                     robot.hood.position(), flightSec);
             message = "Saved " + p.javaLine();
-            follow = true;   // the prediction now includes this point
+            follow = true;
         } catch (IOException e) {
             message = "Couldn't save: " + e.getMessage();
         }

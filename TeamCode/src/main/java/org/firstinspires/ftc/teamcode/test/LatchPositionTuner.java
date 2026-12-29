@@ -24,7 +24,7 @@ public class LatchPositionTuner extends CommandOpMode {
     private GamepadEx gp1;
     private TelemetryManager panels;
 
-    private double commanded = Double.NaN; // NaN = never commanded
+    private double commanded = Double.NaN;
     private String lastAction = "none";
 
     @Override
@@ -85,7 +85,7 @@ public class LatchPositionTuner extends CommandOpMode {
         }
         if (asOpen) Latch.OPEN_POS = commanded;
         else Latch.CLOSED_POS = commanded;
-        PanelsConfigurables.refreshClass(Latch.class); // show the new value in Panels' Latch group
+        PanelsConfigurables.refreshClass(Latch.class);
         lastAction = String.format("saved %.4f as %s", commanded, asOpen ? "OPEN_POS" : "CLOSED_POS");
     }
 
@@ -103,6 +103,6 @@ public class LatchPositionTuner extends CommandOpMode {
         panels.addData("Latch.CLOSED_POS", String.format("%.4f", Latch.CLOSED_POS));
         panels.addData("Live follow", LIVE_FOLLOW);
         panels.addData("Last action", lastAction);
-        panels.update(telemetry); // Driver Station + Panels
+        panels.update(telemetry);
     }
 }

@@ -5,7 +5,7 @@ import com.bylazar.configurables.annotations.Configurable;
 @Configurable
 public class LeastSquares {
     public interface Model {
-        double errors(double[] p, double[] out); // returns the cost
+        double errors(double[] p, double[] out);
     }
 
     public static int MAX_STEPS = 30;

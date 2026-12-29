@@ -12,7 +12,6 @@ import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.PinpointConfig;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -71,18 +70,12 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(143.00122616090636);
             }
     );
-    public static boolean drivetrainConnected = false;
 
     public static PulseFollower create(HardwareMap h) {
-        drivetrainConnected = h.tryGet(DcMotorEx.class, HardwareNames.FRONT_LEFT) != null
-                                && h.tryGet(DcMotorEx.class, HardwareNames.FRONT_RIGHT) != null
-                               && h.tryGet(DcMotorEx.class, HardwareNames.BACK_LEFT) != null
-                               && h.tryGet(DcMotorEx.class, HardwareNames.BACK_RIGHT) != null;
         Drivetrain drivetrain = new Mecanum(h, drivetrainConfig);
         Foresight foresight = new Foresight(foresightConfig);
         return new PulseFollower(
                 new GuardedLocalizer(new PinpointLocalizer(h, localizerConfig)),
-                //new Mecanum(h, drivetrainConfig),
                 drivetrain,
                 foresight,
                 foresightConfig);

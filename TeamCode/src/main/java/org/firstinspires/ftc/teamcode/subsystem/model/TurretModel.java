@@ -16,7 +16,7 @@ public final class TurretModel {
     }
 
     public void update(double dtSec, double sentDeg, double delaySec, double freqHz, double damping) {
-        if (Double.isNaN(angle) || !(dtSec > 0) || dtSec > 0.5) { // first call, or a gap too long to follow
+        if (Double.isNaN(angle) || !(dtSec > 0) || dtSec > 0.5) {
             timeSec += dtSec > 0 ? dtSec : 0;
             sent.add(timeSec, sentDeg);
             angle = sentDeg;

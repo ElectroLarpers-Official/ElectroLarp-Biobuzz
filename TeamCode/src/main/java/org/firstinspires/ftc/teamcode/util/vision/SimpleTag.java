@@ -2,8 +2,8 @@ package org.firstinspires.ftc.teamcode.util.vision;
 
 public class SimpleTag {
     public final int id;
-    public final double[] corners; // px: x0, y0 ... x3, y3
-    public final double x, y, side; // px
+    public final double[] corners;
+    public final double x, y, side;
 
     public SimpleTag(int id, double[] corners) {
         this.id = id;

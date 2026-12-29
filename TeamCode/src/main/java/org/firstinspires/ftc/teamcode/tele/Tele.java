@@ -4,7 +4,6 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystem.aim.Aiming;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
@@ -18,13 +17,11 @@ import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 public class Tele extends CommandOpMode {
     public static double START_X = 72, START_Y = 72, START_HEADING_DEG = 0;
     public static boolean USE_SAVED_POSE = true;
-    // After an auto, TeleOp keeps the pose the Pinpoint already has (it tracks on between the two OpModes), unless
-    // that is more than this from where the auto ended, inches: then the auto's saved end pose is used.
     public static double SAVED_POSE_MAX_JUMP_IN = 24;
     public static double RPM_TRIM_STEP = 25, HOOD_TRIM_STEP = 0.005, TURRET_TRIM_STEP_DEG = 1;
     public static double TURRET_TRIM_BIG_STEP_DEG = 3;
     public static double TELEMETRY_PERIOD_MS = 100;
-    public static double POSE_RESET_HOLD_S = 0.5;   // driver 1 X has to be held this long to reset the whole pose
+    public static double POSE_RESET_HOLD_S = 0.5;
 
     private final Alliance a;
     private Robot robot;
@@ -41,7 +38,6 @@ public class Tele extends CommandOpMode {
 
     @Override
     public void initialize() {
-       // setTurretOffset(turretOffset()-3);
         robot = new Robot(hardwareMap, a);
         Pose live = robot.follower.pose();
         Pose saved = usingSavedPose() ? OpModeStorage.endPose : null;
@@ -104,8 +100,8 @@ public class Tele extends CommandOpMode {
     }
 
     private void driver1() {
-        poseResetButton(gp1.x.isTrue());   // X held: full pose reset to the corner
-        if (robot.headingResetButton(gp1.y.isTrue())) gamepad1.rumble(200);   // Y held: heading reset
+        poseResetButton(gp1.x.isTrue());
+        if (robot.headingResetButton(gp1.y.isTrue())) gamepad1.rumble(200);
 
         if (gp1.left_trigger_button.isRisingEdge()) robot.intake.on();
         if (gp1.left_trigger_button.isFallingEdge()) robot.intake.off();
@@ -117,7 +113,7 @@ public class Tele extends CommandOpMode {
 
         if (gp1.dpad_down.isRisingEdge()) robot.flower.toggle();
 
-        if (gp1.a.isRisingEdge()) robot.manualLatch(!robot.latch.isOpen());   // A: latch open / closed toggle
+        if (gp1.a.isRisingEdge()) robot.manualLatch(!robot.latch.isOpen());
     }
 
     private void poseResetButton(boolean pressed) {
@@ -137,8 +133,8 @@ public class Tele extends CommandOpMode {
     private void driver2(double dt) {
         if (gp2.dpad_up.isRisingEdge()) Aiming.LIVE_RPM_TRIM += RPM_TRIM_STEP;
         if (gp2.dpad_down.isRisingEdge()) Aiming.LIVE_RPM_TRIM -= RPM_TRIM_STEP;
-        if (gp2.dpad_right.isRisingEdge()) Aiming.LIVE_HOOD_TRIM += HOOD_TRIM_STEP;   // steeper
-        if (gp2.dpad_left.isRisingEdge()) Aiming.LIVE_HOOD_TRIM -= HOOD_TRIM_STEP;    // flatter
+        if (gp2.dpad_right.isRisingEdge()) Aiming.LIVE_HOOD_TRIM += HOOD_TRIM_STEP;
+        if (gp2.dpad_left.isRisingEdge()) Aiming.LIVE_HOOD_TRIM -= HOOD_TRIM_STEP;
         if (gp2.left_trigger_button.isRisingEdge()) setTurretOffset(turretOffset() + TURRET_TRIM_STEP_DEG);
         if (gp2.right_trigger_button.isRisingEdge()) setTurretOffset(turretOffset() - TURRET_TRIM_STEP_DEG);
         if (gp2.left_bumper.isRisingEdge()) setTurretOffset(turretOffset() + TURRET_TRIM_BIG_STEP_DEG);
@@ -146,10 +142,10 @@ public class Tele extends CommandOpMode {
         if (gp2.back.isRisingEdge()) {
             Aiming.LIVE_RPM_TRIM = 0;
             Aiming.LIVE_HOOD_TRIM = 0;
-            setTurretOffset(0);
+            setTurretOffset(a == Alliance.RED ? TurretCalc.DEFAULT_TURRET_OFFSET : TurretCalc.DEFAULT_TURRET_OFFSET_2);
             gamepad2.rumble(200);
         }
-        if (gp2.left_stick_button.isRisingEdge()) {   // LEFT STICK CLICK: turret forward <-> tracking
+        if (gp2.left_stick_button.isRisingEdge()) {
             robot.aiming.setTurretForward(!robot.aiming.isTurretForward());
             gamepad2.rumble(robot.aiming.isTurretForward() ? 500 : 200);
         }
@@ -170,7 +166,6 @@ public class Tele extends CommandOpMode {
 
     private String notConnected() {
         StringBuilder s = new StringBuilder();
-        if (!Constants.drivetrainConnected) s.append("drive motors ");
         for (String name : robot.turret.missing()) s.append(name).append(' ');
         if (!robot.latch.isConnected()) s.append("latch ");
         if (!robot.flower.isConnected()) s.append("flower ");

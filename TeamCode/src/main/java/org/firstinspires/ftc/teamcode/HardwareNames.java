@@ -6,7 +6,6 @@ import com.bylazar.configurables.annotations.Configurable;
 public final class HardwareNames {
     private HardwareNames() {}
 
-    // Drivetrain (Expansion Hub)
     public static String FRONT_LEFT = "frontLeft";
     public static String FRONT_RIGHT = "frontRight";
     public static String BACK_LEFT = "backLeft";
@@ -15,13 +14,11 @@ public final class HardwareNames {
     public static String PINPOINT = "pinpoint";
     public static String IMU = "imu";
 
-    // Motors (Control Hub)
     public static String INTAKE = "intake";
     public static String TRANSFER = "transfer";
-    public static String SHOOTER = "shooter";    // flywheel motor with the encoder
+    public static String SHOOTER = "shooter";
     public static String SHOOTER_2 = "shooter2";
 
-    // Servos (Control Hub)
     public static String HOOD = "hoodServo";
     public static String LATCH = "stopperServo";
 

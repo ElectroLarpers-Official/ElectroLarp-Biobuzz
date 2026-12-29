@@ -14,37 +14,15 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * Scores the drive prediction against what the robot then did, TeleOp only. It only reads: nothing here changes
- * how the robot aims or shoots.
- *
- * Every loop it asks its own copy of the DriveModel (same numbers, same stick commands, same velocity the aiming
- * uses) where the robot will be one horizon ahead, and keeps that. When the horizon has passed it compares the
- * prediction with the pose and velocity actually measured then (interpolated between loops), and files the error
- * under what the robot was doing when the prediction was made.
- *
- * "miss" is how far the ball would land from where it was aimed because of the prediction error alone:
- * position error + velocity error x flight time, in inches. "cv" is the same score for a plain constant-velocity
- * guess (no stick model), so the two side by side show what the stick model is buying.
- *
- * A prediction is filed under "stick change" instead when the driver moved the sticks before it came due: no model
- * can know that in advance, so that row shows what the delay itself costs, and the other rows show the model.
- *
- * The plain model prediction is scored. While pre-aiming, AimPrediction uses a longer, brake-aware look-ahead
- * built on the same model; that variant is not scored separately.
- */
 @Configurable
 public final class PredictionScore {
     public static boolean SCORE = true;
-    /** Seconds ahead to score. 0 = the turret lead the robot is using right now (TurretCalc.leadSec()). */
     public static double HORIZON_SEC = 0.0;
-    /** Show one line per motion state on the Driver Station instead of the one-line summary. */
     public static boolean DS_TABLE = false;
     public static double STILL_BELOW_IN_S = 3.0;
     public static double MOVING_ABOVE_IN_S = 8.0;
     public static double CURVE_ABOVE_IN_S = 15.0;
     public static double TURNING_ABOVE_DEG_S = 40.0;
-    /** Stick movement (0 to 1 scale) between making a prediction and it coming due that counts as a change. */
     public static double STICK_CHANGE_ABOVE = 0.2;
 
     public static final int STILL = 0, CRUISE = 1, SPEED_CHANGE = 2, BRAKE = 3, REVERSE = 4, CURVE = 5, SPIN = 6,
@@ -54,9 +32,9 @@ public final class PredictionScore {
             "still", "cruise", "speed change", "brake", "reverse", "curve", "spin", "pushed", "stick change"};
 
     private static final int SIZE = 256;
-    private static final double MAX_HORIZON_SEC = 0.5;   // DriveModel will not look further ahead than this
-    private static final double MAX_GAP_SEC = 0.1;       // a loop longer than this: don't score across it
-    private static final double JUMP_IN_S = 250.0;       // faster than the robot can move = the pose was reset
+    private static final double MAX_HORIZON_SEC = 0.5;
+    private static final double MAX_GAP_SEC = 0.1;
+    private static final double JUMP_IN_S = 250.0;
     private static final double JUMP_RAD_S = 25.0;
     private static final double TEXT_EVERY_SEC = 0.5;
     private static final int MIN_FOR_WORST = 50;
@@ -80,7 +58,6 @@ public final class PredictionScore {
     private boolean havePrev = false;
     private double prevSec, prevX, prevY, prevHead, prevVx, prevVy;
 
-    // The newest prediction that came due this loop (NaN when none did), and the last one that ever did.
     private boolean fresh = false;
     private double lastHorizon = Double.NaN, lastMiss = Double.NaN, lastCvMiss = Double.NaN, lastPos = Double.NaN,
             lastCvPos = Double.NaN, lastVel = Double.NaN, lastCvVel = Double.NaN, lastHead = Double.NaN,
@@ -91,7 +68,6 @@ public final class PredictionScore {
     private final String[] table = new String[STATES];
     private double textAtSec = Double.NEGATIVE_INFINITY;
 
-    /** Positions in Pedro inches, heading in radians, velocities in in/s and rad/s, commands as DriveModel takes them. */
     public void update(double nowSec, double x, double y, double heading, double vx, double vy, double omega,
                        double cmdForward, double cmdLeft, double cmdTurn, boolean fieldCentric, double flightSec) {
         fresh = false;
@@ -103,11 +79,9 @@ public final class PredictionScore {
         double dt = havePrev ? nowSec - prevSec : 0.0;
         if (havePrev && (!(dt > 0.0) || dt > MAX_GAP_SEC || Math.hypot(x - prevX, y - prevY) > JUMP_IN_S * dt
                 || Math.abs(wrap(heading - prevHead)) > JUMP_RAD_S * dt)) {
-            forget();   // pose reset or a stalled loop: predictions made before it can't be scored
+            forget();
             dt = 0.0;
         }
-        // The stick command as the model holds it: field frame when driving field-centric, so a steady stick
-        // reads as steady while the robot turns.
         double a = cmdForward, b = cmdLeft;
         if (fieldCentric) {
             a = cmdForward * Math.cos(heading) - cmdLeft * Math.sin(heading);
@@ -246,9 +220,6 @@ public final class PredictionScore {
 
     private static double rms(double sumSq, double n) { return n > 0.0 ? Math.sqrt(sumSq / n) : Double.NaN; }
 
-    // ----- what the log and telemetry read -----
-
-    /** True when a prediction came due this loop; the "this loop" numbers below are NaN otherwise. */
     public boolean fresh() { return fresh; }
     public double horizonThisLoop() { return fresh ? lastHorizon : Double.NaN; }
     public double stateThisLoop() { return fresh ? lastState : Double.NaN; }
@@ -261,7 +232,6 @@ public final class PredictionScore {
     public double headErrThisLoop() { return fresh ? lastHead : Double.NaN; }
     public double cvHeadErrThisLoop() { return fresh ? lastCvHead : Double.NaN; }
 
-    /** The last scored values, held between loops (0 before the first one): for graphs. */
     public double lastMiss() { return bad(lastMiss) ? 0.0 : lastMiss; }
     public double lastCvMiss() { return bad(lastCvMiss) ? 0.0 : lastCvMiss; }
     public double lastHeadErr() { return bad(lastHead) ? 0.0 : lastHead; }
@@ -276,10 +246,8 @@ public final class PredictionScore {
         return (long) n;
     }
 
-    /** One line for the Driver Station. Rebuilt twice a second, not every loop. */
     public String summary() { return summary; }
 
-    /** One line per motion state that has data (null entries have none). Rebuilt twice a second. */
     public String[] table() { return table; }
 
     private void refreshText() {
@@ -318,9 +286,6 @@ public final class PredictionScore {
                         rms(sc[MISS_SQ], sc[N_MISS])));
     }
 
-    // ----- file -----
-
-    /** Writes the table to FIRST/predictionScore_<time>.csv on a background thread and starts a new count. */
     public File save() {
         if (samples() == 0) return null;
         final double[][] data = new double[STATES][];
