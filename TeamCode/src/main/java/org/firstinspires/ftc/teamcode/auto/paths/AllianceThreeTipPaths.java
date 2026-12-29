@@ -55,32 +55,32 @@ public final class AllianceThreeTipPaths {
         return curve(p.shootPartnerPollenEnd, p.intakeTopFlowerCP, p.intakeTopFlowerEnd).constant(p.intakeTopFlowerEnd);
     }
 
-    public static Path approachLeftFlower(Alliance a) {
+    public static Path approachLowerFlower(Alliance a) {
         Poses p = new Poses(a);
-        return curve(p.intakeTopFlowerEnd, p.approachLeftFlowerCP1, p.approachLeftFlowerCP2,
-                p.approachLeftFlowerCP3, p.approachLeftFlowerCP4, p.approachLeftFlowerEnd)
+        return curve(p.intakeTopFlowerEnd, p.approachLowerFlowerCP1, p.approachLowerFlowerCP2,
+                p.approachLowerFlowerCP3, p.approachLowerFlowerCP4, p.approachLowerFlowerEnd)
                 .heading(Interpolator.piecewise()
                         .until(0.84, Interpolator.constant(p.intakeTopFlowerEnd))
-                        .until(1, Interpolator.linear(p.intakeTopFlowerEnd, p.approachLeftFlowerEnd)));
+                        .until(1, Interpolator.linear(p.intakeTopFlowerEnd, p.approachLowerFlowerEnd)));
     }
 
-    public static Path intakeLeftFlower(Alliance a) {
+    public static Path intakeLowerFlower(Alliance a) {
         Poses p = new Poses(a);
-        return line(p.approachLeftFlowerEnd, p.intakeLeftFlowerEnd).constant(p.intakeLeftFlowerEnd);
+        return line(p.approachLowerFlowerEnd, p.intakeLowerFlowerEnd).constant(p.intakeLowerFlowerEnd);
     }
 
-    public static Path shootLeftFlower(Alliance a) {
+    public static Path shootLowerFlower(Alliance a) {
         Poses p = new Poses(a);
-        return curve(p.intakeLeftFlowerEnd, p.shootLeftFlowerCP, p.shootLeftFlowerEnd)
+        return curve(p.intakeLowerFlowerEnd, p.shootLowerFlowerCP, p.shootLowerFlowerEnd)
                 .heading(Interpolator.piecewise()
-                        .until(0.2, Interpolator.constant(p.intakeLeftFlowerEnd))
-                        .until(0.9, Interpolator.linear(p.intakeLeftFlowerEnd, p.shootLeftFlowerEnd))
-                        .until(1, Interpolator.constant(p.shootLeftFlowerEnd)));
+                        .until(0.2, Interpolator.constant(p.intakeLowerFlowerEnd))
+                        .until(0.9, Interpolator.linear(p.intakeLowerFlowerEnd, p.shootLowerFlowerEnd))
+                        .until(1, Interpolator.constant(p.shootLowerFlowerEnd)));
     }
 
     public static Path intakeGarden(Alliance a) {
         Poses p = new Poses(a);
-        return curve(p.shootLeftFlowerEnd, p.intakeGardenCP, p.intakeGardenEnd).constant(p.intakeGardenEnd);
+        return curve(p.shootLowerFlowerEnd, p.intakeGardenCP, p.intakeGardenEnd).constant(p.intakeGardenEnd);
     }
 
     public static Path shootGarden(Alliance a) {
@@ -112,14 +112,14 @@ public final class AllianceThreeTipPaths {
         final Pose shootPartnerPollenEnd;
         final Pose intakeTopFlowerCP;
         final Pose intakeTopFlowerEnd;
-        final Pose approachLeftFlowerCP1;
-        final Pose approachLeftFlowerCP2;
-        final Pose approachLeftFlowerCP3;
-        final Pose approachLeftFlowerCP4;
-        final Pose approachLeftFlowerEnd;
-        final Pose intakeLeftFlowerEnd;
-        final Pose shootLeftFlowerCP;
-        final Pose shootLeftFlowerEnd;
+        final Pose approachLowerFlowerCP1;
+        final Pose approachLowerFlowerCP2;
+        final Pose approachLowerFlowerCP3;
+        final Pose approachLowerFlowerCP4;
+        final Pose approachLowerFlowerEnd;
+        final Pose intakeLowerFlowerEnd;
+        final Pose shootLowerFlowerCP;
+        final Pose shootLowerFlowerEnd;
         final Pose intakeGardenCP;
         final Pose intakeGardenEnd;
         final Pose shootGardenCP;
@@ -146,14 +146,14 @@ public final class AllianceThreeTipPaths {
             intakeTopFlowerCP = f.of(46.5, 119, 0);
             intakeTopFlowerEnd = f.of(46.5, 125.5, 90);
 
-            approachLeftFlowerCP1 = f.of(35.4, 99.3, 0);
-            approachLeftFlowerCP2 = f.of(21.1, 110.7, 0);
-            approachLeftFlowerCP3 = f.of(41.8, 59.8, 0);
-            approachLeftFlowerCP4 = f.of(25.3, 49.5, 0);
-            approachLeftFlowerEnd = f.of(27, 48, 180);
-            intakeLeftFlowerEnd = f.of(14.5, 48, 180);
-            shootLeftFlowerCP = f.of(28, 48, 0);
-            shootLeftFlowerEnd = f.of(16, 28, 270);
+            approachLowerFlowerCP1 = f.of(35.4, 99.3, 0);
+            approachLowerFlowerCP2 = f.of(21.1, 110.7, 0);
+            approachLowerFlowerCP3 = f.of(41.8, 59.8, 0);
+            approachLowerFlowerCP4 = f.of(25.3, 49.5, 0);
+            approachLowerFlowerEnd = f.of(27, 48, 180);
+            intakeLowerFlowerEnd = f.of(14.5, 48, 180);
+            shootLowerFlowerCP = f.of(28, 48, 0);
+            shootLowerFlowerEnd = f.of(16, 28, 270);
 
             intakeGardenCP = f.of(6.5, 22, 0);
             intakeGardenEnd = f.of(6.5, 10, 270);
