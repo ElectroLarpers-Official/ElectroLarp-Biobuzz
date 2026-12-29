@@ -110,7 +110,7 @@ public class AllianceThreeTip extends CommandOpMode {
 
     private Command scorePreload() {
         return sequential(
-                drive(AllianceThreeTipPaths.leaveAndSpinUp(a), true),
+                drive(AllianceThreeTipPaths.shootPreload(a), true),
                 shootCycle(SPINUP_TIMEOUT_MS),
                 startTipClock()
         );
@@ -120,12 +120,12 @@ public class AllianceThreeTip extends CommandOpMode {
         return sequential(
                 instant(robot.aiming::stopTurretTracking),
                 intakeOn(),
-                drive(AllianceThreeTipPaths.underPartner(a), false),
-                drive(AllianceThreeTipPaths.collectPartner(a), false, PARTNER_INTAKE_POWER, PARTNER_INTAKE_TIMEOUT_MS),
+                drive(AllianceThreeTipPaths.approachPartnerPollen(a), false),
+                drive(AllianceThreeTipPaths.intakePartnerPollen(a), false, PARTNER_INTAKE_POWER, PARTNER_INTAKE_TIMEOUT_MS),
                 instant(robot.aiming::startTurretTracking),
                 waitMs(FLOOR_INTAKE_MS),
-                drive(AllianceThreeTipPaths.backOffPartner(a), false, 1, INTAKE_TIMEOUT_MS),
-                drive(AllianceThreeTipPaths.toFarShot(a), true),
+                drive(AllianceThreeTipPaths.backUpFromPartner(a), false, 1, INTAKE_TIMEOUT_MS),
+                drive(AllianceThreeTipPaths.shootPartnerPollen(a), true),
                 flower(true),
                 waitForTip(),
                 shootCycle(READY_TIMEOUT_MS)
@@ -135,7 +135,7 @@ public class AllianceThreeTip extends CommandOpMode {
     private Command topFlowerCycle() {
         return sequential(
                 intakeOn(),
-                drive(AllianceThreeTipPaths.intoTopFlower(a), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
+                drive(AllianceThreeTipPaths.intakeTopFlower(a), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
                 waitMs(FLOWER_INTAKE_MS),
                 shootCycle(READY_TIMEOUT_MS),
                 startTipClock()
@@ -148,14 +148,14 @@ public class AllianceThreeTip extends CommandOpMode {
                 flower(false),
                 intakeOn(),
                 parallel(
-                        drive(AllianceThreeTipPaths.toLeftFlower(a), false),
+                        drive(AllianceThreeTipPaths.approachLeftFlower(a), false),
                         sequential(waitMs(ARM_DOWN_DELAY_MS), flower(true))
                 ),
-                drive(AllianceThreeTipPaths.intoLeftFlower(a), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
+                drive(AllianceThreeTipPaths.intakeLeftFlower(a), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
                 instant(robot.aiming::startTurretTracking),
                 waitMs(FLOWER_INTAKE_MS),
                 flower(false),
-                drive(AllianceThreeTipPaths.toNearShot(a), true),
+                drive(AllianceThreeTipPaths.shootLeftFlower(a), true),
                 waitForTip(),
                 shootCycle(READY_TIMEOUT_MS)
         );
@@ -164,9 +164,9 @@ public class AllianceThreeTip extends CommandOpMode {
     private Command gardenCycle() {
         return sequential(
                 intakeOn(),
-                drive(AllianceThreeTipPaths.intoGarden(a), true, GARDEN_POWER, INTAKE_TIMEOUT_MS),
+                drive(AllianceThreeTipPaths.intakeGarden(a), true, GARDEN_POWER, INTAKE_TIMEOUT_MS),
                 waitMs(FLOOR_INTAKE_MS),
-                drive(AllianceThreeTipPaths.toLastShot(a), true),
+                drive(AllianceThreeTipPaths.shootGarden(a), true),
                 shootCycle(READY_TIMEOUT_MS)
         );
     }
@@ -174,7 +174,7 @@ public class AllianceThreeTip extends CommandOpMode {
     private Command pushPartnerAndPark() {
         return sequential(
                 instant(robot.aiming::stopTurretTracking),
-                drive(AllianceThreeTipPaths.toPartner(a), false),
+                drive(AllianceThreeTipPaths.approachPartner(a), false),
                 drive(AllianceThreeTipPaths.pushPartner(a), true, 1, PUSH_TIMEOUT_MS)
         );
     }
