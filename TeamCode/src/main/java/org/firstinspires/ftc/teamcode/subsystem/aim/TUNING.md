@@ -14,13 +14,13 @@ Files (all under `teamcode/`):
 | `subsystem/aim/shot/ShooterConstants.java` | Where the HIVE cells are on the field, which cell to aim at, under-HIVE hold |
 | `subsystem/aim/shot/ShooterCalc.java` | The shot solver: tuned-point lookup, hood model, shoot-while-moving lead. **All solver tunables live here** |
 | `subsystem/aim/turret/TurretCalc.java` | Turret gearing, angle limits, slew, per-alliance trim, yaw feedforward. **All turret tunables live here** |
-| `subsystem/aim/shot/Braking.java` | Braking model used to predict where the robot stops (our shoot-while-moving, Meta mode off) |
-| `subsystem/aim/drive/DriveModel.java` | Drive model (TeleOp): the robot's velocity a moment from now, from the sticks. Feeds the aim and `Robot`'s feed gate |
+| `subsystem/model/Braking.java` | Braking model used to predict where the robot stops (our shoot-while-moving, Meta mode off) |
+| `subsystem/model/DriveModel.java` | Drive model (TeleOp): the robot's velocity a moment from now, from the sticks. Feeds the aim and `Robot`'s feed gate |
 | `subsystem/aim/table/TunedShotTable.java` / `TunedShotPoints.java` | Hand-tuned shots: every RPM / hood comes from these |
 | `subsystem/aim/table/HiveCell.java` | The four HIVE cells (red / blue × audience / far) |
 | `util/control/PIDController.java` | The PIDF math the flywheel uses |
 
-Test OpModes (group "Shooter Test" / "Turret Test"): `FlywheelPIDFTest`, `HoodServoPositionTuning`, `ShotPointTuner`, `TurretTrackingTest`.
+Test OpModes (group "Shooter Test" / "Turret Test"): `FlywheelPIDFTuner`, `HoodPositionTuner`, `ShotPointTuner`, `TurretTrackingTest`.
 
 ---
 
@@ -58,7 +58,7 @@ Use `TurretTrackingTest` (needs only the Pinpoint and the turret servo): push/sp
 INIT centers the turret (like TeleOp) and shows the voltage: about 1.65 V is expected at center; 0 means the name is on the wrong channel of the port (port "2-3" has channels 2 and 3). B stops early, goes back to center and saves. The end screen compares the measured volts per degree with the gearing's. Raw SNAP jumps are harsher than anything TeleOp sends: raise `SNAP_MAX_DEG` only if the turret takes 40° calmly.
 
 ### 2. Flywheel speed loop — `Shooter`
-Meta Infinity's PIDF on **motor RPM**: power = (`kF` × target RPM / 5200 + `kP` × error + `kI` × integral + `kD` × derivative) × 12 V / battery voltage. Tune it in `FlywheelPIDFTest`.
+Meta Infinity's PIDF on **motor RPM**: power = (`kF` × target RPM / 5200 + `kP` × error + `kI` × integral + `kD` × derivative) × 12 V / battery voltage. Tune it in `FlywheelPIDFTuner`.
 
 | Number | Default | Change when |
 |---|---|---|
@@ -81,7 +81,7 @@ Tuned points store the hood servo position directly. The launch angle is only ne
 - **Hood on the robot now: the counter-roller's adjustable hood (back since 2026-12-11, `FIXED_LAUNCH` is false).** A goBILDA 300° servo through 33:200 gearing, so the whole servo range would be 49.5° of hood. The code holds the hood in degrees from vertical: `HOOD_STEEP_END_DEG_FROM_VERTICAL` (46.98235) is the angle at servo position 0, and `HOOD_FLAT_END_DEG_FROM_VERTICAL` (10) the angle at `HOOD_FLAT_END_POS` (0.7471), a straight line in between. **On this hood position 0 is the flat stop (43.02° launch) and a higher position is steeper (0.7471 = 80° launch)**, so those two names are the wrong way round for it. These are the same numbers the code had on 2026-11-15, the last time this hood was on. (The adjustable undershooter that was never fitted used 7.4420 at position 0, 20 at position 1.0, offset −4.5, `Hood.START_POS` 0 and `Hood.HOOD_MAX_POS` 1.0.)
 - **Real launch angle.** Everything else in the code uses the real launch angle above horizontal = 90 − (degrees from vertical) + `LAUNCH_REAL_MINUS_CAD_DEG` (0 for this hood: its real launch angle has not been measured on video. It was −4.5 for the fixed undershooter). With these numbers the hood covers 43.02° to 80° (`launchMinDeg()` / `launchMaxDeg()`).
 - **`FIXED_LAUNCH`** (false): true = no adjustable hood; the servo is never moved and every shot uses `FIXED_LAUNCH_DEG` (73.5). To go back to the fixed undershooter: set it to true, and in `TunedShotPoints` comment out the counter-roller points and uncomment the fixed-undershooter ones.
-- **`Hood.HOOD_MIN_POS` / `HOOD_MAX_POS`** (0.0 / 0.75): servo clamps, so the hood never hits its hard stops. `Hood.START_POS` (0.747, the steep end, hood all the way down) is where it goes at init. Check the servo direction and both ends with `HoodServoPositionTuning` before running anything else.
+- **`Hood.HOOD_MIN_POS` / `HOOD_MAX_POS`** (0.0 / 0.75): servo clamps, so the hood never hits its hard stops. `Hood.START_POS` (0.747, the steep end, hood all the way down) is where it goes at init. Check the servo direction and both ends with `HoodPositionTuner` before running anything else.
 - The hood servo is written whenever `hoodServo` is in the robot config (tuned points, manual mode, under-HIVE hold, driver 2's hood trim). On a robot with a fixed hood, leave `hoodServo` out of the config.
 
 ### 4. Where you're aiming — `ShooterConstants`
@@ -133,7 +133,7 @@ Only after steps 5 and 6 are solid.
 | Shot lead, everywhere | Drive straight across the goal while shooting. Balls land behind → raise; ahead → lower. Then check driving toward / away. | `TunedShotTable.FLIGHT_TIME_FACTOR` (1.0) |
 | Shot lead, by spot | Same test near one tuned point. Behind → raise that point's flight time; ahead → lower it. | The point's flight time (6th number in `TunedShotPoints`) |
 
-**Drive model** (`subsystem/aim/drive/DriveModel`, TeleOp only; replaced the stick blend on 2026-11-29): works out where the robot will be, and how fast, a short time from now, from the measured velocity and the command the drivetrain just sent to the wheels (after the deadzone, stick curve, field-centric rotation and scaling). It assumes driver 1 keeps the sticks where they are for that time. In Meta mode the solver is given the position and velocity one turret lead (`TurretCalc.META_TURRET_LEAD_SEC`, 0.05 s) ahead, so the turret points for the velocity the robot will have when the ball leaves, not this loop's. Why: on 2026-11-29 every reversal shot missed and some landed in the blue HIVE. Replayed from that log, the lead was changing faster than the turret followed it, and the aim was 3 to 21 in off at the HIVE as the balls left. The turn lead still uses the measured turn rate. Autos never give it a command, so nothing changes there.
+**Drive model** (`subsystem/model/DriveModel`, TeleOp only; replaced the stick blend on 2026-11-29): works out where the robot will be, and how fast, a short time from now, from the measured velocity and the command the drivetrain just sent to the wheels (after the deadzone, stick curve, field-centric rotation and scaling). It assumes driver 1 keeps the sticks where they are for that time. In Meta mode the solver is given the position and velocity one turret lead (`TurretCalc.META_TURRET_LEAD_SEC`, 0.05 s) ahead, so the turret points for the velocity the robot will have when the ball leaves, not this loop's. Why: on 2026-11-29 every reversal shot missed and some landed in the blue HIVE. Replayed from that log, the lead was changing faster than the turret followed it, and the aim was 3 to 21 in off at the HIVE as the balls left. The turn lead still uses the measured turn rate. Autos never give it a command, so nothing changes there.
 
 **Against a wall or pinned** (added 2026-11-29): if the model expects the robot to speed up (at least `NOT_RESPONDING_MIN_ACCEL`, 80 in/s²) and the robot shows less than `NOT_RESPONDING_FRACTION` (0.3) of that for `NOT_RESPONDING_SEC` (0.2 s), while it is slower than `NOT_RESPONDING_MAX_SPEED_IN_S` (15 in/s), the sticks are ignored and the measured velocity is used until the robot responds again. The speed limit was added after `driveLog_20261129_064326`, where a robot at 55 in/s on a tired battery counted as not responding. Before this, holding the stick into a wall shifted the aim by up to 7 in at the HIVE (full stick); now about 0.3 in. A light push (stick about 0.2) is under the 80 in/s² floor and still shifts it about 1.5 in. In the 2026-11-29 log (no wall contact) it never triggered. Telemetry shows **Drive model: sticks ignored** while it acts.
 

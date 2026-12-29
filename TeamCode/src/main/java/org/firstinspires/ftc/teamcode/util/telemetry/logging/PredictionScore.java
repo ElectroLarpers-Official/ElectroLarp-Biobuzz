@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.util.telemetry.logging;
 import com.bylazar.configurables.annotations.Configurable;
 
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
-import org.firstinspires.ftc.teamcode.subsystem.aim.drive.DriveModel;
+import org.firstinspires.ftc.teamcode.subsystem.model.DriveModel;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 
 import java.io.BufferedWriter;

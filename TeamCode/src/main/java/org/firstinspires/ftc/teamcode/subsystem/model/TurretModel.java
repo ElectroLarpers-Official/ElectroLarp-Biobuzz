@@ -1,9 +1,11 @@
-package org.firstinspires.ftc.teamcode.subsystem.aim.turret;
+package org.firstinspires.ftc.teamcode.subsystem.model;
+
+import org.firstinspires.ftc.teamcode.util.data.ValueHistory;
 
 public final class TurretModel {
     private static final double MAX_STEP_SEC = 0.002;
 
-    private final DelayLine sent = new DelayLine(256);
+    private final ValueHistory sent = new ValueHistory(256);
     private double timeSec = 0, angle = Double.NaN, rate = 0;
 
     public void reset() {

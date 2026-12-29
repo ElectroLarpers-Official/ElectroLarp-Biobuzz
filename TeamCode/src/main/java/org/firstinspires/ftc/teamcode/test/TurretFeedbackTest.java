@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.HardwareNames;
 import org.firstinspires.ftc.teamcode.subsystem.Turret;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
-import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretModel;
+import org.firstinspires.ftc.teamcode.subsystem.model.TurretModel;
 
 import java.io.BufferedWriter;
 import java.io.File;

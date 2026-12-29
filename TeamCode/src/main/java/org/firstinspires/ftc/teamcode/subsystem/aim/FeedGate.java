@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystem.aim;
 import com.bylazar.configurables.annotations.Configurable;
 
 import org.firstinspires.ftc.teamcode.subsystem.Shooter;
-import org.firstinspires.ftc.teamcode.subsystem.aim.drive.DriveModel;
+import org.firstinspires.ftc.teamcode.subsystem.model.DriveModel;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 
 @Configurable

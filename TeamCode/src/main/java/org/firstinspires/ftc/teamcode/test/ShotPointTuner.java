@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.tele.Tele;
 import org.firstinspires.ftc.teamcode.util.telemetry.tele.TeleTelemetry;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
-import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
+import org.firstinspires.ftc.teamcode.pedro.FollowerLocalization;
 import org.firstinspires.ftc.teamcode.subsystem.Drivetrain;
 import org.firstinspires.ftc.teamcode.util.input.FloatSupplier;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;

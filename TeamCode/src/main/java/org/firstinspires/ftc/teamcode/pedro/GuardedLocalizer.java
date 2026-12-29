@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.util;
+package org.firstinspires.ftc.teamcode.pedro;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.localization.Localizer;

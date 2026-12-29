@@ -13,8 +13,8 @@ import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
 @Configurable
-@TeleOp(name = "LatchPositionTuning", group = "Test")
-public class LatchPositionTuning extends CommandOpMode {
+@TeleOp(name = "LatchPositionTuner", group = "Test")
+public class LatchPositionTuner extends CommandOpMode {
     public static double TARGET_POS = 0.0;
     public static boolean LIVE_FOLLOW = false;
     public static double COARSE_STEP = 0.01;

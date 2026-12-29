@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.subsystem.vision.math;
+package org.firstinspires.ftc.teamcode.subsystem.model;
 
 import org.firstinspires.ftc.teamcode.subsystem.vision.Arducam;
 

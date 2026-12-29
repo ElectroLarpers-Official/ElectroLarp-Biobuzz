@@ -1,10 +1,10 @@
-package org.firstinspires.ftc.teamcode.subsystem.aim.turret;
+package org.firstinspires.ftc.teamcode.util.data;
 
-public final class DelayLine {
+public final class ValueHistory {
     private final double[] times, values;
     private int next = 0, count = 0;
 
-    public DelayLine(int size) {
+    public ValueHistory(int size) {
         times = new double[size];
         values = new double[size];
     }

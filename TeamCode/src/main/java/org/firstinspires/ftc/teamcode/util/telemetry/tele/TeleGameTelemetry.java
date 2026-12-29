@@ -5,8 +5,8 @@ import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
-public class GameTelemetryTeleop extends TeleTelemetry {
-    public GameTelemetryTeleop(Telemetry telemetry, Robot robot, Alliance a) {
+public class TeleGameTelemetry extends TeleTelemetry {
+    public TeleGameTelemetry(Telemetry telemetry, Robot robot, Alliance a) {
         super(telemetry, robot, a);
     }
 

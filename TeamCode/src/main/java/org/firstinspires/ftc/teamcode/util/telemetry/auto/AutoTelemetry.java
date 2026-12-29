@@ -22,7 +22,7 @@ public class AutoTelemetry {
     }
 
     public static AutoTelemetry create(Telemetry telemetry, Robot robot, Alliance a) {
-        return GAME_TELEMETRY ? new GameTelemetryAuto(telemetry, robot, a)
+        return GAME_TELEMETRY ? new AutoGameTelemetry(telemetry, robot, a)
                 : new AutoTelemetry(telemetry, robot, a);
     }
 

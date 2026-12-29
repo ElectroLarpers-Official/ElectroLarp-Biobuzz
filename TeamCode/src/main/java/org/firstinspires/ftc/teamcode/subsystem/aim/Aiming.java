@@ -8,7 +8,7 @@ import com.pedropathing.math.Velocity;
 import org.firstinspires.ftc.teamcode.subsystem.Hood;
 import org.firstinspires.ftc.teamcode.subsystem.Shooter;
 import org.firstinspires.ftc.teamcode.subsystem.Turret;
-import org.firstinspires.ftc.teamcode.subsystem.aim.drive.DriveModel;
+import org.firstinspires.ftc.teamcode.subsystem.model.DriveModel;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.AimPrediction;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterConstants;

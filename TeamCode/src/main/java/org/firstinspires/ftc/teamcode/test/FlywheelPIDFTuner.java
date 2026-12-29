@@ -27,7 +27,7 @@ import java.util.List;
 
 @Configurable
 @TeleOp(group = "Shooter Test")
-public class FlywheelPIDFTest extends CommandOpMode {
+public class FlywheelPIDFTuner extends CommandOpMode {
     public static double TARGET_RPM = 3000;
     public static double RPM_STEP = 100;
 

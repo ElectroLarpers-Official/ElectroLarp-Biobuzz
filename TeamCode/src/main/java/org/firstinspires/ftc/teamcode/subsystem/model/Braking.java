@@ -1,6 +1,8 @@
-package org.firstinspires.ftc.teamcode.subsystem.aim.shot;
+package org.firstinspires.ftc.teamcode.subsystem.model;
 
 import com.bylazar.configurables.annotations.Configurable;
+
+import org.firstinspires.ftc.teamcode.util.math.LambertW;
 
 @Configurable
 public class Braking {
@@ -15,33 +17,14 @@ public class Braking {
     private static double cachedB = Double.NaN;
     private static double cachedV0 = Double.NaN;
     private static double cachedHorizon = Double.NaN;
-    public static double lambertW(double x) {
-        if (x < 0 && x < -1.0 / Math.E) return Double.NaN;
-
-        double w = x > 1.0 ? Math.log(x) - Math.log(Math.log(x)) : x;
-        if (w < 0) w = 0.0;
-
-        for (int i = 0; i < 3; i++) {
-            double ew = Math.exp(w);
-            double f = w * ew - x;
-            double num = 2.0 * ew * (1.0 + w);
-            double denom = num - (f / (w + 1.0));
-            if (Math.abs(denom) < 1e-300) break;
-            double delta = f / denom;
-            w -= delta;
-            if (Math.abs(delta) < 1e-15) break;
-        }
-        return w;
-    }
-
     private static double computeX(double t) {
         double leadingTerm = (2.0 * coefA / coefB) * coefV0;
         return leadingTerm * Math.exp(leadingTerm - (t / coefB));
     }
 
     private static void refreshFactors() {
-        double wx0 = lambertW(computeX(0.0));
-        double wxNew = lambertW(computeX(horizonSeconds));
+        double wx0 = LambertW.lambertW(computeX(0.0));
+        double wxNew = LambertW.lambertW(computeX(horizonSeconds));
 
         double ratio = (1.0 / coefV0) * coefB / 2.0 / coefA;
         double upper = (wxNew * wxNew / 2.0) + wxNew;

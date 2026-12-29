@@ -6,7 +6,7 @@ import com.pedropathing.math.Vector2D;
 import com.pedropathing.math.Velocity;
 
 import org.firstinspires.ftc.teamcode.subsystem.aim.FeedGate;
-import org.firstinspires.ftc.teamcode.subsystem.aim.drive.DriveModel;
+import org.firstinspires.ftc.teamcode.subsystem.model.DriveModel;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.util.filter.StillFilter;
 

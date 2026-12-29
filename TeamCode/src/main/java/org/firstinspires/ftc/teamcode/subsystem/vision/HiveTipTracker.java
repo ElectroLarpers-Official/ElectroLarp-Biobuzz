@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystem.vision;
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 
-import org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel;
+import org.firstinspires.ftc.teamcode.subsystem.model.CameraModel;
 import org.firstinspires.ftc.teamcode.subsystem.vision.math.HiveLocator;
 import org.firstinspires.ftc.teamcode.subsystem.vision.math.HiveView;
 import org.firstinspires.ftc.teamcode.subsystem.vision.math.RibCheck;

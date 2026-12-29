@@ -5,8 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 @TeleOp(group="!")
-public class teleBlue extends Tele {
-    public teleBlue() {
-        super(Alliance.BLUE);
+public class redTele extends Tele {
+    public redTele() {
+        super(Alliance.RED);
     }
 }

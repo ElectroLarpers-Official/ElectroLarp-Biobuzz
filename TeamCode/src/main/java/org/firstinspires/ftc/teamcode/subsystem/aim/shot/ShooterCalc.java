@@ -10,6 +10,7 @@ import com.pedropathing.math.Vector2D;
 
 import org.firstinspires.ftc.teamcode.subsystem.aim.table.HiveCell;
 import org.firstinspires.ftc.teamcode.subsystem.aim.table.TunedShotTable;
+import org.firstinspires.ftc.teamcode.subsystem.model.Braking;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
 @Configurable

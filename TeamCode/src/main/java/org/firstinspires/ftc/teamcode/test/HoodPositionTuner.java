@@ -9,8 +9,8 @@ import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
 @Configurable
-@TeleOp(name = "HoodServoPositionTuning", group = "Shooter Test")
-public class HoodServoPositionTuning extends CommandOpMode {
+@TeleOp(name = "HoodPositionTuner", group = "Shooter Test")
+public class HoodPositionTuner extends CommandOpMode {
     public static double TARGET_LAUNCH_DEG = 78.0;
 
     Hood hood;

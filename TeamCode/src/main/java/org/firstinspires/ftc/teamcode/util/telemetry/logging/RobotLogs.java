@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.AimPrediction;
-import org.firstinspires.ftc.teamcode.subsystem.aim.drive.DriveModel;
+import org.firstinspires.ftc.teamcode.subsystem.model.DriveModel;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
 import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 

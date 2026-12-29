@@ -18,7 +18,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.electrolightsftc.pulse.electropathing.PulseFollower;
 import org.firstinspires.ftc.teamcode.HardwareNames;
-import org.firstinspires.ftc.teamcode.util.GuardedLocalizer;
 
 public class Constants {
     public static MecanumConfig drivetrainConfig = new MecanumConfig(

@@ -1,17 +1,18 @@
 package org.firstinspires.ftc.teamcode.subsystem.vision.math;
 
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.ANGLE;
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.BEND_ADD;
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.HEADING;
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.LOG_FOCAL;
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.SIZE;
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.TILT_ADD;
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.X;
-import static org.firstinspires.ftc.teamcode.subsystem.vision.math.CameraModel.Y;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.ANGLE;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.BEND_ADD;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.HEADING;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.LOG_FOCAL;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.SIZE;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.TILT_ADD;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.X;
+import static org.firstinspires.ftc.teamcode.subsystem.model.CameraModel.Y;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.subsystem.model.CameraModel;
 import org.firstinspires.ftc.teamcode.subsystem.vision.Arducam;
 import org.firstinspires.ftc.teamcode.subsystem.vision.Hive;
 import org.firstinspires.ftc.teamcode.util.Alliance;

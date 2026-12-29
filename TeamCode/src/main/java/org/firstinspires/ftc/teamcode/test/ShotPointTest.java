@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
 import org.firstinspires.ftc.teamcode.tele.Tele;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
-import org.firstinspires.ftc.teamcode.util.FollowerLocalization;
+import org.firstinspires.ftc.teamcode.pedro.FollowerLocalization;
 import org.firstinspires.ftc.teamcode.util.input.FloatSupplier;
 import org.firstinspires.ftc.teamcode.util.input.GamepadEx;
 
@@ -32,7 +32,7 @@ import java.util.Locale;
  */
 @Configurable
 @TeleOp(group = "Shooter Test")
-public class ShotPointCheck extends CommandOpMode {
+public class ShotPointTest extends CommandOpMode {
     public static boolean RED_ALLIANCE = true;
     public static double DELETE_HOLD_S = 1.5;
 

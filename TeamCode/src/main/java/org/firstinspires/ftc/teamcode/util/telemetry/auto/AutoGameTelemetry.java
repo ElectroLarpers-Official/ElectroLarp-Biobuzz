@@ -5,12 +5,12 @@ import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.telemetry.tele.TeleTelemetry;
 
-public class GameTelemetryAuto extends AutoTelemetry {
+public class AutoGameTelemetry extends AutoTelemetry {
     private static final double PERIOD_MS = 100;
 
     private long lastNanos = 0;
 
-    public GameTelemetryAuto(Telemetry telemetry, Robot robot, Alliance a) {
+    public AutoGameTelemetry(Telemetry telemetry, Robot robot, Alliance a) {
         super(telemetry, robot, a);
     }
 

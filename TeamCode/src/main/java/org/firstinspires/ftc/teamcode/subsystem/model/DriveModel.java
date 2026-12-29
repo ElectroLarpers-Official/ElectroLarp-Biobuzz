@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.subsystem.aim.drive;
+package org.firstinspires.ftc.teamcode.subsystem.model;
 
 import com.bylazar.configurables.annotations.Configurable;
 

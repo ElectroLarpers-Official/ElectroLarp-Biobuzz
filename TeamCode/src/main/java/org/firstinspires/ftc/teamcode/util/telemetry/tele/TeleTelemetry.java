@@ -5,7 +5,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.math.Pose;
 
-import org.firstinspires.ftc.teamcode.util.GuardedLocalizer;
+import org.firstinspires.ftc.teamcode.pedro.GuardedLocalizer;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
@@ -20,8 +20,6 @@ import java.util.Locale;
 @Configurable
 public class TeleTelemetry {
     public static boolean GAME_TELEMETRY = false;
-    // The model's hit chance (0..1) below which the drivers get the NO SHOT warning, and below which the
-    // "Hit chance" line is marked LOW.
     public static double NO_SHOT_BELOW = 0.10;
     public static double LOW_HIT_BELOW = 0.50;
 
@@ -37,7 +35,7 @@ public class TeleTelemetry {
     }
 
     public static TeleTelemetry create(Telemetry telemetry, Robot robot, Alliance a) {
-        return GAME_TELEMETRY ? new GameTelemetryTeleop(telemetry, robot, a) : new TeleTelemetry(telemetry, robot, a);
+        return GAME_TELEMETRY ? new TeleGameTelemetry(telemetry, robot, a) : new TeleTelemetry(telemetry, robot, a);
     }
 
     public void init(String poseSource, String notConnected) {

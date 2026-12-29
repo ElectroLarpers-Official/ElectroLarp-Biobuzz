@@ -5,7 +5,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.subsystem.aim.shot.ShooterCalc;
+import org.firstinspires.ftc.teamcode.subsystem.model.TurretModel;
 import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.data.ValueHistory;
 
 @Configurable
 public class TurretCalc {
@@ -104,7 +106,7 @@ public class TurretCalc {
     private static double aimErrorDeg = 0.0;
 
     private static double lastElapsedSec = 0.02, clockSec = 0.0;
-    private static final DelayLine slewLine = new DelayLine(256), targetLine = new DelayLine(256);
+    private static final ValueHistory slewLine = new ValueHistory(256), targetLine = new ValueHistory(256);
     private static final TurretModel model = new TurretModel();
     private static double sentTurretAngle = Double.NaN;
     private static double realErrorDeg = 0.0, swingDeg = 0.0, pendingDeg = 0.0;
