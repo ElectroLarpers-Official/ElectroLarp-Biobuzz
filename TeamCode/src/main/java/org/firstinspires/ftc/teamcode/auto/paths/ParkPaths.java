@@ -8,8 +8,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
-public final class OneTipPaths {
-    private OneTipPaths() {}
+public final class ParkPaths {
+    private ParkPaths() {}
 
     private static final double MIRROR_LINE = 70.75;
 

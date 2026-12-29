@@ -9,8 +9,8 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
-public final class ThreeTipClosePaths {
-    private ThreeTipClosePaths() {}
+public final class ThreeTipSoloPaths {
+    private ThreeTipSoloPaths() {}
 
     private static final double MIRROR_LINE = 70.75;
 

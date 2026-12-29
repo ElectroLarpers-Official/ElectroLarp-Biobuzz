@@ -11,8 +11,8 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import org.electrolightsftc.pulse.lumen.Command;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 
-public final class ClosePaths {
-    private ClosePaths() {}
+public final class TwoTipPaths {
+    private TwoTipPaths() {}
 
     private static final double MIRROR_LINE = 70.75;
 

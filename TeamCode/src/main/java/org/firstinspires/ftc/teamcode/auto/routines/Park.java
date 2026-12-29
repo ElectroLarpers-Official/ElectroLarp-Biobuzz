@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.auto;
+package org.firstinspires.ftc.teamcode.auto.routines;
 
 import static org.electrolightsftc.pulse.lumen.commands.Commands.infinite;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.waitMs;
@@ -10,14 +10,14 @@ import org.electrolightsftc.pulse.lumen.Command;
 import org.electrolightsftc.pulse.lumen.Scheduler;
 
 import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.auto.paths.OneTipPaths;
+import org.firstinspires.ftc.teamcode.auto.paths.ParkPaths;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 
 @Configurable
-public class OneTip extends CommandOpMode {
+public class Park extends CommandOpMode {
     public static double FIXED_RPM = 4000;
 
     Alliance a;
@@ -26,7 +26,7 @@ public class OneTip extends CommandOpMode {
     private Command autoRoutine;
     private AutoTelemetry autoTelemetry;
 
-    public OneTip(Alliance a) {
+    public Park(Alliance a) {
         this.a = a;
     }
 
@@ -34,7 +34,7 @@ public class OneTip extends CommandOpMode {
     public void initialize() {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
-        robot.follower.setPose(OneTipPaths.startPose(a));
+        robot.follower.setPose(ParkPaths.startPose(a));
         robot.follower.update();
         autoTelemetry = AutoTelemetry.create(telemetry, robot, a);
     }
@@ -73,8 +73,8 @@ public class OneTip extends CommandOpMode {
     private Command routine() {
         return sequential(
                 waitMs(2000),
-                follow(robot.follower, OneTipPaths.path1(a), false),
-                follow(robot.follower, OneTipPaths.path2(a), false)
+                follow(robot.follower, ParkPaths.path1(a), false),
+                follow(robot.follower, ParkPaths.path2(a), false)
         );
     }
 

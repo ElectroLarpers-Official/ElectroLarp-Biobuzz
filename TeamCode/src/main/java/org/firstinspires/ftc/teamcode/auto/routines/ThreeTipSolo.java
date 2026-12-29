@@ -1,42 +1,37 @@
-package org.firstinspires.ftc.teamcode.auto;
+package org.firstinspires.ftc.teamcode.auto.routines;
 
-import static org.electrolightsftc.pulse.lumen.commands.Commands.infinite;
+import static org.electrolightsftc.pulse.electropathing.PulseCommands.follow;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.instant;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.waitMs;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.waitUntil;
 import static org.electrolightsftc.pulse.lumen.groups.Groups.sequential;
-import static org.electrolightsftc.pulse.electropathing.PulseCommands.follow;
-import org.electrolightsftc.pulse.electropathing.*;
 
 import com.bylazar.configurables.annotations.Configurable;
 import org.electrolightsftc.pulse.lumen.Command;
 import org.electrolightsftc.pulse.lumen.Scheduler;
-
-import org.electrolightsftc.pulse.electropathing.opmode.PulseOpMode;
 import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.auto.paths.ClosePaths;
-import org.firstinspires.ftc.teamcode.subsystem.aim.turret.TurretCalc;
+import org.firstinspires.ftc.teamcode.auto.paths.ThreeTipSoloPaths;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 
 @Configurable
-public class Close extends CommandOpMode {
+public class ThreeTipSolo extends CommandOpMode {
     public static double FEED_DURATION_MS = 400;
+    public static double LATCH_OPEN_DELAY_MS = 320;
+    public static double SPINUP_TIMEOUT_MS = 1000;
 
     private static final double INITIAL_TURRET_OFFSET_DEG = 5;
-    private static final double POST_INTAKE_TURRET_ANGLE_DEG = -167; // Clockwise from forward.
-    private static final double LATCH_OPEN_DELAY_MS = 320;
-    
+
     Alliance a;
     Robot robot;
     boolean started = false;
     private Command autoRoutine;
     private AutoTelemetry autoTelemetry;
 
-    public Close(Alliance a) {this.a = a;
-
+    public ThreeTipSolo(Alliance a) {
+        this.a = a;
     }
 
     @Override
@@ -44,9 +39,8 @@ public class Close extends CommandOpMode {
         Scheduler.reset();
         robot = new Robot(hardwareMap, a);
         robot.aiming.setTurretOffsetOverride(INITIAL_TURRET_OFFSET_DEG);
-        robot.follower.setPose(ClosePaths.startPose(a));
+        robot.follower.setPose(ThreeTipSoloPaths.startPose(a));
         robot.follower.update();
-
         robot.flower(false);
         autoTelemetry = AutoTelemetry.create(telemetry, robot, a);
     }
@@ -83,76 +77,80 @@ public class Close extends CommandOpMode {
     private Command routine() {
         return sequential(
                 scorePreload(),
-                intakeCorner(),
-                runToFlower(),
-                flowerShot(),
-                finishFlower(),
-                shootFromFlower(),
+                loadingPollenCycle(),
+                secondFlowerCycle(),
+                intakeGarden(),
                 park()
         );
     }
 
     private Command scorePreload() {
         return sequential(
-                instant(() -> robot.flower(false)),
-                follow(robot.follower, ClosePaths.preload(a), true, 1.0),
-                waitMs(4000),
+                waitMs(SPINUP_TIMEOUT_MS),
                 shootCycle()
         );
     }
 
-    private Command intakeCorner() {
+    private Command loadingPollenCycle() {
         return sequential(
-                waitMs(500),
-                instant(() -> robot.latch.close()),
-                sequential(robot.intake::on),
-                follow(robot.follower, ClosePaths.prepLoading(a), true, 1.0),
-                waitMs(200),
-                follow(robot.follower, ClosePaths.intakeLoading(a), false, 0.8),
-                instant(() -> robot.aiming.setFixedTurretAngle(POST_INTAKE_TURRET_ANGLE_DEG)),
-                waitMs(1000)
-        );
-    }
-
-    private Command runToFlower() {
-        return sequential(
-                instant(() -> robot.latch.close()),
-                sequential(robot.intake::on),
+                intakeOn(),
                 instant(() -> robot.flower.setDown(true)),
-                follow(robot.follower, ClosePaths.goNearFlower(a, instant(() -> robot.flower.setDown(true))), false),
-                sequential(robot.intake::on)
-        );
-    }
-
-    private Command flowerShot() {
-        return sequential(
-                follow(robot.follower, ClosePaths.approachFlower(a), true, 0.7),
-                shootCycle2(),
-                sequential(robot.intake::on)
-        );
-    }
-
-    private Command finishFlower() {
-        return sequential(
-                follow(robot.follower, ClosePaths.finishFlower(a), false, 0.7),
-                sequential(robot.intake::on)
-        );
-    }
-
-    private Command shootFromFlower() {
-        return sequential(
-                waitMs(2500),
-                follow(robot.follower, ClosePaths.moveBackForShooting(a), true, 0.7),
+                waitMs(500),
+                follow(robot.follower, ThreeTipSoloPaths.intakeFlower(a), false, 0.8),
                 waitMs(1000),
+                shootCycle(),
+                instant(robot.aiming::stopTurretTracking),
+                intakeOn(),
+                instant(()->robot.flower(false)),
+                follow(robot.follower, ThreeTipSoloPaths.intakeLoadingPollen(a), false),
+                instant(robot.aiming::startTurretTracking),
+                waitMs(500),
+                follow(robot.follower, ThreeTipSoloPaths.shootLoadingPollen(a), true),
+                instant(()->robot.flower(true)),
+                waitMs(1000),
+                shootCycle()
+        );
+    }
+
+    private Command secondFlowerCycle() {
+        return sequential(
+                instant(robot.aiming::stopTurretTracking),
+                intakeOn(),
+                follow(robot.follower, ThreeTipSoloPaths.approach2ndFlower(a), true),
+                follow(robot.follower, ThreeTipSoloPaths.goIn2ndFlower(a), false),
+                waitMs(1000),
+                instant(()->robot.flower(false)),
+                follow(robot.follower, ThreeTipSoloPaths.moveBackFlower(a), false),
+                instant(robot.aiming::startTurretTracking),
+                follow(robot.follower, ThreeTipSoloPaths.shootFlowerAndPrep(a), true),
+                shootCycle()
+
+        );
+    }
+
+    private Command intakeGarden() {
+        return sequential(
+                instant(()->robot.flower(false)),
+                intakeOn(),
+                follow(robot.follower, ThreeTipSoloPaths.intakeGarden(a), false, 0.8),
+                waitMs(500),
                 shootCycle()
         );
     }
 
     private Command park() {
         return sequential(
-                follow(robot.follower, ClosePaths.park(a), false),
+                instant(robot.aiming::stopTurretTracking),
+                follow(robot.follower, ThreeTipSoloPaths.park(a), false),
                 instant(() -> robot.flower.setDown(false)),
                 sequential(robot.intake::off)
+        );
+    }
+
+    private Command intakeOn() {
+        return sequential(
+                instant(() -> robot.latch.close()),
+                sequential(robot.intake::on)
         );
     }
 
@@ -168,12 +166,4 @@ public class Close extends CommandOpMode {
                 instant(robot::stopShooting)
         );
     }
-
-    private Command shootCycle2() {
-        return sequential(
-                waitMs(200),
-                shootCycle()
-        );
-    }
-
 }
