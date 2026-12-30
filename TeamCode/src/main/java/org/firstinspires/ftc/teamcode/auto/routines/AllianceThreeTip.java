@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.auto.routines;
 
 import static org.electrolightsftc.pulse.electropathing.PulseCommands.follow;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.instant;
+import static org.electrolightsftc.pulse.lumen.commands.Commands.lazy;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.waitMs;
 import static org.electrolightsftc.pulse.lumen.commands.Commands.waitUntil;
 import static org.electrolightsftc.pulse.lumen.groups.Groups.parallel;
@@ -9,6 +10,7 @@ import static org.electrolightsftc.pulse.lumen.groups.Groups.race;
 import static org.electrolightsftc.pulse.lumen.groups.Groups.sequential;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 import org.electrolightsftc.pulse.lumen.Command;
@@ -20,26 +22,34 @@ import org.firstinspires.ftc.teamcode.util.CommandOpMode;
 import org.firstinspires.ftc.teamcode.util.OpModeStorage;
 import org.firstinspires.ftc.teamcode.util.telemetry.auto.AutoTelemetry;
 
+import java.util.function.Function;
+
 @Configurable
 public class AllianceThreeTip extends CommandOpMode {
     public static double TURRET_OFFSET_DEG = 5;
 
     public static double FEED_DURATION_MS = 400;
     public static double LATCH_OPEN_DELAY_MS = 320;
-    public static double PRELOAD_SHOT_WAIT_MS = 300;
-    public static double PARTNER_SHOT_WAIT_MS = 500;
+    public static double PRELOAD_SHOT_WAIT_MS = 500;
+    public static double SHOT_WAIT_MS = 300;
 
-    public static double FLOWER_INTAKE_MS = 1000;
-    public static double FLOOR_INTAKE_MS = 500;
-    public static double ARM_DOWN_DELAY_MS = 1000;
+    public static double TOP_FLOWER_INTAKE_MS = 1500;
+    public static double LOWER_FLOWER_INTAKE_MS = 1600;
+    public static double PARTNER_INTAKE_MS = 100;
+    public static double GARDEN_INTAKE_MS = 100;
+    public static double CLOSE_IN = 1.5;
+    public static double FLOWER_REACHED_IN = 1;
+    public static double GARDEN_REACHED_IN = 4.5;
+    public static double PARKED_IN = 1.5;
+    public static double ARM_DOWN_WAIT_MS = 150;
+    public static double ARM_UP_CLEAR_IN = 12;
 
-    public static double PARTNER_INTAKE_POWER = 0.4;
     public static double FLOWER_POWER = 0.7;
-    public static double GARDEN_POWER = 0.8;
 
     public static double DRIVE_TIMEOUT_MS = 3500;
     public static double INTAKE_TIMEOUT_MS = 1500;
     public static double PARTNER_INTAKE_TIMEOUT_MS = 1000;
+    public static double GARDEN_TIMEOUT_MS = 2500;
     public static double PUSH_TIMEOUT_MS = 8000;
     public static double CONTACT_STOPPED_MS = 500;
     public static double CONTACT_STOPPED_SPEED = 2;
@@ -50,6 +60,7 @@ public class AllianceThreeTip extends CommandOpMode {
     private Command autoRoutine;
     private AutoTelemetry autoTelemetry;
     private long lastMovingNanos = 0;
+    private Pose flowerExitStart;
 
     public AllianceThreeTip(Alliance a) {
         this.a = a;
@@ -108,9 +119,8 @@ public class AllianceThreeTip extends CommandOpMode {
 
     private Command scorePreload() {
         return sequential(
-                drive(AllianceThreeTipPaths.shootPreload(a), true),
-                waitMs(PRELOAD_SHOT_WAIT_MS),
-                shootCycle()
+                drive(from -> AllianceThreeTipPaths.shootPreload(a, from), true),
+                shootCycle(PRELOAD_SHOT_WAIT_MS)
         );
     }
 
@@ -118,65 +128,97 @@ public class AllianceThreeTip extends CommandOpMode {
         return sequential(
                 instant(robot.aiming::stopTurretTracking),
                 intakeOn(),
-                drive(AllianceThreeTipPaths.approachPartnerPollen(a), false),
-                contactDrive(AllianceThreeTipPaths.intakePartnerPollen(a), false, PARTNER_INTAKE_POWER, PARTNER_INTAKE_TIMEOUT_MS),
+                race(
+                        drive(from -> AllianceThreeTipPaths.approachPartnerPollen(a, from), false),
+                        near(AllianceThreeTipPaths.partnerApproach(a), CLOSE_IN)
+                ),
+                race(
+                        drive(from -> AllianceThreeTipPaths.intakePartnerPollen(a, from), false, 1, PARTNER_INTAKE_TIMEOUT_MS),
+                        near(AllianceThreeTipPaths.partnerPollen(a), FLOWER_REACHED_IN)
+                ),
                 instant(robot.aiming::startTurretTracking),
-                waitMs(FLOOR_INTAKE_MS),
-                drive(AllianceThreeTipPaths.backUpFromPartner(a), false, 1, INTAKE_TIMEOUT_MS),
-                drive(AllianceThreeTipPaths.shootPartnerPollen(a), true),
+                waitMs(PARTNER_INTAKE_MS),
+                race(
+                        drive(from -> AllianceThreeTipPaths.backUpFromPartner(a, from), false, 1, INTAKE_TIMEOUT_MS),
+                        near(AllianceThreeTipPaths.partnerBackUp(a), CLOSE_IN)
+                ),
+                drive(from -> AllianceThreeTipPaths.shootPartnerPollen(a, from), true),
                 flower(true),
-                waitMs(PARTNER_SHOT_WAIT_MS),
-                shootCycle()
+                shootCycle(SHOT_WAIT_MS)
         );
     }
 
     private Command topFlowerCycle() {
         return sequential(
                 intakeOn(),
-                contactDrive(AllianceThreeTipPaths.intakeTopFlower(a), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
-                waitMs(FLOWER_INTAKE_MS),
-                shootCycle()
+                drive(from -> AllianceThreeTipPaths.intakeTopFlower(a, from), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
+                waitMs(TOP_FLOWER_INTAKE_MS),
+                shootCycle(SHOT_WAIT_MS)
         );
     }
 
     private Command lowerFlowerCycle() {
         return sequential(
                 instant(robot.aiming::stopTurretTracking),
-                flower(false),
                 intakeOn(),
                 parallel(
-                        drive(AllianceThreeTipPaths.approachLowerFlower(a), false),
-                        sequential(waitMs(ARM_DOWN_DELAY_MS), flower(true))
+                        drive(from -> AllianceThreeTipPaths.approachLowerFlower(a, from), true),
+                        armUpWhenClear()
                 ),
-                contactDrive(AllianceThreeTipPaths.intakeLowerFlower(a), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
+                flower(true),
+                waitMs(ARM_DOWN_WAIT_MS),
+                race(
+                        drive(from -> AllianceThreeTipPaths.intakeLowerFlower(a, from), true, FLOWER_POWER, INTAKE_TIMEOUT_MS),
+                        near(AllianceThreeTipPaths.lowerFlower(a), FLOWER_REACHED_IN)
+                ),
                 instant(robot.aiming::startTurretTracking),
-                waitMs(FLOWER_INTAKE_MS),
-                flower(false),
-                drive(AllianceThreeTipPaths.shootLowerFlower(a), true),
-                shootCycle()
+                waitMs(LOWER_FLOWER_INTAKE_MS),
+                parallel(
+                        drive(from -> AllianceThreeTipPaths.shootLowerFlower(a, from), true),
+                        armUpWhenClear()
+                ),
+                shootCycle(SHOT_WAIT_MS)
         );
     }
 
     private Command gardenCycle() {
         return sequential(
                 intakeOn(),
-                drive(AllianceThreeTipPaths.intakeGarden(a), true, GARDEN_POWER, INTAKE_TIMEOUT_MS),
-                waitMs(FLOOR_INTAKE_MS),
-                drive(AllianceThreeTipPaths.shootGarden(a), true),
-                shootCycle()
+                race(
+                        drive(from -> AllianceThreeTipPaths.approachGarden(a, from), false, 1, GARDEN_TIMEOUT_MS),
+                        near(AllianceThreeTipPaths.gardenApproach(a), CLOSE_IN)
+                ),
+                race(
+                        drive(from -> AllianceThreeTipPaths.intakeGarden(a, from), true, 1, GARDEN_TIMEOUT_MS),
+                        sequential(
+                                near(AllianceThreeTipPaths.garden(a), GARDEN_REACHED_IN),
+                                waitMs(GARDEN_INTAKE_MS)
+                        )
+                ),
+                drive(from -> AllianceThreeTipPaths.shootGarden(a, from), true),
+                shootCycle(SHOT_WAIT_MS)
         );
     }
 
     private Command pushPartnerAndPark() {
         return sequential(
                 instant(robot.aiming::stopTurretTracking),
-                drive(AllianceThreeTipPaths.approachPartner(a), false),
-                drive(AllianceThreeTipPaths.pushPartner(a), true, 1, PUSH_TIMEOUT_MS)
+                intakeReverse(),
+                race(
+                        drive(from -> AllianceThreeTipPaths.approachPartner(a, from), false),
+                        near(AllianceThreeTipPaths.partnerPush(a), CLOSE_IN)
+                ),
+                race(
+                        followFromHere(from -> AllianceThreeTipPaths.pushPartner(a, from), true, 1, PUSH_TIMEOUT_MS),
+                        near(AllianceThreeTipPaths.parked(a), PARKED_IN)
+                ),
+                instant(robot.intake::off)
         );
     }
 
-    private Command shootCycle() {
+    private Command shootCycle(double settleMs) {
         return sequential(
+                waitMs(settleMs),
                 instant(() -> {
                     robot.intake.off();
                     robot.latch.open();
@@ -195,20 +237,46 @@ public class AllianceThreeTip extends CommandOpMode {
         });
     }
 
+    private Command intakeReverse() {
+        return instant(() -> {
+            robot.latch.close();
+            robot.intake.reverse();
+        });
+    }
+
+    private Command near(Pose pose, double inches) {
+        return waitUntil(() -> robot.follower.pose().distance(pose) < inches);
+    }
+
     private Command flower(boolean down) {
         return instant(() -> robot.flower(down));
     }
 
-    private Command drive(Path path, boolean hold) {
+    private Command armUpWhenClear() {
+        return race(
+                sequential(
+                        instant(() -> flowerExitStart = robot.follower.pose()),
+                        waitUntil(() -> robot.follower.pose().distance(flowerExitStart) >= ARM_UP_CLEAR_IN),
+                        flower(false)
+                ),
+                waitMs(DRIVE_TIMEOUT_MS)
+        );
+    }
+
+    private Command drive(Function<Pose, Path> path, boolean hold) {
         return drive(path, hold, 1, DRIVE_TIMEOUT_MS);
     }
 
-    private Command drive(Path path, boolean hold, double power, double timeoutMs) {
-        return race(follow(robot.follower, path, hold, power), waitMs(timeoutMs));
+    private Command drive(Function<Pose, Path> path, boolean hold, double power, double timeoutMs) {
+        return race(followFromHere(path, hold, power, timeoutMs), waitUntilStopped());
     }
 
-    private Command contactDrive(Path path, boolean hold, double power, double timeoutMs) {
-        return race(drive(path, hold, power, timeoutMs), waitUntilStopped());
+    private Command followFromHere(Function<Pose, Path> path, boolean hold, double power, double timeoutMs) {
+        return race(
+                lazy(() -> follow(robot.follower, path.apply(robot.follower.pose()), hold, power))
+                        .requiring(robot.follower),
+                waitMs(timeoutMs)
+        );
     }
 
     private Command waitUntilStopped() {
